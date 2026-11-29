@@ -4,6 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "description": "Control hub for the Mara content pipeline",
+  "id": "./",
   "background_color": "#f6f5f2",
   "theme_color": "#2f6f5e",
   "icons": [

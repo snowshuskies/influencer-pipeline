@@ -77,7 +77,8 @@ details.step li{margin:4px 0}
 .wf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .wf .when{font-size:13px;color:var(--muted)}
 nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabbar button{flex:1;border:0;border-radius:0;background:none;flex-direction:column;gap:2px;min-height:var(--tabh);padding:6px 0;font-size:11px;color:var(--muted);position:relative}
+nav.tabbar{justify-content:center}
+nav.tabbar button{flex:1;max-width:150px;border:0;border-radius:0;background:none;flex-direction:column;gap:2px;min-height:var(--tabh);padding:6px 0;font-size:11px;color:var(--muted);position:relative}
 nav.tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabbar button.on{color:var(--accent);background:none}
 nav.tabbar .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
@@ -424,6 +425,12 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
       'Open <code>' + PAGE + '</code> in <b>Safari</b> (not Chrome).',
       'Tap the <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.',
       'Open <b>Mara Hub</b> from your home screen and sign in with the emailed code.'] },
+    { id: 'windows', title: 'Hub as a Windows app', steps: [
+      'On your Windows PC, open <code>' + PAGE + '</code> in <b>Microsoft Edge</b> (or Chrome).',
+      'Edge: click the <b>App available</b> icon at the right end of the address bar (or the <b>…</b> menu > <b>Apps</b> > <b>Install this site as an app</b>), then <b>Install</b>.',
+      'Chrome: click the install icon at the right end of the address bar (a screen with a down arrow), then <b>Install</b>.',
+      'Tick <b>Pin to taskbar</b> and <b>Create desktop shortcut</b> if asked. It now opens in its own window from the Start menu.',
+      'Sign in with the emailed code, same as on the phone.'] },
     { id: 'ig_account', title: 'Instagram account (warm it up by hand)', steps: [
       'On your iPhone, in the Instagram app: sign up a new account for her. Use her bio from the persona file (it says she is AI-generated).',
       'Profile > menu > <b>Settings</b> > <b>Account type and tools</b> > <b>Switch to professional account</b> > <b>Creator</b>.',
@@ -588,6 +595,7 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
     renderBar();
     ({ home: homeView, posts: postsView, tiktok: tiktokView, run: runView, more: moreView }[state.tab] || homeView)();
   }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden && auth && state.tab === 'home') homeView(); });
   render();
 })();
