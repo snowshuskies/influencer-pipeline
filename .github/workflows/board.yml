@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       pick:
-        description: "Leave empty to make 4 face options. Then run again with the number you like (1-4)."
+        description: "Leave empty to make 4 face options. Then run again with the number of the face you like."
+        required: false
+      touchup:
+        description: "Optional small fix to the face above, e.g. 'keep only one small mole under the left eye'. Saves an edited copy as a new face number to review; then run again with that number and this box empty."
         required: false
 permissions: { contents: write }
 jobs:
@@ -14,8 +17,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python -m pipeline.run board ${{ inputs.pick && format('--pick {0}', inputs.pick) || '' }}
+      - run: |
+          if [ -n "$TOUCHUP" ]; then
+            python -m pipeline.run board --pick "$PICK" --touchup "$TOUCHUP"
+          else
+            python -m pipeline.run board ${PICK:+--pick "$PICK"}
+          fi
         env:
+          PICK: ${{ inputs.pick }}
+          TOUCHUP: ${{ inputs.touchup }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

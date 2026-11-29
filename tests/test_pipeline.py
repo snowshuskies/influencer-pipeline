@@ -217,3 +217,17 @@ def test_select_encodes_plus_in_timestamps(monkeypatch):
     monkeypatch.setattr(http, "ok", lambda r: R())
     store.select("posts", "scheduled_at=gte.2026-10-30T22:23:58+00:00")
     assert "%2B00:00" in seen["url"] and "+" not in seen["url"]
+
+
+def test_board_touchup_saves_next_face(tmp_path, monkeypatch):
+    from pipeline import board, gemini, persona
+    d = tmp_path / "candidates"; d.mkdir()
+    for i in range(1, 5):
+        (d / f"face-{i}.jpg").write_bytes(b"face%d" % i)
+    seen = {}
+    monkeypatch.setattr(persona, "board_dir", lambda: tmp_path)
+    monkeypatch.setattr(gemini, "image", lambda prompt, refs=None, **kw: seen.update(prompt=prompt, refs=refs) or b"edited")
+    path = board.touchup(3, "keep only one mole")
+    assert path.name == "face-5.jpg" and path.read_bytes() == b"edited"
+    assert seen["refs"] == [b"face3"] and "keep only one mole" in seen["prompt"]
+    assert (d / "face-3.jpg").read_bytes() == b"face3"

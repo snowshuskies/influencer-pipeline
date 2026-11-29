@@ -2,6 +2,8 @@
 
   python -m pipeline.run board              -> 4 candidate faces in persona/board/candidates/
   python -m pipeline.run board --pick 2     -> full 1920x1080 board from candidate 2
+  python -m pipeline.run board --pick 2 --touchup "remove the freckles"
+                                            -> edited copy of candidate 2 saved as the next face-N.jpg
 """
 import io
 from PIL import Image, ImageDraw
@@ -33,6 +35,20 @@ def candidates(n=4):
         path.write_bytes(img)
         paths.append(path)
     return paths
+
+
+def touchup(pick, change):
+    d = persona.board_dir() / "candidates"
+    face = (d / f"face-{pick}.jpg").read_bytes()
+    prompt = (f"Edit this photo: {change.strip()}. Keep everything else exactly the same: "
+              "the same woman, face shape, features, hair, clothing, lighting and plain white background.")
+    img = gemini.image(prompt, refs=[face], aspect="1:1", size="1K")
+    n = 1
+    while (d / f"face-{n}.jpg").exists():
+        n += 1
+    path = d / f"face-{n}.jpg"
+    path.write_bytes(img)
+    return path
 
 
 def compose(images, labels, W=1920, H=1080, m=30):
