@@ -12,7 +12,7 @@ fashion and lifestyle with weekend travel). Every post carries Instagram's AI la
 | Once | 0 - Character board | Invents 4 face options, then builds her 1920x1080 board from the one you pick |
 | Once | Load the 30-day calendar | Puts the first 30 posts (`content/calendar.md`) into the queue |
 | Daily | 2 - Make images and videos | Makes images (Nano Banana) and reels (Veo) for the next 48 hours, checks each against the board, retries up to 3 times |
-| You | Approval page (`docs/index.html`) | Approve, edit the caption, ask for new images, or reject, from your phone |
+| You | Mara Hub (`docs/index.html`, add to iPhone home screen) | Approve posts, TikTok queue, run workflows, settings, stats and setup checklist from your phone |
 | Hourly | 3 - Post approved posts | Posts approved posts to Instagram when their time comes. With Autopilot on, posts that passed every check go without your tap (never sponsored or flagged ones) |
 | You | Approval page, TikTok tab | Download and post to TikTok yourself, with TikTok's AI label on |
 | Daily | 4 - Pull Instagram stats | Saves reach, likes, saves, shares, views; refreshes the Instagram token on Mondays |

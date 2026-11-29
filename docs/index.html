@@ -2,212 +2,593 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Post Approvals</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mara Hub</title>
+<meta name="description" content="Phone control hub for the Mara content pipeline: approve posts, TikTok queue, run workflows, settings, stats and setup.">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mara Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e3e1dc;--accent:#2f6f5e;--bad:#b3412f;--warn:#a46a00;--chip:#eeece7}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--ink:#f1efe9;--muted:#a3a19b;--line:#34332f;--accent:#6cc3a6;--bad:#f08a76;--warn:#e2b04d;--chip:#2a2a27}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
-header h1{font-size:18px;margin:0 0 8px}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e3e1dc;--accent:#2f6f5e;--accent-ink:#fff;--bad:#b3412f;--warn:#a46a00;--chip:#eeece7;--tabh:64px}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--ink:#f1efe9;--muted:#a3a19b;--line:#34332f;--accent:#6cc3a6;--accent-ink:#0f2a22;--bad:#f08a76;--warn:#e2b04d;--chip:#2a2a27}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,Segoe UI,sans-serif;padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:20px;margin:0}
+header .sub{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+header .sub:empty{display:none}
 main{max-width:640px;margin:0 auto;padding:16px}
-nav{display:flex;gap:6px;overflow-x:auto}
-nav button{flex:none}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+a{color:var(--accent)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 button.danger{color:var(--bad)}
-input,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button.small{min-height:32px;padding:5px 12px;font-size:14px}
+button:disabled{opacity:.5}
+.sub button{flex:none}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 textarea{min-height:110px;resize:vertical}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.card h2{font-size:17px;margin:0 0 6px}
+.card h3{font-size:15px;margin:12px 0 4px}
 .media{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -2px 10px}
 .media img,.media video{flex:none;width:86%;max-width:420px;border-radius:12px;scroll-snap-align:start;background:var(--chip)}
 .media.one img,.media.one video{width:100%}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;color:var(--muted);font-size:14px}
-.chip{background:var(--chip);border-radius:999px;padding:2px 10px}
+.chip{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:14px}
 .chip.bad{color:var(--bad)} .chip.good{color:var(--accent)} .chip.warn{color:var(--warn)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .muted{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toggle:last-child{border-bottom:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;display:block;width:100%;color:var(--ink);font:inherit;cursor:pointer}
+.tile b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:14px}
+.tile.alert b{color:var(--warn)}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.banner{border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:600}
+.banner.warn{background:color-mix(in srgb,var(--warn) 16%,var(--card));color:var(--ink);border:1px solid var(--warn)}
+.banner.ok{background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid var(--accent)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--muted)}
+.dot.good{background:var(--accent)} .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)}
+details.step{border-bottom:1px solid var(--line);padding:4px 0}
+details.step:last-child{border-bottom:0}
+details.step summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+details.step summary::-webkit-details-marker{display:none}
+.check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.check.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+details.step ol{margin:0 0 10px;padding-left:22px}
+details.step li{margin:4px 0}
+.auto{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:auto;flex:none}
+.wf{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wf .when{font-size:13px;color:var(--muted)}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabbar button{flex:1;border:0;border-radius:0;background:none;flex-direction:column;gap:2px;min-height:var(--tabh);padding:6px 0;font-size:11px;color:var(--muted);position:relative}
+nav.tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar button.on{color:var(--accent);background:none}
+nav.tabbar .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 label{display:block;margin:12px 0 4px;font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums}
+.top3 img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:var(--chip)}
+code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;word-break:break-all}
 </style>
 </head>
 <body>
 <header>
-  <h1>Post approvals</h1>
-  <nav id="tabs"></nav>
+  <div class="top"><h1 id="title">Mara Hub</h1><button class="small" id="refresh" aria-label="Refresh">Refresh</button></div>
+  <div class="sub" id="sub"></div>
 </header>
 <main id="app"></main>
-<div id="toast"></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="toast" role="status"></div>
 <script>
-(function () {
-  var $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
-  var cfg = load('pa-config') || {}, auth = load('pa-auth'), tab = 'review';
-  var TABS = [['review', 'To review'], ['scheduled', 'Approved'], ['tiktok', 'TikTok'], ['published', 'Posted'], ['settings', 'Settings']];
+(() => {
+  // Public values only. The publishable key is meant for browsers; the database
+  // only lets signed-in emails listed in the approvers table read or change anything.
+  const DEFAULTS = { url: 'https://kzvkqrstxahhdygsxssn.supabase.co', key: 'sb_publishable_ybg370Q3v-6VJCBVOqnT7w_GiuT_iBJ' };
+  const REPO = 'snowshuskies/influencer-pipeline';
+  const GH = 'https://github.com/' + REPO;
+  const PAGE = 'https://snowshuskies.github.io/influencer-pipeline/';
 
-  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(function () { el.classList.remove('show'); }, 1800); }
+  const $app = document.getElementById('app'), $sub = document.getElementById('sub'), $bar = document.getElementById('tabbar'), $title = document.getElementById('title');
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); };
+  const when = s => new Date(s).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  const fmt = n => n == null ? '–' : n >= 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
 
-  // Magic-link sign-in returns tokens in the address bar.
+  let cfg = Object.assign({}, DEFAULTS, load('pa-config') || {});
+  let auth = load('pa-auth');
+  let ghToken = load('hub-gh-token');
+  let state = load('hub-state') || { tab: 'home', posts: 'review', more: 'menu' };
+  const setState = p => { Object.assign(state, p); save('hub-state', state); };
+
+  // ---------- Supabase ----------
   if (location.hash.indexOf('access_token=') > -1) {
-    var h = new URLSearchParams(location.hash.slice(1));
+    const h = new URLSearchParams(location.hash.slice(1));
     auth = { access: h.get('access_token'), refresh: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000 };
     save('pa-auth', auth); history.replaceState(null, '', location.pathname + location.search);
   }
+  function setSession(j) { auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }; save('pa-auth', auth); }
+  function signOut() { auth = null; save('pa-auth', null); render(); }
+  async function token() {
+    if (!auth) return null;
+    if (Date.now() < auth.exp - 60000) return auth.access;
+    const r = await fetch(cfg.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: auth.refresh }) });
+    if (!r.ok) { auth = null; save('pa-auth', null); return null; }
+    setSession(await r.json()); return auth.access;
+  }
+  async function api(path, opts = {}) {
+    const t = await token();
+    if (!t) { render(); throw new Error('Signed out'); }
+    const headers = Object.assign({ apikey: cfg.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, opts.headers || {});
+    const r = await fetch(cfg.url + path, Object.assign({}, opts, { headers }));
+    if (r.status === 401) { signOut(); throw new Error('Signed out'); }
+    if (!r.ok) throw new Error((await r.text()) || r.status);
+    const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+  }
+  async function count(q) {
+    const t = await token();
+    const r = await fetch(cfg.url + '/rest/v1/posts?select=id&' + q, { headers: { apikey: cfg.key, Authorization: 'Bearer ' + t, Prefer: 'count=exact', Range: '0-0' } });
+    const cr = r.headers.get('content-range') || '*/0';
+    return +cr.split('/')[1] || 0;
+  }
+  const SETTING_KEYS = ['paused', 'autopilot', 'min_qa_score', 'setup_done'];
+  async function getSettings() {
+    const rows = await api('/rest/v1/settings?select=key,value&key=in.(' + SETTING_KEYS.join(',') + ')');
+    const s = {}; rows.forEach(r => s[r.key] = r.value); return s;
+  }
+  const setSetting = (k, v) => api('/rest/v1/settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: k, value: v }) });
+  async function hasIgToken() {
+    try { const r = await api('/rest/v1/settings?select=key&key=eq.ig_token'); return r.length > 0; } catch (e) { return false; }
+  }
 
-  function api(path, opts) {
-    opts = opts || {};
-    return token().then(function (t) {
-      var headers = Object.assign({ apikey: cfg.key, 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}, opts.headers || {});
-      return fetch(cfg.url + path, Object.assign({}, opts, { headers: headers }));
-    }).then(function (r) {
-      if (r.status === 401) { auth = null; save('pa-auth', null); render(); throw new Error('Signed out'); }
-      if (!r.ok) return r.text().then(function (t) { throw new Error(t || r.status); });
-      return r.status === 204 ? null : r.json();
-    });
+  // ---------- GitHub ----------
+  const WORKFLOWS = [
+    { file: 'seed.yml', name: 'Load the 30-day calendar', when: 'Run once', help: 'Puts the first 30 posts into the queue.', inputs: [{ id: 'start', label: 'First posting day', type: 'date', required: true }] },
+    { file: 'generate.yml', name: 'Make images and videos', when: 'Daily, automatic', help: 'Makes the next 48 hours of posts now instead of waiting for the daily run.' },
+    { file: 'publish.yml', name: 'Post approved posts', when: 'Hourly, automatic', help: 'Posts anything approved whose time has come. Safe to run any time: it never posts early.' },
+    { file: 'stats.yml', name: 'Pull Instagram stats', when: 'Daily, automatic', help: 'Refreshes reach, likes, saves and shares.' },
+    { file: 'plan.yml', name: 'Plan next week', when: 'Mondays, automatic', help: 'Adds 7 more days when fewer than 10 are queued.' },
+    { file: 'board.yml', name: 'Character board', when: 'Done', help: 'Only if you want to change her face. Her look is locked; changing it makes her look like a different person.', inputs: [{ id: 'pick', label: 'Face number (empty = 4 new options)' }, { id: 'touchup', label: 'Touch-up (optional)' }] }
+  ];
+  async function gh(path, opts = {}) {
+    const headers = Object.assign({ Accept: 'application/vnd.github+json' }, ghToken ? { Authorization: 'Bearer ' + ghToken } : {}, opts.headers || {});
+    const r = await fetch('https://api.github.com/repos/' + REPO + path, Object.assign({}, opts, { headers }));
+    if (r.status === 401) { throw new Error('GitHub token not accepted. Check it in More > Run buttons.'); }
+    if (!r.ok) throw new Error('GitHub ' + r.status + ': ' + (await r.text()).slice(0, 120));
+    return r.status === 204 ? null : r.json();
   }
-  function token() {
-    if (!auth) return Promise.resolve(null);
-    if (Date.now() < auth.exp - 60000) return Promise.resolve(auth.access);
-    return fetch(cfg.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: auth.refresh }) })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j) { auth = null; save('pa-auth', null); return null; }
-        auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 }; save('pa-auth', auth); return auth.access;
-      });
+  let runsCache = null;
+  async function recentRuns() {
+    if (runsCache && Date.now() - runsCache.t < 60000) return runsCache.runs;
+    const j = await gh('/actions/runs?per_page=30');
+    runsCache = { t: Date.now(), runs: j.workflow_runs || [] };
+    return runsCache.runs;
+  }
+  function runChip(run) {
+    if (!run) return '<span class="chip">Never run</span>';
+    if (run.status !== 'completed') return '<span class="chip warn">Running…</span>';
+    if (run.conclusion === 'success') return '<span class="chip good">Worked</span>';
+    return '<span class="chip bad">' + (run.conclusion === 'cancelled' ? 'Cancelled' : 'Failed') + '</span>';
+  }
+  async function boardExists() {
+    if (load('hub-board')) return true;
+    try { await gh('/contents/persona/board/board.jpg'); save('hub-board', true); return true; } catch (e) { return false; }
   }
 
-  function setupView() {
-    $tabs.innerHTML = '';
-    $app.innerHTML = '<div class="card"><p>One-time setup. Both values are on Supabase under <b>Project Settings &gt; API</b>. The publishable key is safe to use here; never paste the secret key.</p>' +
-      '<label for="u">Project URL</label><input id="u" placeholder="https://xxxx.supabase.co" value="' + esc(cfg.url || '') + '">' +
-      '<label for="k">Publishable (anon) key</label><input id="k" value="' + esc(cfg.key || '') + '">' +
-      '<div class="row"><button class="primary" id="go">Save</button></div></div>';
-    document.getElementById('go').onclick = function () {
-      cfg = { url: document.getElementById('u').value.trim().replace(/\/$/, ''), key: document.getElementById('k').value.trim() };
-      if (!/^https:\/\//.test(cfg.url) || !cfg.key) return toast('Fill in both');
-      save('pa-config', cfg); render();
-    };
+  // ---------- Shell ----------
+  const ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    posts: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',
+    tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4"/><path d="M14 3c.5 3 2.5 5 5 5"/>',
+    run: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+    more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+  };
+  const TABS = [['home', 'Home'], ['posts', 'Posts'], ['tiktok', 'TikTok'], ['run', 'Run'], ['more', 'More']];
+  let badges = {};
+  function renderBar() {
+    $bar.innerHTML = TABS.map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 24 24">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="badge">' + badges[k] + '</span>' : '') + '</button>').join('');
   }
+  $bar.onclick = e => { const b = e.target.closest('button'); if (b) { setState({ tab: b.dataset.tab, more: b.dataset.tab === 'more' ? 'menu' : state.more }); render(); window.scrollTo(0, 0); } };
+  document.getElementById('refresh').onclick = () => { runsCache = null; render(); };
+  function subTabs(list, cur, key) {
+    $sub.innerHTML = list.map(([k, l]) => '<button class="small ' + (k === cur ? 'on' : '') + '" data-sub="' + k + '" data-key="' + key + '">' + l + '</button>').join('');
+  }
+  $sub.onclick = e => { const b = e.target.closest('button'); if (b) { setState({ [b.dataset.key]: b.dataset.sub }); render(); } };
+  const loading = () => { $app.innerHTML = '<p class="empty">Loading…</p>'; };
+  const fail = e => { $app.innerHTML = '<div class="card"><p>Could not load this. ' + esc(String(e.message || e)).slice(0, 220) + '</p><button id="retry">Try again</button></div>'; document.getElementById('retry').onclick = render; };
+
+  // ---------- Sign in ----------
   function signInView() {
-    $tabs.innerHTML = '';
-    $app.innerHTML = '<div class="card"><p>Sign in with the email you added as an approver. We\'ll email you a link.</p>' +
-      '<label for="e">Email</label><input id="e" type="email" autocomplete="email">' +
-      '<div class="row"><button class="primary" id="send">Email me a link</button><button id="reset">Change project</button></div></div>';
-    document.getElementById('send').onclick = function () {
-      var email = document.getElementById('e').value.trim(); if (!email) return;
-      fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, create_user: true }) })
-        .then(function (r) { toast(r.ok ? 'Check your email' : 'Could not send link'); });
+    $bar.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Mara Hub';
+    let sentTo = load('hub-sent-to');
+    $app.innerHTML = '<div class="card"><h2>Sign in</h2><p class="muted">Use the email you added as an approver. You get an email with a code (and a link).</p>' +
+      '<label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email" value="' + esc(sentTo || '') + '">' +
+      '<div class="row"><button class="primary" id="send">Email me a code</button></div>' +
+      '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
+      '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
+      '<p class="muted" style="margin-top:14px">On the home-screen app, use the code: tapping the link opens Safari instead. No code in the email? See "Sign-in code" in the setup list after you sign in once in Safari, or ask Claude.</p>' +
+      '<details><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
+    const $e = document.getElementById('e');
+    document.getElementById('send').onclick = async () => {
+      const email = $e.value.trim(); if (!email) return toast('Type your email');
+      const r = await fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
+      if (r.ok) { save('hub-sent-to', email); document.getElementById('codebox').style.display = 'block'; toast('Check your email'); document.getElementById('c').focus(); }
+      else toast(r.status === 429 ? 'Too many tries. Wait a minute.' : 'Could not send the email');
     };
-    document.getElementById('reset').onclick = function () { save('pa-config', null); cfg = {}; render(); };
+    document.getElementById('verify').onclick = async () => {
+      const email = $e.value.trim(), code = document.getElementById('c').value.replace(/\D/g, '');
+      if (!email || code.length < 6) return toast('Type the code from the email');
+      let r = await fetch(cfg.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', email, token: code }) });
+      if (!r.ok) r = await fetch(cfg.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'signup', email, token: code }) });
+      if (!r.ok) return toast('That code did not work. Ask for a new one.');
+      setSession(await r.json()); save('hub-sent-to', null); toast('Signed in'); render();
+    };
+    document.getElementById('savecfg').onclick = () => { cfg = { url: document.getElementById('u').value.trim().replace(/\/$/, ''), key: document.getElementById('k').value.trim() }; save('pa-config', cfg); toast('Saved'); };
+    document.getElementById('resetcfg').onclick = () => { save('pa-config', null); cfg = Object.assign({}, DEFAULTS); signInView(); };
   }
 
-  function renderTabs() {
-    $tabs.innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
+  // ---------- Home ----------
+  async function homeView() {
+    $title.textContent = 'Mara Hub'; $sub.innerHTML = '';
+    loading();
+    try {
+      const [s, review, approved, tiktok, failed, published, week, next, setup, runs] = await Promise.all([
+        getSettings(), count('status=in.(ready,qa_failed)'), count('status=in.(approved,publishing)'),
+        count('status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}'), count('status=eq.failed'),
+        count('status=eq.published'), count('status=eq.published&scheduled_at=gte.' + new Date(Date.now() - 7 * 864e5).toISOString()),
+        api('/rest/v1/posts?select=title,scheduled_at,status,format&status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString() + '&order=scheduled_at&limit=1'),
+        setupProgress(), recentRuns().catch(() => [])
+      ]);
+      badges = { posts: review || 0, tiktok: tiktok || 0 }; renderBar();
+      let h = '';
+      if (s.paused) h += '<div class="banner warn">Posting is paused. Nothing goes out. <a href="#" data-go="more:settings">Change</a></div>';
+      if (failed) h += '<div class="banner warn">' + failed + ' post' + (failed > 1 ? 's' : '') + ' failed to post. <a href="#" data-go="posts:scheduled">See why</a></div>';
+      if (setup.done < setup.total) h += '<div class="card"><div class="wf"><h2>Setup</h2><span class="muted">' + setup.done + ' of ' + setup.total + '</span></div><div class="bar"><i style="width:' + Math.round(setup.done / setup.total * 100) + '%"></i></div>' +
+        '<p class="muted">Next: <b>' + esc(setup.next.title) + '</b></p><button class="primary" data-go="more:setup">Continue setup</button></div>';
+      h += '<div class="grid">' +
+        '<button class="tile' + (review ? ' alert' : '') + '" data-go="posts:review"><b>' + review + '</b><span>To review</span></button>' +
+        '<button class="tile" data-go="posts:scheduled"><b>' + approved + '</b><span>Approved, waiting</span></button>' +
+        '<button class="tile' + (tiktok ? ' alert' : '') + '" data-go="tiktok"><b>' + tiktok + '</b><span>For TikTok</span></button>' +
+        '<button class="tile" data-go="more:stats"><b>' + published + '</b><span>Posted (' + week + ' this week)</span></button></div>';
+      const n = next[0];
+      h += '<div class="card"><h2>Next post</h2>' + (n ? '<p><b>' + esc(n.title || n.format) + '</b><br><span class="muted">' + esc(when(n.scheduled_at)) + ' · ' + esc(statusText(n.status)) + '</span></p>' : '<p class="muted">Nothing queued yet. Load the calendar from the Run tab.</p>') + '</div>';
+      h += '<div class="card"><h2>Mode</h2>' +
+        '<div class="kv"><span>Posting</span><b>' + (s.paused ? 'Paused' : 'On') + '</b></div>' +
+        '<div class="kv"><span>Autopilot</span><b>' + (s.autopilot ? 'On' : 'Off: you approve each post') + '</b></div>' +
+        '<div class="kv"><span>Check score needed</span><b>' + esc(s.min_qa_score || 8) + '/10</b></div>' +
+        '<div class="row"><button data-go="more:settings">Change settings</button></div></div>';
+      if (runs.length) {
+        const latest = {}; runs.forEach(r => { const f = (r.path || '').split('/').pop(); if (!latest[f]) latest[f] = r; });
+        const bad = WORKFLOWS.filter(w => latest[w.file] && latest[w.file].status === 'completed' && latest[w.file].conclusion === 'failure');
+        h += '<div class="card"><h2>Automations</h2>' + (bad.length ? '<p>' + bad.map(w => '<span class="chip bad">' + esc(w.name) + ' failed</span>').join(' ') + '</p>' : '<p class="muted">Last runs look fine.</p>') +
+          '<div class="row"><button data-go="run">Open Run tab</button></div></div>';
+      }
+      h += '<p class="muted" style="text-align:center">Keep it safe: one or two posts a day, AI label on, log in to Instagram only from your phone.</p>';
+      $app.innerHTML = h;
+    } catch (e) { fail(e); }
   }
-  $tabs.onclick = function (e) { var t = e.target.dataset.tab; if (t) { tab = t; render(); } };
+  const statusText = s => ({ planned: 'waiting for images', generating: 'making images', generated: 'checking images', ready: 'needs your review', qa_failed: 'needs your review (check flagged)', approved: 'approved', publishing: 'posting now', published: 'posted', failed: 'failed', rejected: 'rejected' }[s] || s);
+  $app.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (!g) return;
+    e.preventDefault();
+    const [tab, sub] = g.dataset.go.split(':');
+    const p = { tab }; if (tab === 'posts' && sub) p.posts = sub; if (tab === 'more') p.more = sub || 'menu';
+    setState(p); render(); window.scrollTo(0, 0);
+  });
 
-  var QUERIES = {
+  // ---------- Posts ----------
+  const QUERIES = {
     review: 'status=in.(ready,qa_failed)&order=scheduled_at',
     scheduled: 'status=in.(approved,publishing,failed)&order=scheduled_at',
-    tiktok: 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at',
+    upcoming: 'status=in.(planned,generating,generated)&order=scheduled_at&limit=40',
     published: 'status=eq.published&order=scheduled_at.desc&limit=30&select=*,post_stats(*)'
   };
-
-  function when(s) { var d = new Date(s); return d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  let cache = {}, listMode = 'review';
   function mediaHtml(p) {
-    var urls = p.media_urls || [];
+    const urls = p.media_urls || [];
     if (!urls.length) return '<p class="muted">No images yet.</p>';
-    return '<div class="media' + (urls.length === 1 ? ' one' : '') + '">' + urls.map(function (u) {
-      return /\.mp4(\?|$)/.test(u) ? '<video src="' + esc(u) + '" controls playsinline preload="metadata"></video>' : '<img src="' + esc(u) + '" alt="" loading="lazy">';
-    }).join('') + '</div>';
+    return '<div class="media' + (urls.length === 1 ? ' one' : '') + '">' + urls.map(u => /\.mp4(\?|$)/.test(u) ? '<video src="' + esc(u) + '" controls playsinline preload="metadata"></video>' : '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>';
   }
   function qaChip(p) {
     if (!p.qa) return '';
-    var bad = (p.qa.problems || []).length || p.status === 'qa_failed';
+    const bad = (p.qa.problems || []).length || p.status === 'qa_failed';
     return '<span class="chip ' + (bad ? 'bad' : 'good') + '">Check ' + esc(p.qa.score) + '/10' + (bad ? ': ' + esc((p.qa.problems || []).join(', ') || 'low face match') : '') + '</span>';
   }
-  function card(p) {
-    var s = (p.post_stats || []).slice(-1)[0];
-    var h = '<div class="card" data-id="' + esc(p.id) + '">' + mediaHtml(p) +
+  function card(p, mode) {
+    const s = (p.post_stats || []).slice(-1)[0];
+    let h = '<div class="card" data-id="' + esc(p.id) + '">' + (mode === 'upcoming' ? '' : mediaHtml(p)) +
       '<div class="meta"><span class="chip">' + esc(p.format) + '</span><span class="chip">' + esc(when(p.scheduled_at)) + '</span>' + qaChip(p) +
-      (p.sponsored ? '<span class="chip warn">Sponsored</span>' : '') + (p.status === 'failed' ? '<span class="chip bad">Failed: ' + esc((p.error || '').slice(0, 120)) + '</span>' : '') + '</div>' +
-      '<b>' + esc(p.title || '') + '</b>';
-    if (tab === 'review' || tab === 'scheduled') {
+      (p.sponsored ? '<span class="chip warn">Sponsored</span>' : '') + (p.status === 'failed' ? '<span class="chip bad">Failed: ' + esc((p.error || '').slice(0, 120)) + '</span>' : '') +
+      (mode === 'upcoming' ? '<span class="chip">' + esc(statusText(p.status)) + '</span>' : '') + '</div><b>' + esc(p.title || '') + '</b>';
+    if (mode === 'review' || mode === 'scheduled') {
       h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p><div class="row">';
-      if (tab === 'review') h += '<button class="primary" data-a="approve">Approve</button><button data-a="redo">Make new images</button><button class="danger" data-a="reject">Reject</button>';
-      else h += '<button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button data-a="retry">Try posting again</button>' : '');
+      if (mode === 'review') h += '<button class="primary" data-a="approve">Approve</button><button data-a="redo">Make new images</button><button class="danger" data-a="reject">Reject</button>';
+      else h += '<button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button class="primary" data-a="retry">Try posting again</button>' : '');
       h += '</div>';
-    } else if (tab === 'tiktok') {
-      h += '<p class="muted">Download, then post in TikTok (or your scheduler) with the AI-generated label on.</p><div class="row">' +
-        (p.media_urls || []).map(function (u, i) { return '<a href="' + esc(u) + '" download target="_blank" rel="noopener"><button>Download ' + (i + 1) + '</button></a>'; }).join('') +
+    } else if (mode === 'upcoming') {
+      h += '<p class="muted">' + esc((p.caption || '').slice(0, 160)) + '</p>';
+    } else if (mode === 'tiktok') {
+      h += '<p class="muted">Download, then post in the TikTok app with <b>AI-generated content</b> switched on (More options when posting).</p><div class="row">' +
+        (p.media_urls || []).map((u, i) => '<a class="btn" href="' + esc(u) + '" download target="_blank" rel="noopener">Download ' + (i + 1) + '</a>').join('') +
         '<button data-a="copycap">Copy caption</button><button class="primary" data-a="tiktokdone">Posted on TikTok</button></div>';
     } else {
-      h += '<p>' + esc(p.caption) + '</p>' + (s ? '<div class="meta"><span class="chip">Reach ' + (s.reach ?? '–') + '</span><span class="chip">Likes ' + (s.likes ?? '–') + '</span><span class="chip">Saves ' + (s.saves ?? '–') + '</span><span class="chip">Shares ' + (s.shares ?? '–') + '</span>' + (s.views != null ? '<span class="chip">Views ' + s.views + '</span>' : '') + '</div>' : '') +
+      h += '<p>' + esc(p.caption) + '</p>' + (s ? '<div class="meta"><span class="chip">Reach ' + fmt(s.reach) + '</span><span class="chip">Likes ' + fmt(s.likes) + '</span><span class="chip">Saves ' + fmt(s.saves) + '</span><span class="chip">Shares ' + fmt(s.shares) + '</span>' + (s.views != null ? '<span class="chip">Views ' + fmt(s.views) + '</span>' : '') + '</div>' : '') +
         (p.ig_permalink ? '<a href="' + esc(p.ig_permalink) + '" target="_blank" rel="noopener">Open on Instagram</a>' : '');
     }
     return h + '</div>';
   }
-  var cache = {};
-  function listView() {
-    $app.innerHTML = '<p class="empty">Loading…</p>';
-    api('/rest/v1/posts?' + QUERIES[tab]).then(function (rows) {
-      cache = {}; rows.forEach(function (r) { cache[r.id] = r; });
-      $app.innerHTML = rows.length ? rows.map(card).join('') : '<p class="empty">Nothing here right now.</p>';
-    }).catch(function (e) { $app.innerHTML = '<p class="empty">Could not load posts. ' + esc(e.message).slice(0, 200) + '</p>'; });
+  async function listView(mode, query) {
+    listMode = mode; loading();
+    try {
+      const rows = await api('/rest/v1/posts?' + query);
+      cache = {}; rows.forEach(r => cache[r.id] = r);
+      if (mode === 'tiktok') badges.tiktok = rows.length; if (mode === 'review') badges.posts = rows.length; renderBar();
+      const empty = { review: 'Nothing to review. New posts show up after the daily image run.', scheduled: 'No approved posts waiting.', upcoming: 'Nothing being made right now.', published: 'Nothing posted yet.', tiktok: 'Nothing to post on TikTok right now.' }[mode];
+      $app.innerHTML = rows.length ? rows.map(r => card(r, mode)).join('') : '<p class="empty">' + empty + '</p>';
+    } catch (e) { fail(e); }
   }
-  function patch(id, fields, msg) {
-    return api('/rest/v1/posts?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) })
-      .then(function () { toast(msg); listView(); }).catch(function (e) { toast('Failed: ' + e.message.slice(0, 80)); });
+  function postsView() {
+    $title.textContent = 'Posts';
+    const sub = state.posts || 'review';
+    subTabs([['review', 'To review'], ['scheduled', 'Approved'], ['upcoming', 'Being made'], ['published', 'Posted']], sub, 'posts');
+    listView(sub, QUERIES[sub]);
   }
-  $app.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || !b.dataset.a) return;
-    var c = b.closest('.card'), id = c && c.dataset.id, ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
-    var a = b.dataset.a;
+  function tiktokView() {
+    $title.textContent = 'TikTok'; $sub.innerHTML = '';
+    listView('tiktok', 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at');
+  }
+  async function patch(id, fields, msg) {
+    try { await api('/rest/v1/posts?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) }); toast(msg); render(); }
+    catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
+  }
+  $app.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const c = b.closest('.card'), id = c && c.dataset.id, ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
+    const a = b.dataset.a;
     if (a === 'approve') patch(id, { status: 'approved', caption: cap, approved_at: new Date().toISOString() }, 'Approved');
-    if (a === 'reject') patch(id, { status: 'rejected' }, 'Rejected');
-    if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images coming in the next run');
+    if (a === 'reject' && confirm('Reject this post? It will not be posted.')) patch(id, { status: 'rejected' }, 'Rejected');
+    if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images come in the next image run');
     if (a === 'savecap') patch(id, { caption: cap }, 'Saved');
     if (a === 'unapprove') patch(id, { status: 'ready' }, 'Moved back');
-    if (a === 'retry') patch(id, { status: 'approved', error: null }, 'Will try again');
+    if (a === 'retry') patch(id, { status: 'approved', error: null }, 'Will try again in the next hourly run');
     if (a === 'tiktokdone') patch(id, { tiktok_done: true }, 'Marked as posted');
-    if (a === 'copycap') { var p = cache[id]; var t = p.caption + '\n\n' + (p.hashtags || []).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Caption copied'); }, function () { prompt('Copy this caption', t); }); }
+    if (a === 'copycap') { const p = cache[id]; const t = p.caption + '\n\n' + (p.hashtags || []).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Caption copied'), () => prompt('Copy this caption', t)); }
   });
 
-  function settingsView() {
-    $app.innerHTML = '<p class="empty">Loading…</p>';
-    api('/rest/v1/settings?select=*').then(function (rows) {
-      var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
+  // ---------- Run ----------
+  async function runView() {
+    $title.textContent = 'Run'; $sub.innerHTML = '';
+    loading();
+    let runs = [];
+    try { runs = await recentRuns(); } catch (e) {}
+    const latest = {}; runs.forEach(r => { const f = (r.path || '').split('/').pop(); if (!latest[f]) latest[f] = r; });
+    let h = '<div class="card"><p class="muted" style="margin:0">' + (ghToken ? 'Buttons start the workflow right here.' : 'Buttons open GitHub, where you tap <b>Run workflow</b> and then the green <b>Run workflow</b>. Want one-tap buttons instead? Set it up under More > Run buttons.') + '</p></div>';
+    WORKFLOWS.forEach(w => {
+      const r = latest[w.file];
+      h += '<div class="card" data-wf="' + w.file + '"><div class="wf"><h2>' + esc(w.name) + '</h2>' + runChip(r) + '</div><p class="muted" style="margin:0">' + esc(w.when) + (r ? ' · last run ' + ago(r.created_at) : '') + '</p><p>' + esc(w.help) + '</p>';
+      if (ghToken && w.inputs) h += w.inputs.map(i => '<label>' + esc(i.label) + '</label><input data-in="' + i.id + '" type="' + (i.type || 'text') + '"' + (i.type === 'date' ? ' value="' + nextDay() + '"' : '') + '>').join('');
+      h += '<div class="row">' + (ghToken ? '<button class="primary" data-run="' + w.file + '">Run now</button>' : '<a class="btn primary" href="' + GH + '/actions/workflows/' + w.file + '" target="_blank" rel="noopener">Open in GitHub</a>') +
+        (r ? '<a class="btn" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">Last run log</a>' : '') + '</div></div>';
+    });
+    h += '<p class="muted" style="text-align:center"><a href="' + GH + '/actions" target="_blank" rel="noopener">All runs on GitHub</a></p>';
+    $app.innerHTML = h;
+  }
+  const nextDay = () => { const d = new Date(Date.now() + 864e5); return d.toISOString().slice(0, 10); };
+  $app.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-run]'); if (!b) return;
+    const w = WORKFLOWS.find(x => x.file === b.dataset.run), c = b.closest('.card'), inputs = {};
+    c.querySelectorAll('[data-in]').forEach(i => { if (i.value.trim()) inputs[i.dataset.in] = i.value.trim(); });
+    const miss = (w.inputs || []).find(i => i.required && !inputs[i.id]); if (miss) return toast('Fill in: ' + miss.label);
+    if (w.file === 'board.yml' && !confirm('Her face is locked. Run the character board anyway?')) return;
+    if (w.file === 'seed.yml' && !confirm('Load the 30-day calendar starting ' + inputs.start + '? Run this only once.')) return;
+    b.disabled = true;
+    try { await gh('/actions/workflows/' + w.file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) }); toast('Started. Status updates in a minute.'); runsCache = null; setTimeout(() => { if (state.tab === 'run') { runsCache = null; runView(); } }, 8000); }
+    catch (err) { toast(String(err.message).slice(0, 100)); b.disabled = false; }
+  });
+
+  // ---------- Setup checklist ----------
+  // auto: checked by looking at the live system. Others you tick yourself.
+  const STEPS = [
+    { id: 'keys', title: 'AI keys and billing', auto: () => true, steps: ['Google AI Studio key with billing on and a $50 alert.', 'Claude key with $10 of credit and a monthly limit.', 'Both saved in GitHub Secrets.'], links: [['GitHub Secrets', GH + '/settings/secrets/actions']] },
+    { id: 'db', title: 'Database', auto: () => true, steps: ['Supabase project restored and the schema loaded.', 'Your email is in the approvers list (that is why you can see this).'], links: [['Supabase', 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn']] },
+    { id: 'board', title: 'Her face (character board)', auto: c => c.board, steps: ['Locked from face 6: one mole under the left eye, light freckles.'], links: [['See the board', GH + '/blob/main/persona/board/board.jpg']] },
+    { id: 'code', title: 'Sign-in code in emails', steps: [
+      'Open Supabase (button below) and sign in.',
+      'Left menu: <b>Authentication</b>, then <b>Emails</b> (under Configuration).',
+      'Open the <b>Magic Link</b> template. In the message body, add a new line: <code>Your code: {{ .Token }}</code> and tap <b>Save</b>.',
+      'Do the same in the <b>Confirm signup</b> template.',
+      'Now the email has a code you can type into the home-screen app.'], links: [['Supabase email templates', 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn/auth/templates']] },
+    { id: 'home', title: 'Hub on your home screen', steps: [
+      'Open <code>' + PAGE + '</code> in <b>Safari</b> (not Chrome).',
+      'Tap the <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.',
+      'Open <b>Mara Hub</b> from your home screen and sign in with the emailed code.'] },
+    { id: 'ig_account', title: 'Instagram account (warm it up by hand)', steps: [
+      'On your iPhone, in the Instagram app: sign up a new account for her. Use her bio from the persona file (it says she is AI-generated).',
+      'Profile > menu > <b>Settings</b> > <b>Account type and tools</b> > <b>Switch to professional account</b> > <b>Creator</b>.',
+      'For the first 1 to 2 weeks use it like a person: follow a few accounts in her niche, like and comment a little, post 2 or 3 photos by hand. No bots, no follow/unfollow, no bought followers.',
+      'Always log in from your own phone and home or mobile internet. No VPN, no shared logins.'], links: [['Her bio', GH + '/blob/main/persona/mara.yaml']] },
+    { id: 'ig_api', title: 'Connect Instagram to the pipeline', auto: c => c.igToken || c.published > 0, steps: [
+      'Open Meta for Developers (button below) and tap <b>Create app</b>.',
+      'Pick the use case <b>Manage messaging & content on Instagram</b>, name it, and finish.',
+      'In the app: <b>Instagram</b> > <b>API setup with Instagram login</b> > <b>Add account</b>, and log in as her. If asked, accept the tester invite in Instagram (Settings > Website permissions > Apps and websites).',
+      'Tap <b>Generate token</b> next to her account. Copy the token and her Instagram user ID.',
+      'In GitHub Secrets add <code>IG_ACCESS_TOKEN</code> and <code>IG_USER_ID</code>. Never paste them into chat.',
+      'This turns green by itself after the first stats run or the first post.'], links: [['Meta for Developers', 'https://developers.facebook.com/apps/'], ['GitHub Secrets', GH + '/settings/secrets/actions/new']] },
+    { id: 'tiktok', title: 'TikTok account', steps: [
+      'In the TikTok app, sign up a new account for her with the same bio.',
+      'Use it by hand for a few days before posting.',
+      'Each day, open the <b>TikTok</b> tab here, download, post in the app with <b>AI-generated content</b> on, then tap <b>Posted on TikTok</b>.'] },
+    { id: 'calendar', title: 'Load the 30-day calendar', auto: c => c.posts > 0, steps: ['Go to the <b>Run</b> tab and run <b>Load the 30-day calendar</b> with the first posting day (for example 2026-12-01). Run it only once.', 'Then run <b>Make images and videos</b> to get the first two days now.'], go: 'run' },
+    { id: 'first', title: 'Approve your first post', auto: c => c.approvedEver > 0, steps: ['Open <b>Posts</b> > <b>To review</b>, check the images and caption, then tap <b>Approve</b>.', 'For the first month approve every post. When about 9 in 10 need no edits, turn on Autopilot in Settings.'], go: 'posts:review' }
+  ];
+  let setupCtx = null;
+  async function setupContext() {
+    const [s, board, igToken, posts, published, approvedEver] = await Promise.all([
+      getSettings(), boardExists(), hasIgToken(), count('id=not.is.null'), count('status=eq.published'), count('approved_at=not.is.null')
+    ]);
+    setupCtx = { manual: (s.setup_done && typeof s.setup_done === 'object') ? s.setup_done : {}, board, igToken, posts, published, approvedEver };
+    return setupCtx;
+  }
+  const isDone = (st, c) => (st.auto && st.auto(c)) || !!c.manual[st.id];
+  async function setupProgress() {
+    const c = await setupContext();
+    const done = STEPS.filter(s => isDone(s, c)).length;
+    return { done, total: STEPS.length, next: STEPS.find(s => !isDone(s, c)) };
+  }
+  async function setupView() {
+    $title.textContent = 'Setup'; moreSub('setup'); loading();
+    try {
+      const c = await setupContext(), done = STEPS.filter(s => isDone(s, c)).length;
+      let h = '<div class="card"><div class="wf"><h2>' + done + ' of ' + STEPS.length + ' done</h2></div><div class="bar"><i style="width:' + Math.round(done / STEPS.length * 100) + '%"></i></div><p class="muted">Steps marked <i>auto</i> tick themselves when the system sees they are done. Tap a step to see how.</p></div><div class="card">';
+      const firstOpen = STEPS.find(s => !isDone(s, c));
+      STEPS.forEach((st, i) => {
+        const d = isDone(st, c);
+        h += '<details class="step"' + (st === firstOpen ? ' open' : '') + '><summary><span class="check' + (d ? ' done' : '') + '">' + (d ? '✓' : i + 1) + '</span><b>' + esc(st.title) + '</b>' + (st.auto ? '<span class="auto">auto</span>' : '') + '</summary>' +
+          '<ol>' + st.steps.map(x => '<li>' + x + '</li>').join('') + '</ol><div class="row" style="margin:0 0 10px">' +
+          (st.links || []).map(l => '<a class="btn" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('') +
+          (st.go ? '<button data-go="' + st.go + '">Go there</button>' : '') +
+          (!st.auto ? '<button class="' + (d ? '' : 'primary') + '" data-mark="' + st.id + '">' + (d ? 'Not done yet' : 'Mark done') + '</button>' : '') + '</div></details>';
+      });
+      $app.innerHTML = h + '</div>';
+    } catch (e) { fail(e); }
+  }
+  $app.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-mark]'); if (!b) return;
+    const m = Object.assign({}, setupCtx.manual); m[b.dataset.mark] = !m[b.dataset.mark];
+    try { await setSetting('setup_done', m); toast(m[b.dataset.mark] ? 'Marked done' : 'Unmarked'); setupView(); } catch (err) { toast('Failed: ' + String(err.message).slice(0, 80)); }
+  });
+
+  // ---------- Stats ----------
+  async function statsView() {
+    $title.textContent = 'Stats'; moreSub('stats'); loading();
+    try {
+      const since = new Date(Date.now() - 30 * 864e5).toISOString();
+      const rows = await api('/rest/v1/posts?select=id,title,format,scheduled_at,media_urls,ig_permalink,post_stats(*)&status=eq.published&scheduled_at=gte.' + since + '&order=scheduled_at.desc');
+      if (!rows.length) { $app.innerHTML = '<p class="empty">No posts in the last 30 days yet. Stats show up the day after her first post.</p>'; return; }
+      const last = p => (p.post_stats || []).sort((a, b) => a.taken_at < b.taken_at ? -1 : 1).slice(-1)[0] || {};
+      const sum = k => rows.reduce((t, p) => t + (last(p)[k] || 0), 0);
+      const withStats = rows.filter(p => (p.post_stats || []).length).length || 1;
+      const byFormat = {};
+      rows.forEach(p => { const f = byFormat[p.format] = byFormat[p.format] || { n: 0, reach: 0 }; f.n++; f.reach += last(p).reach || 0; });
+      const top = rows.slice().sort((a, b) => (last(b).reach || 0) - (last(a).reach || 0)).slice(0, 3);
+      let h = '<div class="grid">' +
+        '<div class="tile"><b>' + rows.length + '</b><span>Posts, 30 days</span></div>' +
+        '<div class="tile"><b>' + fmt(sum('reach')) + '</b><span>Total reach</span></div>' +
+        '<div class="tile"><b>' + fmt(Math.round(sum('reach') / withStats)) + '</b><span>Reach per post</span></div>' +
+        '<div class="tile"><b>' + fmt(sum('saves') + sum('shares')) + '</b><span>Saves + shares</span></div></div>';
+      h += '<div class="card"><h2>Totals, last 30 days</h2>' + [['Likes', 'likes'], ['Comments', 'comments'], ['Saves', 'saves'], ['Shares', 'shares'], ['Reel views', 'views']].map(([l, k]) => '<div class="kv"><span>' + l + '</span><b>' + fmt(sum(k)) + '</b></div>').join('') + '</div>';
+      h += '<div class="card"><h2>Reach per post by format</h2>' + Object.keys(byFormat).map(f => '<div class="kv"><span>' + esc(f) + ' (' + byFormat[f].n + ')</span><b>' + fmt(Math.round(byFormat[f].reach / byFormat[f].n)) + '</b></div>').join('') + '</div>';
+      h += '<div class="card"><h2>Top posts</h2><ul class="list top3">' + top.map(p => '<li>' + ((p.media_urls || [])[0] && !/\.mp4/.test(p.media_urls[0]) ? '<img src="' + esc(p.media_urls[0]) + '" alt="">' : '') + '<div><b>' + esc(p.title || p.format) + '</b><div class="muted">Reach ' + fmt(last(p).reach) + ' · Likes ' + fmt(last(p).likes) + ' · Saves ' + fmt(last(p).saves) + '</div>' + (p.ig_permalink ? '<a href="' + esc(p.ig_permalink) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></li>').join('') + '</ul></div>';
+      h += '<p class="muted" style="text-align:center">Stats refresh daily. <a href="#" data-go="posts:published">See every post</a></p>';
+      $app.innerHTML = h;
+    } catch (e) { fail(e); }
+  }
+
+  // ---------- Settings ----------
+  async function settingsView() {
+    $title.textContent = 'Settings'; moreSub('settings'); loading();
+    try {
+      const s = await getSettings();
       $app.innerHTML = '<div class="card">' +
-        tog('paused', 'Pause all posting', 'Nothing goes out while this is on.', s.paused) +
+        tog('paused', 'Pause all posting', 'Nothing goes out while this is on. Use it if Instagram ever warns the account.', s.paused) +
         tog('autopilot', 'Autopilot', 'Posts that pass every check go out without your tap. Sponsored or flagged posts still wait. Turn on after a month of approving.', s.autopilot) +
-        '<div class="toggle"><div><b>Check score needed</b><div class="muted">Out of 10. Higher is stricter.</div></div><input id="minq" type="number" min="1" max="10" style="width:80px" value="' + esc(s.min_qa_score || 8) + '"></div>' +
-        '<div class="row"><button id="out">Sign out</button></div></div>';
-      document.getElementById('minq').onchange = function () { setS('min_qa_score', Math.max(1, Math.min(10, +this.value || 8))); };
-      document.getElementById('out').onclick = function () { auth = null; save('pa-auth', null); render(); };
-    }).catch(function (e) { $app.innerHTML = '<p class="empty">' + esc(e.message).slice(0, 200) + '</p>'; });
+        '<div class="toggle"><div><b>Check score needed</b><div class="muted">Out of 10. Higher is stricter.</div></div><input id="minq" type="number" inputmode="numeric" min="1" max="10" style="width:80px" value="' + esc(s.min_qa_score || 8) + '"></div></div>' +
+        '<div class="card"><h2>Account</h2><p class="muted">Signed in to the pipeline database.</p><button id="out">Sign out</button></div>';
+      document.getElementById('minq').onchange = function () { save1('min_qa_score', Math.max(1, Math.min(10, +this.value || 8))); };
+      document.getElementById('out').onclick = signOut;
+    } catch (e) { fail(e); }
   }
-  function tog(k, title, help, on) {
-    return '<div class="toggle"><div><b>' + title + '</b><div class="muted">' + help + '</div></div><button data-s="' + k + '" class="' + (on ? 'on' : '') + '">' + (on ? 'On' : 'Off') + '</button></div>';
+  const tog = (k, title, help, on) => '<div class="toggle"><div><b>' + title + '</b><div class="muted">' + help + '</div></div><button data-s="' + k + '" class="' + (on ? 'on' : '') + '">' + (on ? 'On' : 'Off') + '</button></div>';
+  async function save1(k, v) { try { await setSetting(k, v); toast('Saved'); settingsView(); } catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); } }
+  $app.addEventListener('click', e => {
+    const b = e.target.closest('button[data-s]'); if (!b) return;
+    const k = b.dataset.s, on = !b.classList.contains('on');
+    if (k === 'autopilot' && on && !confirm('Turn on Autopilot? Posts that pass every check will go out without your tap.')) return;
+    save1(k, on);
+  });
+
+  // ---------- Run buttons (optional GitHub token) ----------
+  function tokenView() {
+    $title.textContent = 'Run buttons'; moreSub('token');
+    $app.innerHTML = '<div class="card"><h2>One-tap run buttons (optional)</h2>' +
+      '<p>Without this, the Run tab opens GitHub for you. With a GitHub token, the Run tab starts workflows right here.</p>' +
+      '<p class="muted">The token is kept only on this phone, never in the repo. It can only run workflows in this one repo, and you can delete it on GitHub any time.</p>' +
+      (ghToken ? '<p><span class="chip good">Token saved on this phone</span></p><div class="row"><button class="danger" id="forget">Remove token</button></div>' :
+      '<h3>Make the token</h3><ol>' +
+      '<li>Tap <b>Make a token</b> below and sign in to GitHub.</li>' +
+      '<li>Token name: <code>Mara Hub</code>. Expiration: <b>90 days</b>.</li>' +
+      '<li>Repository access: <b>Only select repositories</b> > <code>influencer-pipeline</code>.</li>' +
+      '<li>Permissions > Repository permissions > <b>Actions</b>: <b>Read and write</b>. Leave everything else as is.</li>' +
+      '<li>Tap <b>Generate token</b>, copy it, and paste it here.</li></ol>' +
+      '<div class="row"><a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a></div>' +
+      '<label for="tok">Paste token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="primary" id="savetok">Save on this phone</button></div>') + '</div>';
+    const f = document.getElementById('forget'); if (f) f.onclick = () => { ghToken = null; save('hub-gh-token', null); toast('Removed'); tokenView(); };
+    const s = document.getElementById('savetok'); if (s) s.onclick = async () => {
+      const v = document.getElementById('tok').value.trim(); if (!v) return;
+      ghToken = v;
+      try { await gh('/actions/workflows'); save('hub-gh-token', v); toast('Saved. Run tab now has Run now buttons.'); tokenView(); }
+      catch (e) { ghToken = null; toast('That token did not work: ' + String(e.message).slice(0, 60)); }
+    };
   }
-  function setS(k, v) {
-    return api('/rest/v1/settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: k, value: v }) })
-      .then(function () { toast('Saved'); settingsView(); }).catch(function (e) { toast('Failed: ' + e.message.slice(0, 80)); });
+
+  // ---------- More ----------
+  function moreSub(cur) { subTabs([['menu', 'All'], ['stats', 'Stats'], ['setup', 'Setup'], ['settings', 'Settings'], ['links', 'Links']], cur, 'more'); }
+  function moreMenu() {
+    $title.textContent = 'More'; moreSub('menu');
+    const item = (go, t, d) => '<li><span class="dot good"></span><div style="flex:1"><a href="#" data-go="more:' + go + '"><b>' + t + '</b></a><div class="muted">' + d + '</div></div></li>';
+    $app.innerHTML = '<div class="card"><ul class="list">' +
+      item('stats', 'Stats', 'Reach, likes, saves and top posts for the last 30 days.') +
+      item('setup', 'Setup checklist', 'What is done and the next step, screen by screen.') +
+      item('settings', 'Settings', 'Pause posting, Autopilot, check score.') +
+      item('token', 'Run buttons', ghToken ? 'One-tap runs are on for this phone.' : 'Optional: run workflows without leaving this page.') +
+      item('links', 'Links', 'GitHub, Supabase, Meta, Instagram, TikTok and her files.') + '</ul></div>';
   }
-  $app.addEventListener('click', function (e) { var k = e.target.dataset && e.target.dataset.s; if (k) setS(k, !e.target.classList.contains('on')); });
+  function linksView() {
+    $title.textContent = 'Links'; moreSub('links');
+    const g = (t, list) => '<div class="card"><h2>' + t + '</h2><ul class="list">' + list.map(([l, u, d]) => '<li><div><a href="' + esc(u) + '" target="_blank" rel="noopener"><b>' + esc(l) + '</b></a>' + (d ? '<div class="muted">' + d + '</div>' : '') + '</div></li>').join('') + '</ul></div>';
+    $app.innerHTML =
+      g('Her', [['Character board', GH + '/blob/main/persona/board/board.jpg', 'Her locked look.'], ['Persona file', GH + '/blob/main/persona/mara.yaml', 'Bio, voice, hashtags, posting times.'], ['30-day calendar', GH + '/blob/main/content/calendar.md', 'Every planned post and caption.']]) +
+      g('Pipeline', [['GitHub Actions', GH + '/actions', 'Every automatic run and its log.'], ['GitHub Secrets', GH + '/settings/secrets/actions', 'Where keys live. Never paste keys into chat.'], ['Supabase project', 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn', 'Database and sign-in emails.'], ['Setup guide', GH + '/blob/main/SETUP.md', 'The full written guide.']]) +
+      g('Apps and billing', [['Instagram', 'https://www.instagram.com/'], ['TikTok', 'https://www.tiktok.com/'], ['Meta for Developers', 'https://developers.facebook.com/apps/', 'The app that lets the pipeline post.'], ['Google AI Studio billing', 'https://console.cloud.google.com/billing', '$50 alert is set.'], ['Claude console', 'https://console.anthropic.com/settings/billing']]);
+  }
+  function moreView() {
+    const m = state.more || 'menu';
+    if (m === 'stats') return statsView();
+    if (m === 'setup') return setupView();
+    if (m === 'settings') return settingsView();
+    if (m === 'token') return tokenView();
+    if (m === 'links') return linksView();
+    moreMenu();
+  }
 
   function render() {
-    if (!cfg.url || !cfg.key) return setupView();
     if (!auth) return signInView();
-    renderTabs();
-    if (tab === 'settings') settingsView(); else listView();
+    renderBar();
+    ({ home: homeView, posts: postsView, tiktok: tiktokView, run: runView, more: moreView }[state.tab] || homeView)();
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && auth && state.tab === 'home') homeView(); });
   render();
 })();
 </script>

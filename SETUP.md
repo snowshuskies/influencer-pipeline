@@ -39,7 +39,8 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 ## 7. Approval page (5 min)
 1. Repo > **Settings > Pages** > Source: **Deploy from a branch**, branch `main`, folder `/docs` > **Save**. You get a link like `https://YOURNAME.github.io/influencer-pipeline/`.
 2. In Supabase > **Authentication > URL Configuration**, add that link under **Redirect URLs**.
-3. Open the link on your phone and add it to your home screen. The first time, paste the Project URL and the **publishable** key, then sign in with your email.
+3. Open the link in Safari on your iPhone, tap **Share > Add to Home Screen**. It opens as **Mara Hub**: approvals, TikTok queue, run buttons, settings, stats and a live setup checklist. The project URL and publishable key are built in; just sign in with your email.
+4. So you can sign in from the home-screen app, add `Your code: {{ .Token }}` to the **Magic Link** and **Confirm signup** email templates (Supabase > Authentication > Emails). Then type the emailed code instead of tapping the link.
 
 ## 8. Instagram (20 to 30 min)
 1. Create her account: https://www.instagram.com/accounts/emailsignup/. Use the bio from `persona/mara.yaml` (it says she's AI-generated).
