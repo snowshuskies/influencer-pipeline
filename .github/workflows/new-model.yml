@@ -1,0 +1,37 @@
+name: New model
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Short id, lowercase, no spaces (e.g. sofia). Used in file names."
+        required: true
+      name:
+        description: "Her full name (e.g. Sofia Ruiz)"
+        required: true
+      brief:
+        description: "Who she is in a few sentences: city, niche, personality, look. Invented, adult, no real person."
+        required: true
+permissions: { contents: write }
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.run newmodel --id "$ID" --name "$NAME" --brief "$BRIEF"
+        env:
+          ID: ${{ inputs.id }}
+          NAME: ${{ inputs.name }}
+          BRIEF: ${{ inputs.brief }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      - name: Save her persona file to the repo
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "pipeline-bot@users.noreply.github.com"
+          git add persona
+          git commit -m "New model: ${{ inputs.name }}" || echo "nothing new"
+          git push

@@ -2,6 +2,10 @@ name: 0 - Character board
 on:
   workflow_dispatch:
     inputs:
+      persona:
+        description: "Model id (e.g. mara)"
+        required: true
+        default: mara
       pick:
         description: "Leave empty to make 4 face options. Then run again with the number of the face you like."
         required: false
@@ -19,11 +23,12 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           if [ -n "$TOUCHUP" ]; then
-            python -m pipeline.run board --pick "$PICK" --touchup "$TOUCHUP"
+            python -m pipeline.run --persona "$PERSONA" board --pick "$PICK" --touchup "$TOUCHUP"
           else
-            python -m pipeline.run board ${PICK:+--pick "$PICK"}
+            python -m pipeline.run --persona "$PERSONA" board ${PICK:+--pick "$PICK"}
           fi
         env:
+          PERSONA: ${{ inputs.persona }}
           PICK: ${{ inputs.pick }}
           TOUCHUP: ${{ inputs.touchup }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -33,6 +38,6 @@ jobs:
         run: |
           git config user.name "pipeline-bot"
           git config user.email "pipeline-bot@users.noreply.github.com"
-          git add persona/board
+          git add persona
           git commit -m "Character board images" || echo "nothing new"
           git push

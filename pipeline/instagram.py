@@ -2,40 +2,67 @@
 Every post is sent with is_ai_generated=true so Instagram shows its AI label."""
 import time
 from . import http, store
-from .config import get, GRAPH_VERSION
+from .config import get, GRAPH_VERSION, PERSONA
+from . import persona
 
 # Default is "Instagram API with Instagram Login" (no Facebook Page needed).
 # Set GRAPH_HOST=graph.facebook.com if you connect through a Facebook Page instead.
 GRAPH_HOST = get("GRAPH_HOST", "graph.instagram.com")
-_token = None
+_tokens = {}
 
 
 def _g():
     return f"https://{GRAPH_HOST}/{GRAPH_VERSION}"
 
 
+def _login():
+    """This model's saved Instagram login from the hub, if any."""
+    try:
+        rows = store.select("persona_secrets", f"persona=eq.{persona.current()}")
+    except Exception:
+        return {}
+    return rows[0] if rows else {}
+
+
 def _tok():
-    """Tokens last 60 days. A refreshed one is kept in Supabase settings, so the
-    GitHub secret only has to be set once."""
-    global _token
-    if not _token:
-        try:
-            _token = store.setting("ig_token") or None
-        except Exception:
-            _token = None
-        _token = _token or get("IG_ACCESS_TOKEN", required=True)
-    return _token
+    """Tokens last 60 days. A login saved in the hub wins; for the first model the
+    refreshed token kept in settings and then the GitHub secret are the fallback."""
+    pid = persona.current()
+    if pid not in _tokens:
+        tok = _login().get("ig_token")
+        if not tok and pid == PERSONA:
+            try:
+                tok = store.setting("ig_token") or None
+            except Exception:
+                tok = None
+            tok = tok or get("IG_ACCESS_TOKEN")
+        if not tok:
+            raise SystemExit(f"No Instagram login for {pid}. Connect it in the hub (Models > Connect Instagram).")
+        _tokens[pid] = tok
+    return _tokens[pid]
+
+
+def user_id():
+    uid = _login().get("ig_user_id")
+    if not uid and persona.current() == PERSONA:
+        uid = get("IG_USER_ID")
+    if not uid:
+        raise SystemExit(f"No Instagram user ID for {persona.current()}. Connect it in the hub.")
+    return uid
 
 
 def refresh_token():
     """Swap the token for a fresh 60-day one (Instagram Login tokens only)."""
-    global _token
     if GRAPH_HOST != "graph.instagram.com":
         return "skipped (Facebook Login tokens are refreshed differently)"
     r = http.ok(http.request("GET", f"https://{GRAPH_HOST}/refresh_access_token",
                              params={"grant_type": "ig_refresh_token", "access_token": _tok()})).json()
-    _token = r["access_token"]
-    store.upsert("settings", [{"key": "ig_token", "value": _token}])
+    pid = persona.current()
+    _tokens[pid] = r["access_token"]
+    if _login():
+        store.update("persona_secrets", {"persona": pid}, {"ig_token": r["access_token"]})
+    else:
+        store.upsert("settings", [{"key": "ig_token", "value": r["access_token"]}])
     return "refreshed"
 
 
@@ -66,7 +93,7 @@ def caption(post):
 
 
 def publish(post):
-    ig = get("IG_USER_ID", required=True)
+    ig = user_id()
     urls = post["media_urls"]
     cap = caption(post)
     if post["format"] == "reel":

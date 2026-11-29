@@ -2,6 +2,8 @@
 # Change anything you like; the next run picks it up.
 
 id: mara
+# Where her character board lives (new models default to persona/<id>/board).
+board_dir: persona/board
 name: Mara Vance
 handle_ideas: [mara.vance, maravance.ai, mara.in.lisbon]
 age: 26

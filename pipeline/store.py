@@ -44,6 +44,23 @@ def setting(key, default=None):
     return rows[0]["value"] if rows else default
 
 
+def model_row(pid):
+    """The model's row in the personas table, or None if there is none (or no table yet)."""
+    try:
+        rows = select("personas", f"id=eq.{pid}")
+    except Exception:
+        return None
+    return rows[0] if rows else None
+
+
+def active_models():
+    """Ids of models switched on in the hub, or None if the personas table isn't there yet."""
+    try:
+        return [r["id"] for r in select("personas", "select=id&active=is.true&order=id")]
+    except Exception:
+        return None
+
+
 def upload(path, data, content_type):
     """Upload to the public 'media' bucket and return its public URL."""
     http.ok(http.request("POST", f"{_base()}/storage/v1/object/media/{path}", data=data,

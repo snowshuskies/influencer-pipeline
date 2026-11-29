@@ -106,7 +106,7 @@ class Fake:
         raise AssertionError(f"unexpected call {method} {url}")
 
 
-class PipelineTest(unittest.TestCase):
+class _Base(unittest.TestCase):
     def setUp(self):
         self.fake = Fake()
         self.p1 = mock.patch.object(http.session, "request", side_effect=self.fake)
@@ -119,6 +119,7 @@ class PipelineTest(unittest.TestCase):
     def tearDown(self):
         mock.patch.stopall(); shutil.rmtree(self.tmp)
 
+class PipelineTest(_Base):
     def test_board(self):
         paths = board.candidates(2)
         self.assertEqual(len(paths), 2)
@@ -197,6 +198,89 @@ class PipelineTest(unittest.TestCase):
         new = steps.plan()
         self.assertEqual(len(new), 7)
         self.assertEqual(new[0]["day"], 31)
+
+
+class MultiModelTest(_Base):
+    """Two models share one database; each keeps her own queue, switches and Instagram login."""
+    def setUp(self):
+        super().setUp()
+        import yaml
+        from pipeline.config import ROOT
+        self.lena = ROOT / "persona" / "lena.yaml"
+        p = yaml.safe_load((ROOT / "persona" / "mara.yaml").read_text())
+        p.update(id="lena", name="Lena Test"); p.pop("board_dir")
+        self.lena.write_text(yaml.safe_dump(p))
+        self.fake.tables["personas"] = [
+            {"id": "mara", "name": "Mara", "active": True, "paused": False, "autopilot": False, "min_qa_score": 8},
+            {"id": "lena", "name": "Lena", "active": True, "paused": False, "autopilot": False, "min_qa_score": 8}]
+        self.fake.tables["persona_secrets"] = [{"persona": "lena", "ig_user_id": "999", "ig_token": "lena-token"}]
+
+    def tearDown(self):
+        self.lena.unlink(missing_ok=True)
+        persona._current = None
+        from pipeline import instagram; instagram._tokens.clear()
+        super().tearDown()
+
+    def _due(self, pid, n=2):
+        for i in range(n):
+            self.fake.tables["posts"].append({
+                "id": f"{pid}{i}", "persona": pid, "day": i + 1, "format": "photo", "platforms": ["instagram"],
+                "scheduled_at": (steps.now() - dt.timedelta(hours=1)).isoformat(), "title": "t", "caption": "c",
+                "hashtags": ["#aigenerated"], "shots": [{"scene": "cafe"}], "status": "approved", "attempts": 0,
+                "media_urls": ["https://x/1.jpg"], "qa": None, "sponsored": False, "ig_media_id": None, "tiktok_done": False})
+
+    def test_each_model_posts_only_her_own_posts_with_her_own_login(self):
+        from pipeline import run
+        self._due("mara"); self._due("lena")
+        self.fake.tables["personas"][0]["paused"] = True  # Mara paused alone
+        with mock.patch("builtins.print"):
+            run.main(["publish"])
+        posts = {p["id"]: p["status"] for p in self.fake.tables["posts"]}
+        self.assertEqual(posts, {"mara0": "approved", "mara1": "approved", "lena0": "published", "lena1": "published"})
+        ig_calls = [u for m, u in self.fake.calls if "graph.instagram.com" in u and m == "POST"]
+        self.assertTrue(ig_calls and all("/999/" in u for u in ig_calls))
+
+    def test_inactive_model_is_skipped_and_shared_pause_stops_all(self):
+        from pipeline import run
+        self._due("mara"); self._due("lena")
+        self.fake.tables["personas"][1]["active"] = False
+        with mock.patch("builtins.print"):
+            run.main(["publish"])
+        self.assertTrue(all(p["status"] == ("published" if p["persona"] == "mara" else "approved") for p in self.fake.tables["posts"]))
+        self._due("lena", 1); self.fake.tables["personas"][1]["active"] = True
+        self.fake.tables["posts"][-1]["id"] = "lena9"
+        next(s for s in self.fake.tables["settings"] if s["key"] == "paused")["value"] = True
+        with mock.patch("builtins.print"):
+            run.main(["publish"])
+        self.assertEqual(next(p for p in self.fake.tables["posts"] if p["id"] == "lena9")["status"], "approved")
+
+    def test_model_without_login_fails_alone(self):
+        from pipeline import run
+        self.fake.tables["persona_secrets"] = []
+        self._due("mara", 1); self._due("lena", 1)
+        with mock.patch("builtins.print"), self.assertRaises(SystemExit):
+            run.main(["publish"])  # exits non-zero so the run shows red...
+        st = {p["persona"]: p["status"] for p in self.fake.tables["posts"]}
+        self.assertEqual(st["mara"], "published")  # ...but Mara still posted (env login)
+
+    def test_new_model_draft(self):
+        from pipeline import llm
+        from pipeline.config import ROOT
+        draft = dict(persona.load("mara"), age=19)
+        out = ROOT / "persona" / "sofia.yaml"
+        try:
+            with mock.patch.object(llm, "ask_json", return_value=draft):
+                steps.new_model("sofia", "Sofia Ruiz", "yoga in Seville")
+            import yaml
+            p = yaml.safe_load(out.read_text())
+            self.assertEqual((p["id"], p["name"], p["age"]), ("sofia", "Sofia Ruiz", 24))
+            self.assertNotIn("board_dir", p)
+            self.assertIn("#aigenerated", p["base_hashtags"])
+            self.assertTrue(any(r["id"] == "sofia" and r["active"] is False for r in self.fake.tables["personas"]))
+            with self.assertRaises(SystemExit):
+                steps.new_model("sofia", "Again", "x")
+        finally:
+            out.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

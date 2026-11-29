@@ -2,7 +2,11 @@ name: 1 - Plan next week (Sundays)
 on:
   schedule:
     - cron: "0 3 * * 1"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      persona:
+        description: "Model id (e.g. mara). Leave empty for every model."
+        required: false
 concurrency: { group: plan, cancel-in-progress: false }
 jobs:
   run:
@@ -13,8 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python -m pipeline.run plan
+      - run: python -m pipeline.run ${PERSONA:+--persona "$PERSONA"} plan
         env:
+          PERSONA: ${{ inputs.persona }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
