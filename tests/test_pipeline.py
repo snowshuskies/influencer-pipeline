@@ -201,3 +201,19 @@ class PipelineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_select_encodes_plus_in_timestamps(monkeypatch):
+    from pipeline import store, http
+    seen = {}
+
+    class R:
+        def json(self):
+            return []
+
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
+    monkeypatch.setattr(http, "request", lambda m, url, **kw: seen.setdefault("url", url) and R())
+    monkeypatch.setattr(http, "ok", lambda r: R())
+    store.select("posts", "scheduled_at=gte.2026-10-30T22:23:58+00:00")
+    assert "%2B00:00" in seen["url"] and "+" not in seen["url"]

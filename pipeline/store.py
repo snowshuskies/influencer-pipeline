@@ -14,8 +14,13 @@ def _h(extra=None):
     return h
 
 
+def _q(query):
+    # A raw "+" in a URL means a space, which breaks timestamps like 2026-12-01T09:00:00+00:00.
+    return query.replace("+", "%2B")
+
+
 def select(table, query=""):
-    return http.ok(http.request("GET", f"{_base()}/rest/v1/{table}?{query}", headers=_h())).json()
+    return http.ok(http.request("GET", f"{_base()}/rest/v1/{table}?{_q(query)}", headers=_h())).json()
 
 
 def insert(table, rows):
@@ -24,7 +29,7 @@ def insert(table, rows):
 
 
 def update(table, match, fields):
-    q = "&".join(f"{k}=eq.{v}" for k, v in match.items())
+    q = _q("&".join(f"{k}=eq.{v}" for k, v in match.items()))
     return http.ok(http.request("PATCH", f"{_base()}/rest/v1/{table}?{q}",
                                 headers=_h({"Prefer": "return=representation"}), json=fields)).json()
 
