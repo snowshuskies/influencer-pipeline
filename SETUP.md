@@ -39,7 +39,7 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 ## 7. Approval page (5 min)
 1. Repo > **Settings > Pages** > Source: **Deploy from a branch**, branch `main`, folder `/docs` > **Save**. You get a link like `https://YOURNAME.github.io/influencer-pipeline/`.
 2. In Supabase > **Authentication > URL Configuration**, add that link under **Redirect URLs**.
-3. Open the link in Safari on your iPhone, tap **Share > Add to Home Screen**. It opens as **Mara Hub**: approvals, TikTok queue, run buttons, settings, stats and a live setup checklist. The project URL and publishable key are built in; just sign in with your email.
+3. Open the link in Safari on your iPhone, tap **Share > Add to Home Screen**. It opens as **Model Hub**: review, TikTok queue, models, run buttons, stats and a setup checklist per model. On Windows, open the same link in Edge and choose **Install this site as an app**. The project URL and publishable key are built in; just sign in with your email.
 4. So you can sign in from the home-screen app, add `Your code: {{ .Token }}` to the **Magic Link** and **Confirm signup** email templates (Supabase > Authentication > Emails). Then type the emailed code instead of tapping the link.
 
 ## 8. Instagram (20 to 30 min)
@@ -60,3 +60,10 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 3. Open the approval page and approve. Approved posts go out at their scheduled time.
 
 For the first month, approve every post. When about 9 in 10 need no edits, turn on **Autopilot** in the approval page's Settings.
+
+## Adding more models
+1. Run the database update once: paste everything from `-- Several models` to the end of `supabase/schema.sql` into Supabase > SQL Editor and press **Run**.
+2. In Model Hub: **Models > Add a model**. Describe her; Claude drafts her profile. Then pick her face and build her board in the same wizard.
+3. Create her Instagram and TikTok by hand (new email and phone number each), warm them up for 7 to 14 days, then paste her Instagram user ID and token in her page's **Connect Instagram** box.
+4. Switch **Model on**, run **Plan next week** for her, and approve her posts like Mara's.
+Add new models at least a week apart, and never have your models follow or like each other in bulk.

@@ -1,10 +1,10 @@
 {
-  "name": "Mara Hub",
-  "short_name": "Mara Hub",
+  "name": "Model Hub",
+  "short_name": "Model Hub",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "description": "Control hub for the Mara content pipeline",
+  "description": "Control hub for the AI model pipeline",
   "id": "./",
   "background_color": "#f6f5f2",
   "theme_color": "#2f6f5e",

@@ -3,98 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mara Hub</title>
-<meta name="description" content="Phone control hub for the Mara content pipeline: approve posts, TikTok queue, run workflows, settings, stats and setup.">
+<title>Model Hub</title>
+<meta name="description" content="Control hub for the AI model pipeline: review posts, TikTok queue, models, automations, stats and setup. Works on iPhone and as a Windows app.">
 <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mara Hub">
+<meta name="apple-mobile-web-app-title" content="Model Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e3e1dc;--accent:#2f6f5e;--accent-ink:#fff;--bad:#b3412f;--warn:#a46a00;--chip:#eeece7;--tabh:64px}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--ink:#f1efe9;--muted:#a3a19b;--line:#34332f;--accent:#6cc3a6;--accent-ink:#0f2a22;--bad:#f08a76;--warn:#e2b04d;--chip:#2a2a27}}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e3e1dc;--accent:#2f6f5e;--accent-ink:#fff;--accent-soft:#e1efe9;--bad:#b3412f;--bad-soft:#fbeae6;--warn:#8a5a00;--warn-soft:#fdecc8;--chip:#eeece7;--col:#efede8;--tabh:64px}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--ink:#f1efe9;--muted:#a3a19b;--line:#34332f;--accent:#6cc3a6;--accent-ink:#0f2a22;--accent-soft:#1e3a31;--bad:#f08a76;--bad-soft:#3a1f19;--warn:#e2b04d;--warn-soft:#3a2e12;--chip:#2a2a27;--col:#191918}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,Segoe UI,sans-serif;padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Inter,sans-serif;padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header h1{font-size:20px;margin:0}
-header .sub{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:1100px;margin:0 auto}
+header h1{font-size:22px;margin:0;letter-spacing:-.01em}
+header .sub{display:flex;gap:6px;overflow-x:auto;margin:8px auto 0;scrollbar-width:none;max-width:1100px}
 header .sub:empty{display:none}
 main{max-width:640px;margin:0 auto;padding:16px}
 a{color:var(--accent)}
-button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 button.danger{color:var(--bad)}
-button.small{min-height:32px;padding:5px 12px;font-size:14px}
+button.small,.btn.small{min-height:34px;padding:5px 12px;font-size:14px}
+button.block{width:100%;border-radius:14px;min-height:50px;font-size:17px}
 button:disabled{opacity:.5}
 .sub button{flex:none}
-input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-textarea{min-height:110px;resize:vertical}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
 .card h2{font-size:17px;margin:0 0 6px}
 .card h3{font-size:15px;margin:12px 0 4px}
+.label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 4px 8px}
 .media{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -2px 10px}
-.media img,.media video{flex:none;width:86%;max-width:420px;border-radius:12px;scroll-snap-align:start;background:var(--chip)}
+.media img,.media video{flex:none;width:86%;max-width:420px;border-radius:14px;scroll-snap-align:start;background:var(--chip)}
 .media.one img,.media.one video{width:100%}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;color:var(--muted);font-size:14px}
-.chip{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:14px}
-.chip.bad{color:var(--bad)} .chip.good{color:var(--accent)} .chip.warn{color:var(--warn)}
+.chip{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--ink)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.good{background:var(--accent-soft);color:var(--accent)} .chip.warn{background:var(--warn-soft);color:var(--warn)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .muted{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .toggle:last-child{border-bottom:0}
+.switch{width:51px;height:31px;border-radius:99px;background:var(--line);border:0;position:relative;padding:0;min-height:0;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch.on{background:var(--accent)} .switch.on::after{left:22px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;display:block;width:100%;color:var(--ink);font:inherit;cursor:pointer}
 .tile b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile span{color:var(--muted);font-size:14px}
-.tile.alert b{color:var(--warn)}
+.tile.alert{background:var(--bad-soft);border-color:var(--bad)}
 .bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.banner{border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:600}
-.banner.warn{background:color-mix(in srgb,var(--warn) 16%,var(--card));color:var(--ink);border:1px solid var(--warn)}
-.banner.ok{background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid var(--accent)}
+.banner{border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.banner.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.banner.warn{background:var(--warn-soft);border:1px solid var(--warn)}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
-.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--muted)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
 .dot.good{background:var(--accent)} .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.av.s{width:28px;height:28px;font-size:11px}
+.mcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:18px;padding:12px 14px;margin:0 0 10px;background:var(--card);border:1px solid var(--line);font:inherit;color:var(--ink);cursor:pointer}
+.mcard .t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mcard .t span{font-size:13px;color:var(--muted)}
 details.step{border-bottom:1px solid var(--line);padding:4px 0}
 details.step:last-child{border-bottom:0}
 details.step summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
 details.step summary::-webkit-details-marker{display:none}
-.check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .check.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 details.step ol{margin:0 0 10px;padding-left:22px}
 details.step li{margin:4px 0}
 .auto{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:auto;flex:none}
 .wf{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.wf .when{font-size:13px;color:var(--muted)}
-nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabbar{justify-content:center}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.faces figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.faces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--chip)}
+code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;word-break:break-all}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+.wide-only{display:none}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kcol{background:var(--col);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.kcol>b{font-size:13px;color:var(--muted)}
+.kitem{background:var(--card);border-radius:10px;padding:9px;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:0;gap:2px;border:0;text-align:left;color:var(--ink);font-family:inherit;cursor:pointer}
+.kitem span{color:var(--muted)}
+.split{display:block}
+.qlist{display:none}
+.qitem{display:flex;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;font:inherit;color:var(--ink);border-radius:0;min-height:0;cursor:pointer;align-items:flex-start}
+.qitem.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.qitem img,.qitem .ph{width:44px;height:55px;object-fit:cover;border-radius:6px;background:var(--chip);flex:none}
+.qitem .t{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.qitem .t span{color:var(--muted)}
+.keys{font-size:13px;color:var(--muted)}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabbar button{flex:1;max-width:150px;border:0;border-radius:0;background:none;flex-direction:column;gap:2px;min-height:var(--tabh);padding:6px 0;font-size:11px;color:var(--muted);position:relative}
-nav.tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar svg,#side svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 nav.tabbar button.on{color:var(--accent);background:none}
-nav.tabbar .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
+#side{display:none}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
-label{display:block;margin:12px 0 4px;font-weight:600}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
-.kv:last-child{border-bottom:0}
-.kv b{font-variant-numeric:tabular-nums}
-.top3 img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:var(--chip)}
-code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;word-break:break-all}
+@media (min-width:900px){
+  body{padding-bottom:24px;padding-left:250px}
+  header{padding-left:28px;padding-right:28px}
+  nav.tabbar{display:none}
+  #side{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:250px;background:var(--card);border-right:1px solid var(--line);padding:16px 12px;overflow-y:auto;z-index:7}
+  #side .brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 8px 14px}
+  #side .brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:13px}
+  #side .sl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 8px 6px}
+  #side button{justify-content:flex-start;border:0;border-radius:10px;background:none;min-height:40px;padding:6px 8px;gap:10px;width:100%;font-size:15px}
+  #side button.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+  #side button .n{margin-left:auto;font-size:12px;background:var(--warn-soft);color:var(--warn);border-radius:99px;padding:1px 8px}
+  #side hr{border:0;border-top:1px solid var(--line);margin:10px 0;width:100%}
+  main{max-width:1100px;padding:20px 28px}
+  .wide-only{display:block}
+  .narrow-only{display:none}
+  .grid.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+  .qlist{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:90px;max-height:calc(100vh - 120px);overflow-y:auto}
+  .split .media img,.split .media video{width:60%;max-width:440px}
+  .faces{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #toast{bottom:24px}
+}
 </style>
 </head>
 <body>
+<aside id="side"></aside>
 <header>
-  <div class="top"><h1 id="title">Mara Hub</h1><button class="small" id="refresh" aria-label="Refresh">Refresh</button></div>
+  <div class="top"><h1 id="title">Model Hub</h1><div style="display:flex;gap:8px"><button class="small" id="modelbtn" aria-label="Switch model"></button><button class="small" id="refresh" aria-label="Refresh">Refresh</button></div></div>
   <div class="sub" id="sub"></div>
 </header>
 <main id="app"></main>
@@ -102,27 +151,33 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
 <div id="toast" role="status"></div>
 <script>
 (() => {
-  // Public values only. The publishable key is meant for browsers; the database
-  // only lets signed-in emails listed in the approvers table read or change anything.
+  // Public values only. The publishable key is meant for browsers; the database only lets
+  // signed-in emails in the approvers table read or change anything.
   const DEFAULTS = { url: 'https://kzvkqrstxahhdygsxssn.supabase.co', key: 'sb_publishable_ybg370Q3v-6VJCBVOqnT7w_GiuT_iBJ' };
   const REPO = 'snowshuskies/influencer-pipeline';
   const GH = 'https://github.com/' + REPO;
+  const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
   const PAGE = 'https://snowshuskies.github.io/influencer-pipeline/';
+  const SB = 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn';
+  const COLORS = [['#d9e8e2', '#2f6f5e'], ['#e4e1f5', '#4b3f9e'], ['#f3e0d6', '#8a3f1c'], ['#dde8f3', '#1f4f7a'], ['#f3e6c8', '#6e4c00'], ['#efd9e6', '#7a2457']];
 
-  const $app = document.getElementById('app'), $sub = document.getElementById('sub'), $bar = document.getElementById('tabbar'), $title = document.getElementById('title');
+  const $ = id => document.getElementById(id);
+  const $app = $('app'), $sub = $('sub'), $bar = $('tabbar'), $side = $('side'), $title = $('title'), $mbtn = $('modelbtn');
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); };
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); };
   const when = s => new Date(s).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
   const fmt = n => n == null ? '–' : n >= 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+  const wide = () => matchMedia('(min-width: 900px)').matches;
 
   let cfg = Object.assign({}, DEFAULTS, load('pa-config') || {});
   let auth = load('pa-auth');
   let ghToken = load('hub-gh-token');
-  let state = load('hub-state') || { tab: 'home', posts: 'review', more: 'menu' };
-  const setState = p => { Object.assign(state, p); save('hub-state', state); };
+  let state = Object.assign({ tab: 'today', model: 'all', page: null, sel: null }, load('hub-state2') || {});
+  const setState = p => { Object.assign(state, p); save('hub-state2', state); };
+  let MODELS = [], LEGACY = false, IG = {};
 
   // ---------- Supabase ----------
   if (location.hash.indexOf('access_token=') > -1) {
@@ -151,162 +206,258 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
   async function count(q) {
     const t = await token();
     const r = await fetch(cfg.url + '/rest/v1/posts?select=id&' + q, { headers: { apikey: cfg.key, Authorization: 'Bearer ' + t, Prefer: 'count=exact', Range: '0-0' } });
-    const cr = r.headers.get('content-range') || '*/0';
-    return +cr.split('/')[1] || 0;
+    return +((r.headers.get('content-range') || '*/0').split('/')[1]) || 0;
   }
-  const SETTING_KEYS = ['paused', 'autopilot', 'min_qa_score', 'setup_done'];
-  async function getSettings() {
-    const rows = await api('/rest/v1/settings?select=key,value&key=in.(' + SETTING_KEYS.join(',') + ')');
-    const s = {}; rows.forEach(r => s[r.key] = r.value); return s;
+  const mq = id => (id && id !== 'all') ? 'persona=eq.' + encodeURIComponent(id) + '&' : '';
+  const cur = () => state.model;
+  const curQ = () => mq(cur());
+
+  async function loadModels() {
+    try {
+      MODELS = await api('/rest/v1/personas?select=*&order=created_at');
+      LEGACY = false;
+    } catch (e) {
+      if (String(e.message) === 'Signed out') throw e;
+      // Database not upgraded yet: one model, switches in the shared settings table.
+      const rows = await api('/rest/v1/settings?select=key,value&key=in.(paused,autopilot,min_qa_score,setup_done)');
+      const s = {}; rows.forEach(r => s[r.key] = r.value);
+      MODELS = [{ id: 'mara', name: 'Mara', active: true, paused: !!s.paused, autopilot: !!s.autopilot, min_qa_score: s.min_qa_score || 8, setup_done: s.setup_done || {} }];
+      LEGACY = true;
+    }
+    MODELS.forEach((m, i) => m.color = COLORS[i % COLORS.length]);
+    if (state.model !== 'all' && !MODELS.find(m => m.id === state.model)) setState({ model: 'all' });
+    try { IG = {}; (await api('/rest/v1/rpc/ig_logins', { method: 'POST', body: '{}' }) || []).forEach(r => IG[r.persona] = r.connected); } catch (e) { IG = {}; }
   }
-  const setSetting = (k, v) => api('/rest/v1/settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: k, value: v }) });
-  async function hasIgToken() {
-    try { const r = await api('/rest/v1/settings?select=key&key=eq.ig_token'); return r.length > 0; } catch (e) { return false; }
+  const model = id => MODELS.find(m => m.id === id);
+  const initials = m => (m.name || m.id).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const av = (m, small) => '<span class="av' + (small ? ' s' : '') + '" style="background:' + m.color[0] + ';color:' + m.color[1] + '">' + esc(initials(m)) + '</span>';
+  async function updateModel(id, fields) {
+    if (LEGACY) {
+      for (const k of Object.keys(fields)) await api('/rest/v1/settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: k, value: fields[k] }) });
+    } else {
+      await api('/rest/v1/personas?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) });
+    }
+    Object.assign(model(id), fields);
   }
+  async function globalPaused() { try { const r = await api('/rest/v1/settings?select=value&key=eq.paused'); return !!(r[0] && r[0].value); } catch (e) { return false; } }
+  const setGlobal = (k, v) => api('/rest/v1/settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: k, value: v }) });
 
   // ---------- GitHub ----------
   const WORKFLOWS = [
-    { file: 'seed.yml', name: 'Load the 30-day calendar', when: 'Run once', help: 'Puts the first 30 posts into the queue.', inputs: [{ id: 'start', label: 'First posting day', type: 'date', required: true }] },
-    { file: 'generate.yml', name: 'Make images and videos', when: 'Daily, automatic', help: 'Makes the next 48 hours of posts now instead of waiting for the daily run.' },
-    { file: 'publish.yml', name: 'Post approved posts', when: 'Hourly, automatic', help: 'Posts anything approved whose time has come. Safe to run any time: it never posts early.' },
-    { file: 'stats.yml', name: 'Pull Instagram stats', when: 'Daily, automatic', help: 'Refreshes reach, likes, saves and shares.' },
-    { file: 'plan.yml', name: 'Plan next week', when: 'Mondays, automatic', help: 'Adds 7 more days when fewer than 10 are queued.' },
-    { file: 'board.yml', name: 'Character board', when: 'Done', help: 'Only if you want to change her face. Her look is locked; changing it makes her look like a different person.', inputs: [{ id: 'pick', label: 'Face number (empty = 4 new options)' }, { id: 'touchup', label: 'Touch-up (optional)' }] }
+    { file: 'generate.yml', name: 'Make images and videos', when: 'Daily, automatic', help: 'Makes the next 48 hours of posts now instead of waiting for the daily run.', persona: true },
+    { file: 'publish.yml', name: 'Post approved posts', when: 'Hourly, automatic', help: 'Posts anything approved whose time has come. Never posts early.', persona: true },
+    { file: 'stats.yml', name: 'Pull Instagram stats', when: 'Daily, automatic', help: 'Refreshes reach, likes, saves and shares.', persona: true },
+    { file: 'plan.yml', name: 'Plan next week', when: 'Mondays, automatic', help: 'Adds 7 more days when fewer than 10 are queued. A new model starts here.', persona: true },
+    { file: 'seed.yml', name: 'Load the 30-day calendar', when: 'Mara only, once', help: 'Puts Mara\'s first 30 posts into the queue.', persona: true, inputs: [{ id: 'start', label: 'First posting day', type: 'date', required: true }] },
+    { file: 'board.yml', name: 'Character board', when: 'Once per model', help: 'Makes face options, then her full board. Use the Models tab for this; it walks you through it.', persona: true, inputs: [{ id: 'pick', label: 'Face number (empty = 4 new options)' }, { id: 'touchup', label: 'Small fix (optional)' }] },
+    { file: 'new-model.yml', name: 'New model', when: 'When you add a model', help: 'Drafts a new model\'s profile. Use Models > Add model for this.' }
   ];
   async function gh(path, opts = {}) {
     const headers = Object.assign({ Accept: 'application/vnd.github+json' }, ghToken ? { Authorization: 'Bearer ' + ghToken } : {}, opts.headers || {});
     const r = await fetch('https://api.github.com/repos/' + REPO + path, Object.assign({}, opts, { headers }));
-    if (r.status === 401) { throw new Error('GitHub token not accepted. Check it in More > Run buttons.'); }
+    if (r.status === 401) throw new Error('GitHub token not accepted. Check it under Run > One-tap buttons.');
+    if (r.status === 404) { const e = new Error('not found'); e.status = 404; throw e; }
     if (!r.ok) throw new Error('GitHub ' + r.status + ': ' + (await r.text()).slice(0, 120));
     return r.status === 204 ? null : r.json();
   }
   let runsCache = null;
   async function recentRuns() {
     if (runsCache && Date.now() - runsCache.t < 60000) return runsCache.runs;
-    const j = await gh('/actions/runs?per_page=30');
+    const j = await gh('/actions/runs?per_page=40');
     runsCache = { t: Date.now(), runs: j.workflow_runs || [] };
     return runsCache.runs;
   }
+  const latestByFile = runs => { const l = {}; runs.forEach(r => { const f = (r.path || '').split('/').pop(); if (!l[f]) l[f] = r; }); return l; };
   function runChip(run) {
     if (!run) return '<span class="chip">Never run</span>';
     if (run.status !== 'completed') return '<span class="chip warn">Running…</span>';
     if (run.conclusion === 'success') return '<span class="chip good">Worked</span>';
     return '<span class="chip bad">' + (run.conclusion === 'cancelled' ? 'Cancelled' : 'Failed') + '</span>';
   }
-  async function boardExists() {
-    if (load('hub-board')) return true;
-    try { await gh('/contents/persona/board/board.jpg'); save('hub-board', true); return true; } catch (e) { return false; }
+  async function dispatch(file, inputs) {
+    await gh('/actions/workflows/' + file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
+    runsCache = null;
+  }
+  const boardPath = id => id === 'mara' ? 'persona/board' : 'persona/' + id + '/board';
+  const ghCache = {};
+  async function ghList(path) {
+    if (ghCache[path] && Date.now() - ghCache[path].t < 120000) return ghCache[path].v;
+    let v; try { v = await gh('/contents/' + path); } catch (e) { if (e.status === 404) v = null; else throw e; }
+    ghCache[path] = { t: Date.now(), v }; return v;
+  }
+  async function hasBoard(id) {
+    const k = 'hub-board-' + id; if (load(k)) return true;
+    try { const d = await ghList(boardPath(id)); const ok = Array.isArray(d) && d.some(f => f.name === 'board.jpg'); if (ok) save(k, true); return ok; } catch (e) { return false; }
+  }
+  async function faces(id) {
+    try { const d = await ghList(boardPath(id) + '/candidates'); return Array.isArray(d) ? d.filter(f => /^face-\d+\.jpg$/.test(f.name)).sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5))) : []; } catch (e) { return []; }
+  }
+  async function personaInfo(id) {
+    const k = 'hub-pinfo-' + id, c = load(k); if (c) return c;
+    try {
+      const t = await (await fetch(RAW + 'persona/' + id + '.yaml')).text();
+      const g = re => (t.match(re) || [])[1] || '';
+      const info = { city: g(/^city:\s*(.+)$/m).trim(), niche: g(/^niche:\s*(.+)$/m).trim(), exists: true };
+      save(k, info); return info;
+    } catch (e) { return { exists: false }; }
   }
 
   // ---------- Shell ----------
   const ICONS = {
-    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-    posts: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',
+    today: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    review: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',
     tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4"/><path d="M14 3c.5 3 2.5 5 5 5"/>',
+    models: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 14.5c3 0 6 2 6 5"/>',
     run: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
-    more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+    stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
   };
-  const TABS = [['home', 'Home'], ['posts', 'Posts'], ['tiktok', 'TikTok'], ['run', 'Run'], ['more', 'More']];
+  const TABS = [['today', 'Today'], ['review', 'Review'], ['tiktok', 'TikTok'], ['models', 'Models'], ['run', 'Run']];
   let badges = {};
-  function renderBar() {
-    $bar.innerHTML = TABS.map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 24 24">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="badge">' + badges[k] + '</span>' : '') + '</button>').join('');
+  function renderNav() {
+    $bar.innerHTML = TABS.map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="badge">' + badges[k] + '</span>' : '') + '</button>').join('');
+    $side.innerHTML = '<div class="brand"><i>M</i>Model Hub</div><div class="sl">Models</div>' +
+      '<button data-model="all" class="' + (cur() === 'all' ? 'on' : '') + '"><span class="av s" style="background:var(--accent);color:var(--accent-ink)">All</span>All models' + (badges.review && cur() === 'all' ? '<span class="n">' + badges.review + '</span>' : '') + '</button>' +
+      MODELS.map(m => '<button data-model="' + esc(m.id) + '" class="' + (cur() === m.id ? 'on' : '') + '">' + av(m, true) + esc(m.name) + (!m.active ? '<span class="n" style="background:var(--chip);color:var(--muted)">off</span>' : '') + '</button>').join('') +
+      '<button data-add="1" style="color:var(--accent);font-weight:600">+ Add model</button><hr>' +
+      [...TABS, ['stats', 'Stats']].map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k && !state.page ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="n">' + badges[k] + '</span>' : '') + '</button>').join('');
+    const m = model(cur());
+    $mbtn.innerHTML = m ? av(m, true) + esc(m.name) : 'All models';
+    $mbtn.style.gap = '8px';
   }
-  $bar.onclick = e => { const b = e.target.closest('button'); if (b) { setState({ tab: b.dataset.tab, more: b.dataset.tab === 'more' ? 'menu' : state.more }); render(); window.scrollTo(0, 0); } };
-  document.getElementById('refresh').onclick = () => { runsCache = null; render(); };
+  function go(p) { setState(Object.assign({ page: null, sel: null }, p)); render(); window.scrollTo(0, 0); }
+  $bar.onclick = e => { const b = e.target.closest('button'); if (b) go({ tab: b.dataset.tab }); };
+  $side.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.model) go({ model: b.dataset.model, tab: state.tab === 'models' ? 'models' : state.tab, page: b.dataset.model !== 'all' && state.tab === 'models' ? 'model:' + b.dataset.model : null });
+    else if (b.dataset.add) go({ tab: 'models', page: 'add' });
+    else go({ tab: b.dataset.tab });
+  };
+  $mbtn.onclick = () => pickModel();
+  $('refresh').onclick = () => { runsCache = null; Object.keys(ghCache).forEach(k => delete ghCache[k]); boot(); };
+  function pickModel() {
+    $sub.innerHTML = '';
+    $title.textContent = 'Switch model';
+    $app.innerHTML = '<div class="card"><button class="mcard" data-pick="all" style="margin:0 0 10px"><span class="av" style="background:var(--accent);color:var(--accent-ink)">All</span><span class="t"><b>All models</b><span>Everything together</span></span></button>' +
+      MODELS.map(m => '<button class="mcard" data-pick="' + esc(m.id) + '">' + av(m) + '<span class="t"><b>' + esc(m.name) + '</b><span>' + (m.active ? (m.paused ? 'Paused' : 'On') : 'Off') + '</span></span></button>').join('') + '</div>';
+  }
   function subTabs(list, cur, key) {
     $sub.innerHTML = list.map(([k, l]) => '<button class="small ' + (k === cur ? 'on' : '') + '" data-sub="' + k + '" data-key="' + key + '">' + l + '</button>').join('');
   }
-  $sub.onclick = e => { const b = e.target.closest('button'); if (b) { setState({ [b.dataset.key]: b.dataset.sub }); render(); } };
+  $sub.onclick = e => { const b = e.target.closest('button'); if (b) { setState({ [b.dataset.key]: b.dataset.sub, sel: null }); render(); } };
   const loading = () => { $app.innerHTML = '<p class="empty">Loading…</p>'; };
-  const fail = e => { $app.innerHTML = '<div class="card"><p>Could not load this. ' + esc(String(e.message || e)).slice(0, 220) + '</p><button id="retry">Try again</button></div>'; document.getElementById('retry').onclick = render; };
+  const fail = e => { $app.innerHTML = '<div class="card"><p>Could not load this. ' + esc(String(e.message || e)).slice(0, 220) + '</p><button id="retry">Try again</button></div>'; $('retry').onclick = render; };
+  const statusText = s => ({ planned: 'waiting for images', generating: 'making images', generated: 'checking images', ready: 'needs your review', qa_failed: 'needs your review (check flagged)', approved: 'approved', publishing: 'posting now', published: 'posted', failed: 'failed', rejected: 'rejected' }[s] || s);
+  const mname = id => (model(id) || { name: id }).name;
 
   // ---------- Sign in ----------
   function signInView() {
-    $bar.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Mara Hub';
-    let sentTo = load('hub-sent-to');
-    $app.innerHTML = '<div class="card"><h2>Sign in</h2><p class="muted">Use the email you added as an approver. You get an email with a code (and a link).</p>' +
+    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none';
+    const sentTo = load('hub-sent-to');
+    $app.innerHTML = '<div class="card"><h2>Sign in</h2><p class="muted">Use the email you added as an approver. We email you a code.</p>' +
       '<label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email" value="' + esc(sentTo || '') + '">' +
       '<div class="row"><button class="primary" id="send">Email me a code</button></div>' +
       '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
       '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
-      '<p class="muted" style="margin-top:14px">On the home-screen app, use the code: tapping the link opens Safari instead. No code in the email? See "Sign-in code" in the setup list after you sign in once in Safari, or ask Claude.</p>' +
+      '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Add <code>Your code: {{ .Token }}</code> to the <a href="' + SB + '/auth/templates" target="_blank" rel="noopener">Supabase email templates</a> (Magic Link and Confirm signup).</p>' +
       '<details><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
-    const $e = document.getElementById('e');
-    document.getElementById('send').onclick = async () => {
+    const $e = $('e');
+    $('send').onclick = async () => {
       const email = $e.value.trim(); if (!email) return toast('Type your email');
       const r = await fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
-      if (r.ok) { save('hub-sent-to', email); document.getElementById('codebox').style.display = 'block'; toast('Check your email'); document.getElementById('c').focus(); }
+      if (r.ok) { save('hub-sent-to', email); $('codebox').style.display = 'block'; toast('Check your email'); $('c').focus(); }
       else toast(r.status === 429 ? 'Too many tries. Wait a minute.' : 'Could not send the email');
     };
-    document.getElementById('verify').onclick = async () => {
-      const email = $e.value.trim(), code = document.getElementById('c').value.replace(/\D/g, '');
+    $('verify').onclick = async () => {
+      const email = $e.value.trim(), code = $('c').value.replace(/\D/g, '');
       if (!email || code.length < 6) return toast('Type the code from the email');
-      let r = await fetch(cfg.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', email, token: code }) });
-      if (!r.ok) r = await fetch(cfg.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'signup', email, token: code }) });
+      const v = type => fetch(cfg.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type, email, token: code }) });
+      let r = await v('email'); if (!r.ok) r = await v('signup');
       if (!r.ok) return toast('That code did not work. Ask for a new one.');
-      setSession(await r.json()); save('hub-sent-to', null); toast('Signed in'); render();
+      setSession(await r.json()); save('hub-sent-to', null); toast('Signed in'); boot();
     };
-    document.getElementById('savecfg').onclick = () => { cfg = { url: document.getElementById('u').value.trim().replace(/\/$/, ''), key: document.getElementById('k').value.trim() }; save('pa-config', cfg); toast('Saved'); };
-    document.getElementById('resetcfg').onclick = () => { save('pa-config', null); cfg = Object.assign({}, DEFAULTS); signInView(); };
+    $('savecfg').onclick = () => { cfg = { url: $('u').value.trim().replace(/\/$/, ''), key: $('k').value.trim() }; save('pa-config', cfg); toast('Saved'); };
+    $('resetcfg').onclick = () => { save('pa-config', null); cfg = Object.assign({}, DEFAULTS); signInView(); };
   }
 
-  // ---------- Home ----------
-  async function homeView() {
-    $title.textContent = 'Mara Hub'; $sub.innerHTML = '';
+  // ---------- Today ----------
+  async function modelSummary(m) {
+    const q = mq(m.id);
+    const [review, tiktok, failed, queued, next] = await Promise.all([
+      count(q + 'status=in.(ready,qa_failed)'), count(q + 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}'),
+      count(q + 'status=eq.failed'), count(q + 'status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString()),
+      api('/rest/v1/posts?select=title,scheduled_at,status,format&' + q + 'status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString() + '&order=scheduled_at&limit=1')
+    ]);
+    return { review, tiktok, failed, queued, next: next[0] };
+  }
+  function modelLine(m, s) {
+    if (!m.active) return 'Off · finish setup, then switch her on';
+    if (m.paused) return 'Paused · nothing posts';
+    return (s.next ? 'Next post ' + when(s.next.scheduled_at) : 'Nothing queued') + ' · Autopilot ' + (m.autopilot ? 'on' : 'off');
+  }
+  async function todayView() {
+    $title.textContent = cur() === 'all' ? 'Today' : mname(cur()); $sub.innerHTML = '';
     loading();
     try {
-      const [s, review, approved, tiktok, failed, published, week, next, setup, runs] = await Promise.all([
-        getSettings(), count('status=in.(ready,qa_failed)'), count('status=in.(approved,publishing)'),
-        count('status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}'), count('status=eq.failed'),
-        count('status=eq.published'), count('status=eq.published&scheduled_at=gte.' + new Date(Date.now() - 7 * 864e5).toISOString()),
-        api('/rest/v1/posts?select=title,scheduled_at,status,format&status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString() + '&order=scheduled_at&limit=1'),
-        setupProgress(), recentRuns().catch(() => [])
-      ]);
-      badges = { posts: review || 0, tiktok: tiktok || 0 }; renderBar();
+      const list = cur() === 'all' ? MODELS : [model(cur())];
+      const [sums, gp, runs] = await Promise.all([Promise.all(list.map(modelSummary)), globalPaused(), recentRuns().catch(() => [])]);
+      const tot = k => sums.reduce((t, s) => t + s[k], 0);
+      badges = { review: tot('review'), tiktok: tot('tiktok') }; renderNav();
       let h = '';
-      if (s.paused) h += '<div class="banner warn">Posting is paused. Nothing goes out. <a href="#" data-go="more:settings">Change</a></div>';
-      if (failed) h += '<div class="banner warn">' + failed + ' post' + (failed > 1 ? 's' : '') + ' failed to post. <a href="#" data-go="posts:scheduled">See why</a></div>';
-      if (setup.done < setup.total) h += '<div class="card"><div class="wf"><h2>Setup</h2><span class="muted">' + setup.done + ' of ' + setup.total + '</span></div><div class="bar"><i style="width:' + Math.round(setup.done / setup.total * 100) + '%"></i></div>' +
-        '<p class="muted">Next: <b>' + esc(setup.next.title) + '</b></p><button class="primary" data-go="more:setup">Continue setup</button></div>';
-      h += '<div class="grid">' +
-        '<button class="tile' + (review ? ' alert' : '') + '" data-go="posts:review"><b>' + review + '</b><span>To review</span></button>' +
-        '<button class="tile" data-go="posts:scheduled"><b>' + approved + '</b><span>Approved, waiting</span></button>' +
-        '<button class="tile' + (tiktok ? ' alert' : '') + '" data-go="tiktok"><b>' + tiktok + '</b><span>For TikTok</span></button>' +
-        '<button class="tile" data-go="more:stats"><b>' + published + '</b><span>Posted (' + week + ' this week)</span></button></div>';
-      const n = next[0];
-      h += '<div class="card"><h2>Next post</h2>' + (n ? '<p><b>' + esc(n.title || n.format) + '</b><br><span class="muted">' + esc(when(n.scheduled_at)) + ' · ' + esc(statusText(n.status)) + '</span></p>' : '<p class="muted">Nothing queued yet. Load the calendar from the Run tab.</p>') + '</div>';
-      h += '<div class="card"><h2>Mode</h2>' +
-        '<div class="kv"><span>Posting</span><b>' + (s.paused ? 'Paused' : 'On') + '</b></div>' +
-        '<div class="kv"><span>Autopilot</span><b>' + (s.autopilot ? 'On' : 'Off: you approve each post') + '</b></div>' +
-        '<div class="kv"><span>Check score needed</span><b>' + esc(s.min_qa_score || 8) + '/10</b></div>' +
-        '<div class="row"><button data-go="more:settings">Change settings</button></div></div>';
-      if (runs.length) {
-        const latest = {}; runs.forEach(r => { const f = (r.path || '').split('/').pop(); if (!latest[f]) latest[f] = r; });
-        const bad = WORKFLOWS.filter(w => latest[w.file] && latest[w.file].status === 'completed' && latest[w.file].conclusion === 'failure');
-        h += '<div class="card"><h2>Automations</h2>' + (bad.length ? '<p>' + bad.map(w => '<span class="chip bad">' + esc(w.name) + ' failed</span>').join(' ') + '</p>' : '<p class="muted">Last runs look fine.</p>') +
-          '<div class="row"><button data-go="run">Open Run tab</button></div></div>';
+      if (gp) h += '<div class="banner warn"><b>Everything is paused.</b> Nothing posts for any model. <a href="#" data-go="run">Change</a></div>';
+      list.forEach((m, i) => { if (sums[i].failed) h += '<div class="banner bad"><b>' + esc(m.name) + ': ' + sums[i].failed + ' post' + (sums[i].failed > 1 ? 's' : '') + ' failed.</b> ' + (IG[m.id] === false || (!IG[m.id] && m.id !== 'mara') ? 'Her Instagram login may be missing or expired. ' : '') + '<a href="#" data-go="review:failed:' + esc(m.id) + '">See why</a></div>'; });
+      const lr = latestByFile(runs), bad = WORKFLOWS.filter(w => lr[w.file] && lr[w.file].status === 'completed' && lr[w.file].conclusion === 'failure');
+      if (bad.length) h += '<div class="banner bad"><b>An automation failed:</b> ' + bad.map(w => esc(w.name)).join(', ') + '. <a href="#" data-go="run">Open Run</a></div>';
+      h += '<div class="card"><div class="label" style="margin:0 0 8px">Needs you</div>' +
+        '<div class="wf" style="padding:4px 0"><span><b>' + tot('review') + ' post' + (tot('review') === 1 ? '' : 's') + '</b> to review</span><button class="' + (tot('review') ? 'primary' : '') + ' small" data-go="review">' + (tot('review') ? 'Start' : 'Open') + '</button></div>' +
+        '<div class="wf" style="padding:4px 0"><span><b>' + tot('tiktok') + ' post' + (tot('tiktok') === 1 ? '' : 's') + '</b> to put on TikTok</span><button class="small" data-go="tiktok">Open</button></div></div>';
+      if (cur() === 'all') {
+        h += '<div class="label">Models</div><div class="cols2">' + MODELS.map((m, i) => '<button class="mcard" data-go="model:' + esc(m.id) + '">' + av(m) + '<span class="t"><b>' + esc(m.name) + '</b><span>' + esc(modelLine(m, sums[i])) + '</span></span>' +
+          (sums[i].review ? '<span class="chip warn">' + sums[i].review + ' to review</span>' : !m.active ? '<span class="chip">Setup</span>' : '') + '</button>').join('') +
+          '<button class="mcard" data-go="add" style="border-style:dashed;justify-content:center;color:var(--accent);font-weight:600">+ Add a model</button></div>';
+      } else {
+        const m = model(cur()), s = sums[0];
+        h += '<div class="card"><h2>Next post</h2>' + (s.next ? '<p style="margin:0"><b>' + esc(s.next.title || s.next.format) + '</b><br><span class="muted">' + esc(when(s.next.scheduled_at)) + ' · ' + esc(statusText(s.next.status)) + '</span></p>' : '<p class="muted" style="margin:0">Nothing queued yet. Run <b>Plan next week</b> for her in the Run tab.</p>') + '</div>' +
+          '<div class="card"><h2>' + esc(m.name) + '</h2><div class="kv"><span>Model</span><b>' + (m.active ? 'On' : 'Off') + '</b></div><div class="kv"><span>Posting</span><b>' + (m.paused ? 'Paused' : 'On') + '</b></div><div class="kv"><span>Autopilot</span><b>' + (m.autopilot ? 'On' : 'Off: you approve each post') + '</b></div><div class="kv"><span>Queued posts</span><b>' + s.queued + '</b></div><div class="row"><button data-go="model:' + esc(m.id) + '">Settings, stats and setup</button></div></div>';
       }
-      h += '<p class="muted" style="text-align:center">Keep it safe: one or two posts a day, AI label on, log in to Instagram only from your phone.</p>';
+      h += '<div class="wide-only" id="kanban"></div>';
+      h += '<p class="muted" style="text-align:center">Keep accounts safe: one or two posts a day each, AI label on, log in to Instagram only from your own phone.</p>';
       $app.innerHTML = h;
+      if (wide()) kanban();
     } catch (e) { fail(e); }
   }
-  const statusText = s => ({ planned: 'waiting for images', generating: 'making images', generated: 'checking images', ready: 'needs your review', qa_failed: 'needs your review (check flagged)', approved: 'approved', publishing: 'posting now', published: 'posted', failed: 'failed', rejected: 'rejected' }[s] || s);
+  async function kanban() {
+    const q = curQ();
+    const cols = [['Being made', 'status=in.(planned,generating,generated)&order=scheduled_at'], ['To review', 'status=in.(ready,qa_failed)&order=scheduled_at'], ['Approved', 'status=in.(approved,publishing)&order=scheduled_at'], ['Posted', 'status=eq.published&order=scheduled_at.desc']];
+    try {
+      const data = await Promise.all(cols.map(c => api('/rest/v1/posts?select=id,title,format,scheduled_at,persona,status&' + q + c[1] + '&limit=6')));
+      const el = $('kanban'); if (!el) return;
+      el.innerHTML = '<div class="label">Pipeline</div><div class="kanban">' + cols.map((c, i) => '<div class="kcol"><b>' + c[0] + '</b>' +
+        (data[i].length ? data[i].map(p => '<button class="kitem" data-go="' + (i === 1 ? 'review' : 'posts') + '"><b>' + esc(p.title || p.format) + '</b><span>' + (cur() === 'all' ? esc(mname(p.persona)) + ' · ' : '') + esc(when(p.scheduled_at)) + '</span></button>').join('') : '<span class="muted" style="font-size:13px">Nothing here</span>') + '</div>').join('') + '</div>';
+    } catch (e) {}
+  }
   $app.addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (!g) return;
     e.preventDefault();
-    const [tab, sub] = g.dataset.go.split(':');
-    const p = { tab }; if (tab === 'posts' && sub) p.posts = sub; if (tab === 'more') p.more = sub || 'menu';
-    setState(p); render(); window.scrollTo(0, 0);
+    const [a, b, c] = g.dataset.go.split(':');
+    if (a === 'model') go({ tab: 'models', page: 'model:' + b, model: b });
+    else if (a === 'add') go({ tab: 'models', page: 'add' });
+    else if (a === 'wiz') { save('hub-new-model', { id: b, name: mname(b) }); go({ tab: 'models', page: 'add' }); }
+    else if (a === 'review' && b) go({ tab: 'review', rsub: b, model: c || cur() });
+    else if (a === 'posts') go({ tab: 'review', rsub: 'posted' });
+    else if (a === 'setup') go({ tab: 'models', page: 'model:' + b, model: b });
+    else go({ tab: a });
   });
+  $app.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) go({ model: b.dataset.pick, tab: state.tab }); });
 
-  // ---------- Posts ----------
+  // ---------- Review / posts ----------
   const QUERIES = {
     review: 'status=in.(ready,qa_failed)&order=scheduled_at',
-    scheduled: 'status=in.(approved,publishing,failed)&order=scheduled_at',
-    upcoming: 'status=in.(planned,generating,generated)&order=scheduled_at&limit=40',
-    published: 'status=eq.published&order=scheduled_at.desc&limit=30&select=*,post_stats(*)'
+    approved: 'status=in.(approved,publishing)&order=scheduled_at',
+    failed: 'status=eq.failed&order=scheduled_at',
+    making: 'status=in.(planned,generating,generated)&order=scheduled_at&limit=40',
+    posted: 'status=eq.published&order=scheduled_at.desc&limit=30&select=*,post_stats(*)'
   };
-  let cache = {}, listMode = 'review';
+  let cache = {}, rows = [];
   function mediaHtml(p) {
     const urls = p.media_urls || [];
     if (!urls.length) return '<p class="muted">No images yet.</p>';
@@ -315,23 +466,22 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
   function qaChip(p) {
     if (!p.qa) return '';
     const bad = (p.qa.problems || []).length || p.status === 'qa_failed';
-    return '<span class="chip ' + (bad ? 'bad' : 'good') + '">Check ' + esc(p.qa.score) + '/10' + (bad ? ': ' + esc((p.qa.problems || []).join(', ') || 'low face match') : '') + '</span>';
+    return '<span class="chip ' + (bad ? 'warn' : 'good') + '">Face match ' + esc(p.qa.score) + '/10' + (bad ? ': ' + esc((p.qa.problems || []).join(', ') || 'low match') : '') + '</span>';
   }
   function card(p, mode) {
     const s = (p.post_stats || []).slice(-1)[0];
-    let h = '<div class="card" data-id="' + esc(p.id) + '">' + (mode === 'upcoming' ? '' : mediaHtml(p)) +
-      '<div class="meta"><span class="chip">' + esc(p.format) + '</span><span class="chip">' + esc(when(p.scheduled_at)) + '</span>' + qaChip(p) +
-      (p.sponsored ? '<span class="chip warn">Sponsored</span>' : '') + (p.status === 'failed' ? '<span class="chip bad">Failed: ' + esc((p.error || '').slice(0, 120)) + '</span>' : '') +
-      (mode === 'upcoming' ? '<span class="chip">' + esc(statusText(p.status)) + '</span>' : '') + '</div><b>' + esc(p.title || '') + '</b>';
-    if (mode === 'review' || mode === 'scheduled') {
-      h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p><div class="row">';
-      if (mode === 'review') h += '<button class="primary" data-a="approve">Approve</button><button data-a="redo">Make new images</button><button class="danger" data-a="reject">Reject</button>';
-      else h += '<button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button class="primary" data-a="retry">Try posting again</button>' : '');
-      h += '</div>';
-    } else if (mode === 'upcoming') {
+    let h = '<div class="card" data-id="' + esc(p.id) + '">' + (mode === 'making' ? '' : mediaHtml(p)) +
+      '<div class="meta">' + (cur() === 'all' ? '<span class="chip">' + esc(mname(p.persona)) + '</span>' : '') + '<span class="chip">' + esc(p.format) + '</span><span class="chip">' + esc(when(p.scheduled_at)) + '</span>' + qaChip(p) +
+      (p.sponsored ? '<span class="chip warn">Sponsored</span>' : '') + (p.status === 'failed' ? '<span class="chip bad">Failed: ' + esc((p.error || '').slice(0, 140)) + '</span>' : '') +
+      (mode === 'making' ? '<span class="chip">' + esc(statusText(p.status)) + '</span>' : '') + '</div><b>' + esc(p.title || '') + '</b>';
+    if (mode === 'review' || mode === 'approved' || mode === 'failed') {
+      h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p>';
+      if (mode === 'review') h += '<button class="primary block" data-a="approve">Approve</button><div class="row" style="flex-wrap:nowrap"><button data-a="redo" style="flex:1;border-radius:14px">New images</button><button class="danger" data-a="reject" style="flex:1;border-radius:14px">Reject</button></div>' + (wide() ? '<p class="keys">Keys: A approve · N new images · R reject · J / K next and previous</p>' : '');
+      else h += '<div class="row"><button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button class="primary" data-a="retry">Try posting again</button>' : '') + '</div>';
+    } else if (mode === 'making') {
       h += '<p class="muted">' + esc((p.caption || '').slice(0, 160)) + '</p>';
     } else if (mode === 'tiktok') {
-      h += '<p class="muted">Download, then post in the TikTok app with <b>AI-generated content</b> switched on (More options when posting).</p><div class="row">' +
+      h += '<p class="muted">Download, then post in the TikTok app logged in as <b>' + esc(mname(p.persona)) + '</b>, with <b>AI-generated content</b> switched on (under More options).</p><div class="row">' +
         (p.media_urls || []).map((u, i) => '<a class="btn" href="' + esc(u) + '" download target="_blank" rel="noopener">Download ' + (i + 1) + '</a>').join('') +
         '<button data-a="copycap">Copy caption</button><button class="primary" data-a="tiktokdone">Posted on TikTok</button></div>';
     } else {
@@ -340,34 +490,45 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
     }
     return h + '</div>';
   }
-  async function listView(mode, query) {
-    listMode = mode; loading();
+  async function listInto(mode, query, empty) {
+    loading();
     try {
-      const rows = await api('/rest/v1/posts?' + query);
+      rows = await api('/rest/v1/posts?' + curQ() + query);
       cache = {}; rows.forEach(r => cache[r.id] = r);
-      if (mode === 'tiktok') badges.tiktok = rows.length; if (mode === 'review') badges.posts = rows.length; renderBar();
-      const empty = { review: 'Nothing to review. New posts show up after the daily image run.', scheduled: 'No approved posts waiting.', upcoming: 'Nothing being made right now.', published: 'Nothing posted yet.', tiktok: 'Nothing to post on TikTok right now.' }[mode];
-      $app.innerHTML = rows.length ? rows.map(r => card(r, mode)).join('') : '<p class="empty">' + empty + '</p>';
+      if (mode === 'review') { badges.review = rows.length; renderNav(); }
+      if (mode === 'tiktok') { badges.tiktok = rows.length; renderNav(); }
+      if (!rows.length) { $app.innerHTML = '<p class="empty">' + empty + '</p>'; return; }
+      if (mode === 'review' && wide()) {
+        const sel = cache[state.sel] ? state.sel : rows[0].id;
+        state.sel = sel;
+        $app.innerHTML = '<div class="split"><div class="qlist">' + rows.map(p => '<button class="qitem' + (p.id === sel ? ' sel' : '') + '" data-sel="' + esc(p.id) + '">' + ((p.media_urls || [])[0] && !/\.mp4/.test(p.media_urls[0]) ? '<img src="' + esc(p.media_urls[0]) + '" alt="">' : '<span class="ph"></span>') +
+          '<span class="t"><b>' + esc(p.title || p.format) + '</b><span>' + (cur() === 'all' ? esc(mname(p.persona)) + ' · ' : '') + esc(when(p.scheduled_at)) + '</span>' + qaChip(p) + '</span></button>').join('') + '</div><div>' + card(cache[sel], mode) + '</div></div>';
+      } else {
+        $app.innerHTML = rows.map(r => card(r, mode)).join('');
+      }
     } catch (e) { fail(e); }
   }
-  function postsView() {
-    $title.textContent = 'Posts';
-    const sub = state.posts || 'review';
-    subTabs([['review', 'To review'], ['scheduled', 'Approved'], ['upcoming', 'Being made'], ['published', 'Posted']], sub, 'posts');
-    listView(sub, QUERIES[sub]);
+  function reviewView() {
+    const sub = state.rsub || 'review';
+    $title.textContent = 'Review' + (cur() !== 'all' ? ' · ' + mname(cur()) : '');
+    subTabs([['review', 'To review'], ['approved', 'Approved'], ['failed', 'Failed'], ['making', 'Being made'], ['posted', 'Posted']], sub, 'rsub');
+    const empty = { review: 'Nothing to review. New posts show up after the daily image run.', approved: 'No approved posts waiting.', failed: 'No failed posts.', making: 'Nothing being made right now.', posted: 'Nothing posted yet.' }[sub];
+    listInto(sub, QUERIES[sub], empty);
   }
   function tiktokView() {
-    $title.textContent = 'TikTok'; $sub.innerHTML = '';
-    listView('tiktok', 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at');
+    $title.textContent = 'TikTok' + (cur() !== 'all' ? ' · ' + mname(cur()) : ''); $sub.innerHTML = '';
+    listInto('tiktok', 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at', 'Nothing to post on TikTok right now.');
   }
   async function patch(id, fields, msg) {
-    try { await api('/rest/v1/posts?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) }); toast(msg); render(); }
-    catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
+    try {
+      await api('/rest/v1/posts?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) });
+      toast(msg);
+      if (wide() && state.tab === 'review') { const i = rows.findIndex(r => r.id === id); const nx = rows[i + 1] || rows[i - 1]; state.sel = nx ? nx.id : null; }
+      render();
+    } catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
   }
-  $app.addEventListener('click', e => {
-    const b = e.target.closest('button[data-a]'); if (!b) return;
-    const c = b.closest('.card'), id = c && c.dataset.id, ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
-    const a = b.dataset.a;
+  function act(a, id) {
+    const c = document.querySelector('.card[data-id="' + id + '"]'), ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
     if (a === 'approve') patch(id, { status: 'approved', caption: cap, approved_at: new Date().toISOString() }, 'Approved');
     if (a === 'reject' && confirm('Reject this post? It will not be posted.')) patch(id, { status: 'rejected' }, 'Rejected');
     if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images come in the next image run');
@@ -376,228 +537,275 @@ code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;wor
     if (a === 'retry') patch(id, { status: 'approved', error: null }, 'Will try again in the next hourly run');
     if (a === 'tiktokdone') patch(id, { tiktok_done: true }, 'Marked as posted');
     if (a === 'copycap') { const p = cache[id]; const t = p.caption + '\n\n' + (p.hashtags || []).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Caption copied'), () => prompt('Copy this caption', t)); }
+  }
+  $app.addEventListener('click', e => {
+    const s = e.target.closest('[data-sel]'); if (s) { state.sel = s.dataset.sel; render(); return; }
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    act(b.dataset.a, b.closest('.card').dataset.id);
   });
+  document.addEventListener('keydown', e => {
+    if (!wide() || state.tab !== 'review' || (state.rsub || 'review') !== 'review' || !rows.length) return;
+    if (/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const i = rows.findIndex(r => r.id === state.sel), k = e.key.toLowerCase();
+    if (k === 'j' || k === 'arrowdown') { const n = rows[i + 1]; if (n) { state.sel = n.id; render(); } }
+    else if (k === 'k' || k === 'arrowup') { const n = rows[i - 1]; if (n) { state.sel = n.id; render(); } }
+    else if (k === 'a') act('approve', state.sel);
+    else if (k === 'n') act('redo', state.sel);
+    else if (k === 'r') act('reject', state.sel);
+    else return;
+    e.preventDefault();
+  });
+
+  // ---------- Models ----------
+  async function modelsView() {
+    if (state.page === 'add') return addModelView();
+    if (state.page && state.page.indexOf('model:') === 0) return modelView(state.page.slice(6));
+    $title.textContent = 'Models'; $sub.innerHTML = '';
+    loading();
+    try {
+      const info = await Promise.all(MODELS.map(m => personaInfo(m.id)));
+      const sums = await Promise.all(MODELS.map(m => count(mq(m.id) + 'status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString())));
+      let h = '<div class="row" style="margin:0 0 14px"><button class="primary" data-go="add">+ Add a model</button></div><div class="cols2">';
+      MODELS.forEach((m, i) => {
+        const ig = IG[m.id] || (m.id === 'mara' && IG[m.id] !== false);
+        h += '<div class="card"><button class="mcard" data-go="model:' + esc(m.id) + '" style="border:0;padding:0;margin:0 0 10px">' + av(m) + '<span class="t"><b style="font-size:17px">' + esc(m.name) + '</b><span>' + esc([info[i].city, info[i].niche].filter(Boolean).join(' · ').slice(0, 80)) + '</span></span></button>' +
+          '<div class="kv"><span>Instagram</span><b style="color:' + (ig ? 'var(--accent)' : 'var(--bad)') + '">' + (ig ? 'Connected' : 'Not connected') + '</b></div>' +
+          '<div class="kv"><span>Queued posts</span><b>' + sums[i] + '</b></div>' +
+          '<div class="toggle"><b>Model on</b><button class="switch' + (m.active ? ' on' : '') + '" data-mset="' + esc(m.id) + ':active" aria-label="Model on"></button></div>' +
+          '<div class="toggle"><b>Posting</b><button class="switch' + (!m.paused ? ' on' : '') + '" data-mset="' + esc(m.id) + ':paused" aria-label="Posting"></button></div>' +
+          '<div class="row"><button class="small" data-go="model:' + esc(m.id) + '">Open</button></div></div>';
+      });
+      h += '</div><p class="muted">Each model has her own face, calendar, Instagram login and switches. Keep a separate email and phone number for each account, and add new models a week or more apart.</p>';
+      $app.innerHTML = h;
+    } catch (e) { fail(e); }
+  }
+  $app.addEventListener('click', async e => {
+    const b = e.target.closest('[data-mset]'); if (!b) return;
+    const [id, k] = b.dataset.mset.split(':'), m = model(id);
+    let v = k === 'paused' ? !m.paused : !m[k];
+    if (k === 'autopilot' && v && !confirm('Turn on Autopilot for ' + m.name + '? Posts that pass every check will go out without your tap.')) return;
+    if (k === 'active' && v && !IG[id] && id !== 'mara' && !confirm(m.name + ' has no Instagram login saved yet. Switch her on anyway? Images will be made but nothing can post.')) return;
+    if (LEGACY && k === 'active') return toast('Run the database update first (see Setup).');
+    try { await updateModel(id, { [k]: v }); toast('Saved'); render(); } catch (err) { toast('Failed: ' + String(err.message).slice(0, 80)); }
+  });
+
+  // Setup steps for one model. auto() ticks itself from the live system.
+  function stepsFor(m) {
+    const isMara = m.id === 'mara';
+    const S = [
+      { id: 'profile', title: 'Her profile', auto: c => c.info.exists, steps: isMara ? ['Mara\'s profile is in the repo.'] : ['Made by the Add a model wizard. You can edit it on GitHub before building her face.'], links: [['See profile', GH + '/blob/main/persona/' + m.id + '.yaml']] },
+      { id: 'board', title: 'Her face (character board)', auto: c => c.board, steps: ['Pick a face from 4 options, optionally ask for a small fix, then build her board. Her look is then locked.'], go: isMara ? null : 'wiz:' + m.id },
+      { id: 'ig_account', title: 'Instagram account (warm it up by hand)', steps: [
+        'In the Instagram app on your phone: <b>Profile</b> > your name at the top > <b>Add Instagram account</b> > <b>Create new account</b>. Use a new email and phone number for her.',
+        'Use her bio from her profile (it says she is AI-generated).',
+        'Profile > menu > <b>Settings</b> > <b>Account type and tools</b> > <b>Switch to professional account</b> > <b>Creator</b>.',
+        'For 7 to 14 days, use it like a person: follow a few accounts in her niche, like and comment a little, post 2 or 3 photos by hand. No bots, no follow/unfollow, no bought followers. Do not have your models follow or like each other in bulk.',
+        'Always log in from your own phone and home or mobile internet. No VPN.'] },
+      { id: 'ig_api', title: 'Connect her Instagram to the pipeline', auto: c => !!IG[m.id] || c.published > 0, steps: [
+        'On your computer, open <b>Meta for Developers</b> (button below), sign in, and open your app (or <b>Create app</b> > use case <b>Manage messaging & content on Instagram</b>). One app can hold all your models.',
+        'In the app: <b>Instagram</b> > <b>API setup with Instagram login</b> > <b>Add account</b>, and log in as her. If asked, accept the tester invite in Instagram (Settings > Website permissions > Apps and websites).',
+        'Click <b>Generate token</b> next to her account. Copy the token and her Instagram user ID.',
+        'Paste both in the <b>Connect Instagram</b> box on this page. They are saved where only the pipeline can read them.'], links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
+      { id: 'tiktok', title: 'TikTok account', steps: ['In the TikTok app: <b>Profile</b> > your name > <b>Add account</b>. Use her bio.', 'Use it by hand for a few days before posting.', 'Each day, open the <b>TikTok</b> tab here, download, post in the app with <b>AI-generated content</b> on, then tap <b>Posted on TikTok</b>.'] },
+      isMara ? { id: 'calendar', title: 'Load her 30-day calendar', auto: c => c.posts > 0, steps: ['Run tab > <b>Load the 30-day calendar</b> for Mara with the first posting day. Only once.', 'Then run <b>Make images and videos</b> to get the first two days now.'], go: 'run' }
+        : { id: 'calendar', title: 'Switch her on and plan her first week', auto: c => c.posts > 0, steps: ['When her Instagram is warmed up and connected, switch <b>Model on</b> below.', 'Run tab > pick her > <b>Plan next week</b>. Claude writes her first 7 days.', 'Then run <b>Make images and videos</b> for her.'], go: 'run' },
+      { id: 'first', title: 'Approve her first post', auto: c => c.approvedEver > 0, steps: ['Review tab: check the images and caption, then <b>Approve</b>.', 'For the first month approve every post. When about 9 in 10 need no edits, turn on Autopilot for her.'], go: 'review' }
+    ];
+    return S;
+  }
+  async function setupCtx(m) {
+    const q = mq(m.id);
+    const [info, board, posts, published, approvedEver] = await Promise.all([personaInfo(m.id), hasBoard(m.id), count(q + 'id=not.is.null'), count(q + 'status=eq.published'), count(q + 'approved_at=not.is.null')]);
+    return { info, board, posts, published, approvedEver, manual: m.setup_done || {} };
+  }
+  const isDone = (st, c) => (st.auto && st.auto(c)) || !!c.manual[st.id];
+  async function modelView(id) {
+    const m = model(id); if (!m) return go({ page: null });
+    $title.textContent = m.name; $sub.innerHTML = '';
+    loading();
+    try {
+      const c = await setupCtx(m), S = stepsFor(m), done = S.filter(s => isDone(s, c)).length, first = S.find(s => !isDone(s, c));
+      const since = new Date(Date.now() - 30 * 864e5).toISOString();
+      const pub = await api('/rest/v1/posts?select=id,title,format,media_urls,ig_permalink,post_stats(*)&' + mq(id) + 'status=eq.published&scheduled_at=gte.' + since + '&order=scheduled_at.desc');
+      const last = p => (p.post_stats || []).sort((a, b) => a.taken_at < b.taken_at ? -1 : 1).slice(-1)[0] || {};
+      const sum = k => pub.reduce((t, p) => t + (last(p)[k] || 0), 0);
+      const ig = IG[id] || (id === 'mara' && IG[id] !== false);
+      let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="models">All models</button></div><div class="cols2"><div>';
+      h += '<div class="grid"><div class="tile"><b>' + pub.length + '</b><span>Posts, 30 days</span></div><div class="tile"><b>' + fmt(sum('reach')) + '</b><span>Reach, 30 days</span></div><div class="tile"><b>' + fmt(pub.length ? Math.round(sum('reach') / pub.length) : null) + '</b><span>Reach per post</span></div><div class="tile"><b>' + fmt(sum('saves') + sum('shares')) + '</b><span>Saves + shares</span></div></div>';
+      h += '<div class="card"><h2>Switches</h2>' +
+        '<div class="toggle"><div><b>Model on</b><div class="muted">Off = no images are made and nothing posts for her.</div></div><button class="switch' + (m.active ? ' on' : '') + '" data-mset="' + esc(id) + ':active" aria-label="Model on"></button></div>' +
+        '<div class="toggle"><div><b>Posting</b><div class="muted">Turn off if Instagram ever warns her account.</div></div><button class="switch' + (!m.paused ? ' on' : '') + '" data-mset="' + esc(id) + ':paused" aria-label="Posting"></button></div>' +
+        '<div class="toggle"><div><b>Autopilot</b><div class="muted">Posts that pass every check go out without your tap. Sponsored or flagged posts still wait.</div></div><button class="switch' + (m.autopilot ? ' on' : '') + '" data-mset="' + esc(id) + ':autopilot" aria-label="Autopilot"></button></div>' +
+        '<div class="toggle"><div><b>Face match needed</b><div class="muted">Out of 10. Higher is stricter.</div></div><input id="minq" type="number" inputmode="numeric" min="1" max="10" style="width:80px" value="' + esc(m.min_qa_score || 8) + '"></div></div>';
+      h += '<div class="card"><h2>Connect Instagram</h2><p class="muted">Status: <b style="color:' + (ig ? 'var(--accent)' : 'var(--bad)') + '">' + (ig ? 'connected' : 'not connected') + '</b>. ' + (ig ? 'Paste a new token here when Meta gives you one.' : 'See step "Connect her Instagram" for where these come from.') + ' Saved where only the pipeline can read it; it never shows here again.</p>' +
+        '<label for="iguid">Instagram user ID</label><input id="iguid" inputmode="numeric" autocomplete="off" placeholder="1784…">' +
+        '<label for="igtok">Access token</label><input id="igtok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="IG…">' +
+        '<div class="row"><button class="primary" id="saveig">Save login</button></div></div>';
+      h += '</div><div><div class="card"><div class="wf"><h2>Setup</h2><span class="muted">' + done + ' of ' + S.length + '</span></div><div class="bar"><i style="width:' + Math.round(done / S.length * 100) + '%"></i></div>';
+      S.forEach((st, i) => {
+        const d = isDone(st, c);
+        h += '<details class="step"' + (st === first ? ' open' : '') + '><summary><span class="check' + (d ? ' done' : '') + '">' + (d ? '✓' : i + 1) + '</span><b>' + esc(st.title) + '</b>' + (st.auto ? '<span class="auto">auto</span>' : '') + '</summary>' +
+          '<ol>' + st.steps.map(x => '<li>' + x + '</li>').join('') + '</ol><div class="row" style="margin:0 0 10px">' +
+          (st.links || []).map(l => '<a class="btn small" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('') +
+          (st.go ? '<button class="small" data-go="' + st.go + '">Go there</button>' : '') +
+          (!st.auto ? '<button class="small ' + (d ? '' : 'primary') + '" data-mark="' + st.id + '">' + (d ? 'Not done yet' : 'Mark done') + '</button>' : '') + '</div></details>';
+      });
+      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li></ul></div></div></div>';
+      $app.innerHTML = h;
+      $('minq').onchange = async function () { try { await updateModel(id, { min_qa_score: Math.max(1, Math.min(10, +this.value || 8)) }); toast('Saved'); } catch (e) { toast('Failed'); } };
+      $('saveig').onclick = async () => {
+        const uid = $('iguid').value.trim(), tok = $('igtok').value.trim();
+        if (!uid && !tok) return toast('Paste the user ID and token');
+        if (uid && !/^\d{5,}$/.test(uid)) return toast('The user ID is a long number');
+        try { await api('/rest/v1/rpc/set_ig_login', { method: 'POST', body: JSON.stringify({ p_persona: id, p_user_id: uid, p_token: tok }) }); IG[id] = true; toast('Saved'); render(); }
+        catch (e) { toast(LEGACY ? 'Run the database update first.' : 'Failed: ' + String(e.message).slice(0, 80)); }
+      };
+      $app.querySelectorAll('[data-mark]').forEach(b => b.onclick = async () => {
+        const mk = Object.assign({}, m.setup_done || {}); mk[b.dataset.mark] = !mk[b.dataset.mark];
+        try { await updateModel(id, { setup_done: mk }); render(); } catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
+      });
+    } catch (e) { fail(e); }
+  }
+
+  // ---------- Add a model (wizard) ----------
+  async function addModelView() {
+    $title.textContent = 'Add a model'; $sub.innerHTML = '';
+    const draft = load('hub-new-model') || {};
+    const pid = draft.id;
+    loading();
+    let stage = 1, info = { exists: false }, fl = [], board = false;
+    if (pid) {
+      info = await personaInfo(pid).catch(() => ({ exists: false }));
+      if (!info.exists) { try { await gh('/contents/persona/' + pid + '.yaml'); info = { exists: true }; save('hub-pinfo-' + pid, null); } catch (e) {} }
+      if (info.exists) { stage = 2; fl = await faces(pid); board = await hasBoard(pid); if (board) stage = 3; }
+    }
+    const steps = ['Who she is', 'Pick her face', 'Instagram and warm-up'];
+    let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="models">All models</button>' + (pid ? '<button class="small danger" id="restart">Start over</button>' : '') + '</div>';
+    h += '<div class="card"><div class="wf"><h2>Step ' + stage + ' of 3 · ' + steps[stage - 1] + '</h2></div><div class="bar"><i style="width:' + Math.round((stage - 1) / 3 * 100 + 10) + '%"></i></div>' +
+      '<p class="muted" style="margin:6px 0 0">' + steps.map((s, i) => (i + 1 < stage ? '✓ ' : '') + s).join(' · ') + '</p></div>';
+    if (!ghToken) h += '<div class="banner warn">Tip: set up <a href="#" data-go="run">one-tap buttons</a> (Run tab, bottom) so this wizard can start each step for you. Without it, each button opens GitHub with the values to copy.</div>';
+    if (stage === 1) {
+      h += '<div class="card"><h2>Who she is</h2><p class="muted">Describe her in a few sentences. Claude drafts her full profile: look, voice, bio with the AI disclosure, hashtags and posting times. She must be invented and an adult; no real person.</p>' +
+        '<label for="nm">Her full name</label><input id="nm" value="' + esc(draft.name || '') + '" placeholder="Sofia Ruiz">' +
+        '<label for="nid">Short id (lowercase, used in file names)</label><input id="nid" value="' + esc(draft.id || '') + '" placeholder="sofia" autocapitalize="off">' +
+        '<label for="brief">Description</label><textarea id="brief" placeholder="26, lives in Seville. Yoga teacher who loves slow travel and markets. Long dark curly hair, warm brown eyes, freckles. Calm, funny, a bit nerdy about tea.">' + esc(draft.brief || '') + '</textarea>' +
+        '<div class="row"><button class="primary" id="mk">Draft her profile</button></div><p class="muted">Takes about a minute. Then come back here and tap Refresh.</p></div>';
+    } else if (stage === 2) {
+      h += '<div class="card"><h2>Pick her face</h2>' + (fl.length ? '<p class="muted">Tap a face to build her board from it, or ask for a small fix first. Not happy? Make 4 more (about $0.50).</p><div class="faces">' +
+        fl.map(f => '<figure><img src="' + RAW + boardPath(pid) + '/candidates/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" alt="Face ' + esc(f.name.slice(5, -4)) + '" loading="lazy"><button class="small" data-face="' + esc(f.name.slice(5, -4)) + '">Use face ' + esc(f.name.slice(5, -4)) + '</button></figure>').join('') + '</div>' +
+        '<label for="fixn">Small fix to face number</label><input id="fixn" inputmode="numeric" style="max-width:120px"><label for="fix">Fix</label><input id="fix" placeholder="slightly shorter hair, keep everything else">' +
+        '<div class="row"><button id="dofix">Apply fix</button><button id="more">Make 4 more</button></div>'
+        : '<p class="muted">Her profile is ready (<a href="' + GH + '/blob/main/persona/' + esc(pid) + '.yaml" target="_blank" rel="noopener">read or edit it</a>). Next, make 4 face options. Takes 2 to 3 minutes, then tap Refresh.</p><div class="row"><button class="primary" id="more">Make 4 face options</button></div>') + '</div>';
+    } else {
+      h += '<div class="card"><h2>Her board is ready</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">See her character board</a></p><p>The rest is by hand, on purpose, to keep her account safe: create her Instagram and TikTok, warm them up for 7 to 14 days, then connect Instagram and switch her on. Her setup checklist walks you through each screen.</p><div class="row"><button class="primary" data-go="model:' + esc(pid) + '">Open her setup checklist</button><button id="finish">Done with the wizard</button></div></div>';
+    }
+    $app.innerHTML = h;
+    const run = async (file, inputs, msg) => {
+      if (!ghToken) { window.open(GH + '/actions/workflows/' + file, '_blank'); toast('In GitHub tap Run workflow and fill in: ' + Object.entries(inputs).map(([k, v]) => k + ' = ' + v).join(', ')); return; }
+      try { await dispatch(file, inputs); toast(msg); } catch (e) { toast(String(e.message).slice(0, 100)); }
+    };
+    const r = $('restart'); if (r) r.onclick = () => { if (confirm('Start over? Files already made stay in the repo.')) { save('hub-new-model', null); render(); } };
+    const f = $('finish'); if (f) f.onclick = () => { save('hub-new-model', null); go({ tab: 'models', page: 'model:' + pid, model: pid }); };
+    if (stage === 1) $('mk').onclick = async () => {
+      const name = $('nm').value.trim(), id = $('nid').value.trim().toLowerCase(), brief = $('brief').value.trim();
+      if (!name || !brief) return toast('Fill in her name and description');
+      if (!/^[a-z][a-z0-9_-]{1,30}$/.test(id)) return toast('Id: lowercase letters and numbers, like sofia');
+      if (MODELS.find(m => m.id === id)) return toast('That id is taken');
+      save('hub-new-model', { id, name, brief });
+      await run('new-model.yml', { id, name, brief }, 'Drafting her profile. Tap Refresh in a minute.');
+    };
+    if (stage === 2) {
+      const more = $('more'); if (more) more.onclick = () => run('board.yml', { persona: pid }, 'Making 4 faces. Tap Refresh in 2 to 3 minutes.');
+      $app.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { if (confirm('Build her board from face ' + b.dataset.face + '? Her look is then locked.')) run('board.yml', { persona: pid, pick: b.dataset.face }, 'Building her board. Tap Refresh in 3 to 5 minutes.'); });
+      const fx = $('dofix'); if (fx) fx.onclick = () => { const n = $('fixn').value.trim(), t = $('fix').value.trim(); if (!n || !t) return toast('Type the face number and the fix'); run('board.yml', { persona: pid, pick: n, touchup: t }, 'Applying the fix. It shows up as a new face. Tap Refresh in a minute.'); };
+    }
+  }
 
   // ---------- Run ----------
   async function runView() {
-    $title.textContent = 'Run'; $sub.innerHTML = '';
+    $title.textContent = 'Run';
+    subTabs([['all', 'All models'], ...MODELS.map(m => [m.id, m.name])], cur(), 'model');
     loading();
     let runs = [];
     try { runs = await recentRuns(); } catch (e) {}
-    const latest = {}; runs.forEach(r => { const f = (r.path || '').split('/').pop(); if (!latest[f]) latest[f] = r; });
-    let h = '<div class="card"><p class="muted" style="margin:0">' + (ghToken ? 'Buttons start the workflow right here.' : 'Buttons open GitHub, where you tap <b>Run workflow</b> and then the green <b>Run workflow</b>. Want one-tap buttons instead? Set it up under More > Run buttons.') + '</p></div>';
-    WORKFLOWS.forEach(w => {
-      const r = latest[w.file];
-      h += '<div class="card" data-wf="' + w.file + '"><div class="wf"><h2>' + esc(w.name) + '</h2>' + runChip(r) + '</div><p class="muted" style="margin:0">' + esc(w.when) + (r ? ' · last run ' + ago(r.created_at) : '') + '</p><p>' + esc(w.help) + '</p>';
-      if (ghToken && w.inputs) h += w.inputs.map(i => '<label>' + esc(i.label) + '</label><input data-in="' + i.id + '" type="' + (i.type || 'text') + '"' + (i.type === 'date' ? ' value="' + nextDay() + '"' : '') + '>').join('');
-      h += '<div class="row">' + (ghToken ? '<button class="primary" data-run="' + w.file + '">Run now</button>' : '<a class="btn primary" href="' + GH + '/actions/workflows/' + w.file + '" target="_blank" rel="noopener">Open in GitHub</a>') +
-        (r ? '<a class="btn" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">Last run log</a>' : '') + '</div></div>';
+    const lr = latestByFile(runs), gp = await globalPaused();
+    const who = cur() === 'all' ? 'every model that is on' : mname(cur());
+    let h = '<div class="cols2"><div><div class="card"><p class="muted" style="margin:0">Runs below are for <b>' + esc(who) + '</b>. ' + (ghToken ? 'Run now starts it right here.' : 'Each button opens GitHub: tap <b>Run workflow</b>' + (cur() !== 'all' ? ', type <code>' + esc(cur()) + '</code> in the model box,' : '') + ' then the green <b>Run workflow</b>.') + '</p></div>';
+    WORKFLOWS.filter(w => w.file !== 'new-model.yml' && w.file !== 'board.yml' && !(w.file === 'seed.yml' && cur() !== 'mara')).forEach(w => {
+      const r = lr[w.file];
+      h += '<div class="card" data-wf="' + w.file + '"><div class="wf"><h2>' + esc(w.name) + '</h2>' + runChip(r) + '</div><p class="muted" style="margin:0">' + esc(w.when) + (r ? ' · last run ' + ago(r.created_at) : '') + '</p><p style="margin:8px 0 0">' + esc(w.help) + '</p>';
+      if (ghToken && w.inputs) h += w.inputs.map(i => '<label>' + esc(i.label) + '</label><input data-in="' + i.id + '" type="' + (i.type || 'text') + '"' + (i.type === 'date' ? ' value="' + new Date(Date.now() + 864e5).toISOString().slice(0, 10) + '"' : '') + '>').join('');
+      h += '<div class="row">' + (ghToken ? '<button class="primary small" data-run="' + w.file + '">Run now</button>' : '<a class="btn primary small" href="' + GH + '/actions/workflows/' + w.file + '" target="_blank" rel="noopener">Open in GitHub</a>') +
+        (r ? '<a class="btn small" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">Last run log</a>' : '') + '</div></div>';
     });
-    h += '<p class="muted" style="text-align:center"><a href="' + GH + '/actions" target="_blank" rel="noopener">All runs on GitHub</a></p>';
+    h += '</div><div><div class="card"><h2>Safety</h2>' +
+      '<div class="toggle"><div><b>Pause everything</b><div class="muted">Nothing posts for any model while this is on.</div></div><button class="switch' + (gp ? ' on' : '') + '" id="gpause" aria-label="Pause everything"></button></div>' +
+      '<div class="kv"><span>AI label on every Instagram post</span><b style="color:var(--accent)">Always</b></div><div class="kv"><span>Autopilot skips sponsored and flagged posts</span><b style="color:var(--accent)">Always</b></div></div>';
+    h += '<div class="card"><h2>One-tap buttons (optional)</h2>' + (ghToken ? '<p><span class="chip good">On for this device</span></p><p class="muted">Run now buttons and the Add a model wizard start workflows right here.</p><button class="danger small" id="forget">Remove token</button>' :
+      '<p class="muted">With a GitHub token, Run now buttons and the Add a model wizard start workflows right here. The token stays on this device only and can only run workflows in this one repo.</p><ol>' +
+      '<li>Tap <b>Make a token</b> and sign in to GitHub.</li><li>Token name <code>Model Hub</code>, expiration <b>90 days</b>.</li><li>Repository access: <b>Only select repositories</b> > <code>influencer-pipeline</code>.</li>' +
+      '<li>Permissions > Repository permissions: <b>Actions</b> = <b>Read and write</b>, and <b>Contents</b> = <b>Read-only</b>.</li><li>Tap <b>Generate token</b>, copy it, paste it here.</li></ol>' +
+      '<a class="btn small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a><label for="tok">Paste token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="primary small" id="savetok">Save on this device</button></div>') + '</div>';
+    h += '<div class="card"><h2>Links</h2><ul class="list">' + [['GitHub Actions (every run)', GH + '/actions'], ['GitHub Secrets', GH + '/settings/secrets/actions'], ['Supabase project', SB], ['Supabase email templates', SB + '/auth/templates'], ['Meta for Developers', 'https://developers.facebook.com/apps/'], ['Google AI billing', 'https://console.cloud.google.com/billing'], ['Claude console billing', 'https://console.anthropic.com/settings/billing']].map(([l, u]) => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a></li>').join('') + '</ul></div>';
+    h += '<div class="card"><h2>Account</h2><button class="small" id="out">Sign out</button></div></div></div>';
     $app.innerHTML = h;
+    $('gpause').onclick = async function () { const v = !this.classList.contains('on'); try { await setGlobal('paused', v); toast(v ? 'Everything paused' : 'Posting back on'); runView(); } catch (e) { toast('Failed'); } };
+    $('out').onclick = signOut;
+    const fo = $('forget'); if (fo) fo.onclick = () => { ghToken = null; save('hub-gh-token', null); toast('Removed'); runView(); };
+    const st = $('savetok'); if (st) st.onclick = async () => {
+      const v = $('tok').value.trim(); if (!v) return; ghToken = v;
+      try { await gh('/actions/workflows'); save('hub-gh-token', v); runsCache = null; toast('Saved. Run now buttons are on.'); runView(); }
+      catch (e) { ghToken = null; toast('That token did not work: ' + String(e.message).slice(0, 60)); }
+    };
   }
-  const nextDay = () => { const d = new Date(Date.now() + 864e5); return d.toISOString().slice(0, 10); };
   $app.addEventListener('click', async e => {
     const b = e.target.closest('button[data-run]'); if (!b) return;
     const w = WORKFLOWS.find(x => x.file === b.dataset.run), c = b.closest('.card'), inputs = {};
     c.querySelectorAll('[data-in]').forEach(i => { if (i.value.trim()) inputs[i.dataset.in] = i.value.trim(); });
     const miss = (w.inputs || []).find(i => i.required && !inputs[i.id]); if (miss) return toast('Fill in: ' + miss.label);
-    if (w.file === 'board.yml' && !confirm('Her face is locked. Run the character board anyway?')) return;
-    if (w.file === 'seed.yml' && !confirm('Load the 30-day calendar starting ' + inputs.start + '? Run this only once.')) return;
+    if (w.persona && cur() !== 'all') inputs.persona = cur();
+    if (w.file === 'seed.yml' && !confirm('Load the 30-day calendar for Mara starting ' + inputs.start + '? Run this only once.')) return;
     b.disabled = true;
-    try { await gh('/actions/workflows/' + w.file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) }); toast('Started. Status updates in a minute.'); runsCache = null; setTimeout(() => { if (state.tab === 'run') { runsCache = null; runView(); } }, 8000); }
+    try { await dispatch(w.file, inputs); toast('Started. Status updates in a minute.'); setTimeout(() => { if (state.tab === 'run') { runsCache = null; runView(); } }, 8000); }
     catch (err) { toast(String(err.message).slice(0, 100)); b.disabled = false; }
   });
 
-  // ---------- Setup checklist ----------
-  // auto: checked by looking at the live system. Others you tick yourself.
-  const STEPS = [
-    { id: 'keys', title: 'AI keys and billing', auto: () => true, steps: ['Google AI Studio key with billing on and a $50 alert.', 'Claude key with $10 of credit and a monthly limit.', 'Both saved in GitHub Secrets.'], links: [['GitHub Secrets', GH + '/settings/secrets/actions']] },
-    { id: 'db', title: 'Database', auto: () => true, steps: ['Supabase project restored and the schema loaded.', 'Your email is in the approvers list (that is why you can see this).'], links: [['Supabase', 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn']] },
-    { id: 'board', title: 'Her face (character board)', auto: c => c.board, steps: ['Locked from face 6: one mole under the left eye, light freckles.'], links: [['See the board', GH + '/blob/main/persona/board/board.jpg']] },
-    { id: 'code', title: 'Sign-in code in emails', steps: [
-      'Open Supabase (button below) and sign in.',
-      'Left menu: <b>Authentication</b>, then <b>Emails</b> (under Configuration).',
-      'Open the <b>Magic Link</b> template. In the message body, add a new line: <code>Your code: {{ .Token }}</code> and tap <b>Save</b>.',
-      'Do the same in the <b>Confirm signup</b> template.',
-      'Now the email has a code you can type into the home-screen app.'], links: [['Supabase email templates', 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn/auth/templates']] },
-    { id: 'home', title: 'Hub on your home screen', steps: [
-      'Open <code>' + PAGE + '</code> in <b>Safari</b> (not Chrome).',
-      'Tap the <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.',
-      'Open <b>Mara Hub</b> from your home screen and sign in with the emailed code.'] },
-    { id: 'windows', title: 'Hub as a Windows app', steps: [
-      'On your Windows PC, open <code>' + PAGE + '</code> in <b>Microsoft Edge</b> (or Chrome).',
-      'Edge: click the <b>App available</b> icon at the right end of the address bar (or the <b>…</b> menu > <b>Apps</b> > <b>Install this site as an app</b>), then <b>Install</b>.',
-      'Chrome: click the install icon at the right end of the address bar (a screen with a down arrow), then <b>Install</b>.',
-      'Tick <b>Pin to taskbar</b> and <b>Create desktop shortcut</b> if asked. It now opens in its own window from the Start menu.',
-      'Sign in with the emailed code, same as on the phone.'] },
-    { id: 'ig_account', title: 'Instagram account (warm it up by hand)', steps: [
-      'On your iPhone, in the Instagram app: sign up a new account for her. Use her bio from the persona file (it says she is AI-generated).',
-      'Profile > menu > <b>Settings</b> > <b>Account type and tools</b> > <b>Switch to professional account</b> > <b>Creator</b>.',
-      'For the first 1 to 2 weeks use it like a person: follow a few accounts in her niche, like and comment a little, post 2 or 3 photos by hand. No bots, no follow/unfollow, no bought followers.',
-      'Always log in from your own phone and home or mobile internet. No VPN, no shared logins.'], links: [['Her bio', GH + '/blob/main/persona/mara.yaml']] },
-    { id: 'ig_api', title: 'Connect Instagram to the pipeline', auto: c => c.igToken || c.published > 0, steps: [
-      'Open Meta for Developers (button below) and tap <b>Create app</b>.',
-      'Pick the use case <b>Manage messaging & content on Instagram</b>, name it, and finish.',
-      'In the app: <b>Instagram</b> > <b>API setup with Instagram login</b> > <b>Add account</b>, and log in as her. If asked, accept the tester invite in Instagram (Settings > Website permissions > Apps and websites).',
-      'Tap <b>Generate token</b> next to her account. Copy the token and her Instagram user ID.',
-      'In GitHub Secrets add <code>IG_ACCESS_TOKEN</code> and <code>IG_USER_ID</code>. Never paste them into chat.',
-      'This turns green by itself after the first stats run or the first post.'], links: [['Meta for Developers', 'https://developers.facebook.com/apps/'], ['GitHub Secrets', GH + '/settings/secrets/actions/new']] },
-    { id: 'tiktok', title: 'TikTok account', steps: [
-      'In the TikTok app, sign up a new account for her with the same bio.',
-      'Use it by hand for a few days before posting.',
-      'Each day, open the <b>TikTok</b> tab here, download, post in the app with <b>AI-generated content</b> on, then tap <b>Posted on TikTok</b>.'] },
-    { id: 'calendar', title: 'Load the 30-day calendar', auto: c => c.posts > 0, steps: ['Go to the <b>Run</b> tab and run <b>Load the 30-day calendar</b> with the first posting day (for example 2026-12-01). Run it only once.', 'Then run <b>Make images and videos</b> to get the first two days now.'], go: 'run' },
-    { id: 'first', title: 'Approve your first post', auto: c => c.approvedEver > 0, steps: ['Open <b>Posts</b> > <b>To review</b>, check the images and caption, then tap <b>Approve</b>.', 'For the first month approve every post. When about 9 in 10 need no edits, turn on Autopilot in Settings.'], go: 'posts:review' }
-  ];
-  let setupCtx = null;
-  async function setupContext() {
-    const [s, board, igToken, posts, published, approvedEver] = await Promise.all([
-      getSettings(), boardExists(), hasIgToken(), count('id=not.is.null'), count('status=eq.published'), count('approved_at=not.is.null')
-    ]);
-    setupCtx = { manual: (s.setup_done && typeof s.setup_done === 'object') ? s.setup_done : {}, board, igToken, posts, published, approvedEver };
-    return setupCtx;
-  }
-  const isDone = (st, c) => (st.auto && st.auto(c)) || !!c.manual[st.id];
-  async function setupProgress() {
-    const c = await setupContext();
-    const done = STEPS.filter(s => isDone(s, c)).length;
-    return { done, total: STEPS.length, next: STEPS.find(s => !isDone(s, c)) };
-  }
-  async function setupView() {
-    $title.textContent = 'Setup'; moreSub('setup'); loading();
-    try {
-      const c = await setupContext(), done = STEPS.filter(s => isDone(s, c)).length;
-      let h = '<div class="card"><div class="wf"><h2>' + done + ' of ' + STEPS.length + ' done</h2></div><div class="bar"><i style="width:' + Math.round(done / STEPS.length * 100) + '%"></i></div><p class="muted">Steps marked <i>auto</i> tick themselves when the system sees they are done. Tap a step to see how.</p></div><div class="card">';
-      const firstOpen = STEPS.find(s => !isDone(s, c));
-      STEPS.forEach((st, i) => {
-        const d = isDone(st, c);
-        h += '<details class="step"' + (st === firstOpen ? ' open' : '') + '><summary><span class="check' + (d ? ' done' : '') + '">' + (d ? '✓' : i + 1) + '</span><b>' + esc(st.title) + '</b>' + (st.auto ? '<span class="auto">auto</span>' : '') + '</summary>' +
-          '<ol>' + st.steps.map(x => '<li>' + x + '</li>').join('') + '</ol><div class="row" style="margin:0 0 10px">' +
-          (st.links || []).map(l => '<a class="btn" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('') +
-          (st.go ? '<button data-go="' + st.go + '">Go there</button>' : '') +
-          (!st.auto ? '<button class="' + (d ? '' : 'primary') + '" data-mark="' + st.id + '">' + (d ? 'Not done yet' : 'Mark done') + '</button>' : '') + '</div></details>';
-      });
-      $app.innerHTML = h + '</div>';
-    } catch (e) { fail(e); }
-  }
-  $app.addEventListener('click', async e => {
-    const b = e.target.closest('button[data-mark]'); if (!b) return;
-    const m = Object.assign({}, setupCtx.manual); m[b.dataset.mark] = !m[b.dataset.mark];
-    try { await setSetting('setup_done', m); toast(m[b.dataset.mark] ? 'Marked done' : 'Unmarked'); setupView(); } catch (err) { toast('Failed: ' + String(err.message).slice(0, 80)); }
-  });
-
-  // ---------- Stats ----------
+  // ---------- Stats (all models) ----------
   async function statsView() {
-    $title.textContent = 'Stats'; moreSub('stats'); loading();
+    $title.textContent = 'Stats' + (cur() !== 'all' ? ' · ' + mname(cur()) : ''); $sub.innerHTML = '';
+    loading();
     try {
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
-      const rows = await api('/rest/v1/posts?select=id,title,format,scheduled_at,media_urls,ig_permalink,post_stats(*)&status=eq.published&scheduled_at=gte.' + since + '&order=scheduled_at.desc');
-      if (!rows.length) { $app.innerHTML = '<p class="empty">No posts in the last 30 days yet. Stats show up the day after her first post.</p>'; return; }
+      const rows = await api('/rest/v1/posts?select=id,persona,title,format,scheduled_at,media_urls,ig_permalink,post_stats(*)&' + curQ() + 'status=eq.published&scheduled_at=gte.' + since + '&order=scheduled_at.desc');
+      if (!rows.length) { $app.innerHTML = '<p class="empty">No posts in the last 30 days yet. Stats show up the day after the first post.</p>'; return; }
       const last = p => (p.post_stats || []).sort((a, b) => a.taken_at < b.taken_at ? -1 : 1).slice(-1)[0] || {};
-      const sum = k => rows.reduce((t, p) => t + (last(p)[k] || 0), 0);
-      const withStats = rows.filter(p => (p.post_stats || []).length).length || 1;
-      const byFormat = {};
-      rows.forEach(p => { const f = byFormat[p.format] = byFormat[p.format] || { n: 0, reach: 0 }; f.n++; f.reach += last(p).reach || 0; });
-      const top = rows.slice().sort((a, b) => (last(b).reach || 0) - (last(a).reach || 0)).slice(0, 3);
-      let h = '<div class="grid">' +
-        '<div class="tile"><b>' + rows.length + '</b><span>Posts, 30 days</span></div>' +
-        '<div class="tile"><b>' + fmt(sum('reach')) + '</b><span>Total reach</span></div>' +
-        '<div class="tile"><b>' + fmt(Math.round(sum('reach') / withStats)) + '</b><span>Reach per post</span></div>' +
-        '<div class="tile"><b>' + fmt(sum('saves') + sum('shares')) + '</b><span>Saves + shares</span></div></div>';
-      h += '<div class="card"><h2>Totals, last 30 days</h2>' + [['Likes', 'likes'], ['Comments', 'comments'], ['Saves', 'saves'], ['Shares', 'shares'], ['Reel views', 'views']].map(([l, k]) => '<div class="kv"><span>' + l + '</span><b>' + fmt(sum(k)) + '</b></div>').join('') + '</div>';
-      h += '<div class="card"><h2>Reach per post by format</h2>' + Object.keys(byFormat).map(f => '<div class="kv"><span>' + esc(f) + ' (' + byFormat[f].n + ')</span><b>' + fmt(Math.round(byFormat[f].reach / byFormat[f].n)) + '</b></div>').join('') + '</div>';
-      h += '<div class="card"><h2>Top posts</h2><ul class="list top3">' + top.map(p => '<li>' + ((p.media_urls || [])[0] && !/\.mp4/.test(p.media_urls[0]) ? '<img src="' + esc(p.media_urls[0]) + '" alt="">' : '') + '<div><b>' + esc(p.title || p.format) + '</b><div class="muted">Reach ' + fmt(last(p).reach) + ' · Likes ' + fmt(last(p).likes) + ' · Saves ' + fmt(last(p).saves) + '</div>' + (p.ig_permalink ? '<a href="' + esc(p.ig_permalink) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></li>').join('') + '</ul></div>';
-      h += '<p class="muted" style="text-align:center">Stats refresh daily. <a href="#" data-go="posts:published">See every post</a></p>';
+      const sum = (k, list = rows) => list.reduce((t, p) => t + (last(p)[k] || 0), 0);
+      let h = '<div class="grid k4"><div class="tile"><b>' + rows.length + '</b><span>Posts, 30 days</span></div><div class="tile"><b>' + fmt(sum('reach')) + '</b><span>Total reach</span></div><div class="tile"><b>' + fmt(Math.round(sum('reach') / rows.length)) + '</b><span>Reach per post</span></div><div class="tile"><b>' + fmt(sum('saves') + sum('shares')) + '</b><span>Saves + shares</span></div></div>';
+      if (cur() === 'all' && MODELS.length > 1) h += '<div class="card"><h2>By model</h2>' + MODELS.map(m => { const l = rows.filter(r => r.persona === m.id); return '<div class="kv"><span>' + esc(m.name) + ' (' + l.length + ' posts)</span><b>' + fmt(sum('reach', l)) + ' reach</b></div>'; }).join('') + '</div>';
+      const byF = {}; rows.forEach(p => { const f = byF[p.format] = byF[p.format] || { n: 0, reach: 0 }; f.n++; f.reach += last(p).reach || 0; });
+      h += '<div class="cols2"><div class="card"><h2>Reach per post by format</h2>' + Object.keys(byF).map(f => '<div class="kv"><span>' + esc(f) + ' (' + byF[f].n + ')</span><b>' + fmt(Math.round(byF[f].reach / byF[f].n)) + '</b></div>').join('') + '</div>';
+      const top = rows.slice().sort((a, b) => (last(b).reach || 0) - (last(a).reach || 0)).slice(0, 5);
+      h += '<div class="card"><h2>Top posts</h2><ul class="list">' + top.map(p => '<li><div><b>' + esc(p.title || p.format) + '</b><div class="muted">' + (cur() === 'all' ? esc(mname(p.persona)) + ' · ' : '') + 'Reach ' + fmt(last(p).reach) + ' · Saves ' + fmt(last(p).saves) + '</div>' + (p.ig_permalink ? '<a href="' + esc(p.ig_permalink) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></li>').join('') + '</ul></div></div>';
       $app.innerHTML = h;
     } catch (e) { fail(e); }
   }
 
-  // ---------- Settings ----------
-  async function settingsView() {
-    $title.textContent = 'Settings'; moreSub('settings'); loading();
-    try {
-      const s = await getSettings();
-      $app.innerHTML = '<div class="card">' +
-        tog('paused', 'Pause all posting', 'Nothing goes out while this is on. Use it if Instagram ever warns the account.', s.paused) +
-        tog('autopilot', 'Autopilot', 'Posts that pass every check go out without your tap. Sponsored or flagged posts still wait. Turn on after a month of approving.', s.autopilot) +
-        '<div class="toggle"><div><b>Check score needed</b><div class="muted">Out of 10. Higher is stricter.</div></div><input id="minq" type="number" inputmode="numeric" min="1" max="10" style="width:80px" value="' + esc(s.min_qa_score || 8) + '"></div></div>' +
-        '<div class="card"><h2>Account</h2><p class="muted">Signed in to the pipeline database.</p><button id="out">Sign out</button></div>';
-      document.getElementById('minq').onchange = function () { save1('min_qa_score', Math.max(1, Math.min(10, +this.value || 8))); };
-      document.getElementById('out').onclick = signOut;
-    } catch (e) { fail(e); }
-  }
-  const tog = (k, title, help, on) => '<div class="toggle"><div><b>' + title + '</b><div class="muted">' + help + '</div></div><button data-s="' + k + '" class="' + (on ? 'on' : '') + '">' + (on ? 'On' : 'Off') + '</button></div>';
-  async function save1(k, v) { try { await setSetting(k, v); toast('Saved'); settingsView(); } catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); } }
-  $app.addEventListener('click', e => {
-    const b = e.target.closest('button[data-s]'); if (!b) return;
-    const k = b.dataset.s, on = !b.classList.contains('on');
-    if (k === 'autopilot' && on && !confirm('Turn on Autopilot? Posts that pass every check will go out without your tap.')) return;
-    save1(k, on);
-  });
-
-  // ---------- Run buttons (optional GitHub token) ----------
-  function tokenView() {
-    $title.textContent = 'Run buttons'; moreSub('token');
-    $app.innerHTML = '<div class="card"><h2>One-tap run buttons (optional)</h2>' +
-      '<p>Without this, the Run tab opens GitHub for you. With a GitHub token, the Run tab starts workflows right here.</p>' +
-      '<p class="muted">The token is kept only on this phone, never in the repo. It can only run workflows in this one repo, and you can delete it on GitHub any time.</p>' +
-      (ghToken ? '<p><span class="chip good">Token saved on this phone</span></p><div class="row"><button class="danger" id="forget">Remove token</button></div>' :
-      '<h3>Make the token</h3><ol>' +
-      '<li>Tap <b>Make a token</b> below and sign in to GitHub.</li>' +
-      '<li>Token name: <code>Mara Hub</code>. Expiration: <b>90 days</b>.</li>' +
-      '<li>Repository access: <b>Only select repositories</b> > <code>influencer-pipeline</code>.</li>' +
-      '<li>Permissions > Repository permissions > <b>Actions</b>: <b>Read and write</b>. Leave everything else as is.</li>' +
-      '<li>Tap <b>Generate token</b>, copy it, and paste it here.</li></ol>' +
-      '<div class="row"><a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a></div>' +
-      '<label for="tok">Paste token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="primary" id="savetok">Save on this phone</button></div>') + '</div>';
-    const f = document.getElementById('forget'); if (f) f.onclick = () => { ghToken = null; save('hub-gh-token', null); toast('Removed'); tokenView(); };
-    const s = document.getElementById('savetok'); if (s) s.onclick = async () => {
-      const v = document.getElementById('tok').value.trim(); if (!v) return;
-      ghToken = v;
-      try { await gh('/actions/workflows'); save('hub-gh-token', v); toast('Saved. Run tab now has Run now buttons.'); tokenView(); }
-      catch (e) { ghToken = null; toast('That token did not work: ' + String(e.message).slice(0, 60)); }
-    };
-  }
-
-  // ---------- More ----------
-  function moreSub(cur) { subTabs([['menu', 'All'], ['stats', 'Stats'], ['setup', 'Setup'], ['settings', 'Settings'], ['links', 'Links']], cur, 'more'); }
-  function moreMenu() {
-    $title.textContent = 'More'; moreSub('menu');
-    const item = (go, t, d) => '<li><span class="dot good"></span><div style="flex:1"><a href="#" data-go="more:' + go + '"><b>' + t + '</b></a><div class="muted">' + d + '</div></div></li>';
-    $app.innerHTML = '<div class="card"><ul class="list">' +
-      item('stats', 'Stats', 'Reach, likes, saves and top posts for the last 30 days.') +
-      item('setup', 'Setup checklist', 'What is done and the next step, screen by screen.') +
-      item('settings', 'Settings', 'Pause posting, Autopilot, check score.') +
-      item('token', 'Run buttons', ghToken ? 'One-tap runs are on for this phone.' : 'Optional: run workflows without leaving this page.') +
-      item('links', 'Links', 'GitHub, Supabase, Meta, Instagram, TikTok and her files.') + '</ul></div>';
-  }
-  function linksView() {
-    $title.textContent = 'Links'; moreSub('links');
-    const g = (t, list) => '<div class="card"><h2>' + t + '</h2><ul class="list">' + list.map(([l, u, d]) => '<li><div><a href="' + esc(u) + '" target="_blank" rel="noopener"><b>' + esc(l) + '</b></a>' + (d ? '<div class="muted">' + d + '</div>' : '') + '</div></li>').join('') + '</ul></div>';
-    $app.innerHTML =
-      g('Her', [['Character board', GH + '/blob/main/persona/board/board.jpg', 'Her locked look.'], ['Persona file', GH + '/blob/main/persona/mara.yaml', 'Bio, voice, hashtags, posting times.'], ['30-day calendar', GH + '/blob/main/content/calendar.md', 'Every planned post and caption.']]) +
-      g('Pipeline', [['GitHub Actions', GH + '/actions', 'Every automatic run and its log.'], ['GitHub Secrets', GH + '/settings/secrets/actions', 'Where keys live. Never paste keys into chat.'], ['Supabase project', 'https://supabase.com/dashboard/project/kzvkqrstxahhdygsxssn', 'Database and sign-in emails.'], ['Setup guide', GH + '/blob/main/SETUP.md', 'The full written guide.']]) +
-      g('Apps and billing', [['Instagram', 'https://www.instagram.com/'], ['TikTok', 'https://www.tiktok.com/'], ['Meta for Developers', 'https://developers.facebook.com/apps/', 'The app that lets the pipeline post.'], ['Google AI Studio billing', 'https://console.cloud.google.com/billing', '$50 alert is set.'], ['Claude console', 'https://console.anthropic.com/settings/billing']]);
-  }
-  function moreView() {
-    const m = state.more || 'menu';
-    if (m === 'stats') return statsView();
-    if (m === 'setup') return setupView();
-    if (m === 'settings') return settingsView();
-    if (m === 'token') return tokenView();
-    if (m === 'links') return linksView();
-    moreMenu();
-  }
-
   function render() {
     if (!auth) return signInView();
-    renderBar();
-    ({ home: homeView, posts: postsView, tiktok: tiktokView, run: runView, more: moreView }[state.tab] || homeView)();
+    $mbtn.style.display = '';
+    renderNav();
+    ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView }[state.tab] || todayView)();
+  }
+  async function boot() {
+    if (!auth) return signInView();
+    loading();
+    try { await loadModels(); } catch (e) { if (!auth) return signInView(); return fail(e); }
+    render();
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && auth && state.tab === 'home') homeView(); });
-  render();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && auth && state.tab === 'today') render(); });
+  matchMedia('(min-width: 900px)').addEventListener('change', () => auth && render());
+  boot();
 })();
 </script>
 </body>
