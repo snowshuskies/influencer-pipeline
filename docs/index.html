@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Approvals</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e3e1dc;--accent:#2f6f5e;--bad:#b3412f;--warn:#a46a00;--chip:#eeece7}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--ink:#f1efe9;--muted:#a3a19b;--line:#34332f;--accent:#6cc3a6;--bad:#f08a76;--warn:#e2b04d;--chip:#2a2a27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+header h1{font-size:18px;margin:0 0 8px}
+main{max-width:640px;margin:0 auto;padding:16px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:none}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--bad)}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px}
+.media{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -2px 10px}
+.media img,.media video{flex:none;width:86%;max-width:420px;border-radius:12px;scroll-snap-align:start;background:var(--chip)}
+.media.one img,.media.one video{width:100%}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;color:var(--muted);font-size:14px}
+.chip{background:var(--chip);border-radius:999px;padding:2px 10px}
+.chip.bad{color:var(--bad)} .chip.good{color:var(--accent)} .chip.warn{color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.muted{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+label{display:block;margin:12px 0 4px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Post approvals</h1>
+  <nav id="tabs"></nav>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<script>
+(function () {
+  var $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
+  var cfg = load('pa-config') || {}, auth = load('pa-auth'), tab = 'review';
+  var TABS = [['review', 'To review'], ['scheduled', 'Approved'], ['tiktok', 'TikTok'], ['published', 'Posted'], ['settings', 'Settings']];
+
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(function () { el.classList.remove('show'); }, 1800); }
+
+  // Magic-link sign-in returns tokens in the address bar.
+  if (location.hash.indexOf('access_token=') > -1) {
+    var h = new URLSearchParams(location.hash.slice(1));
+    auth = { access: h.get('access_token'), refresh: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000 };
+    save('pa-auth', auth); history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    return token().then(function (t) {
+      var headers = Object.assign({ apikey: cfg.key, 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}, opts.headers || {});
+      return fetch(cfg.url + path, Object.assign({}, opts, { headers: headers }));
+    }).then(function (r) {
+      if (r.status === 401) { auth = null; save('pa-auth', null); render(); throw new Error('Signed out'); }
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t || r.status); });
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  function token() {
+    if (!auth) return Promise.resolve(null);
+    if (Date.now() < auth.exp - 60000) return Promise.resolve(auth.access);
+    return fetch(cfg.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: auth.refresh }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) { auth = null; save('pa-auth', null); return null; }
+        auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 }; save('pa-auth', auth); return auth.access;
+      });
+  }
+
+  function setupView() {
+    $tabs.innerHTML = '';
+    $app.innerHTML = '<div class="card"><p>One-time setup. Both values are on Supabase under <b>Project Settings &gt; API</b>. The publishable key is safe to use here; never paste the secret key.</p>' +
+      '<label for="u">Project URL</label><input id="u" placeholder="https://xxxx.supabase.co" value="' + esc(cfg.url || '') + '">' +
+      '<label for="k">Publishable (anon) key</label><input id="k" value="' + esc(cfg.key || '') + '">' +
+      '<div class="row"><button class="primary" id="go">Save</button></div></div>';
+    document.getElementById('go').onclick = function () {
+      cfg = { url: document.getElementById('u').value.trim().replace(/\/$/, ''), key: document.getElementById('k').value.trim() };
+      if (!/^https:\/\//.test(cfg.url) || !cfg.key) return toast('Fill in both');
+      save('pa-config', cfg); render();
+    };
+  }
+  function signInView() {
+    $tabs.innerHTML = '';
+    $app.innerHTML = '<div class="card"><p>Sign in with the email you added as an approver. We\'ll email you a link.</p>' +
+      '<label for="e">Email</label><input id="e" type="email" autocomplete="email">' +
+      '<div class="row"><button class="primary" id="send">Email me a link</button><button id="reset">Change project</button></div></div>';
+    document.getElementById('send').onclick = function () {
+      var email = document.getElementById('e').value.trim(); if (!email) return;
+      fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, create_user: true }) })
+        .then(function (r) { toast(r.ok ? 'Check your email' : 'Could not send link'); });
+    };
+    document.getElementById('reset').onclick = function () { save('pa-config', null); cfg = {}; render(); };
+  }
+
+  function renderTabs() {
+    $tabs.innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
+  }
+  $tabs.onclick = function (e) { var t = e.target.dataset.tab; if (t) { tab = t; render(); } };
+
+  var QUERIES = {
+    review: 'status=in.(ready,qa_failed)&order=scheduled_at',
+    scheduled: 'status=in.(approved,publishing,failed)&order=scheduled_at',
+    tiktok: 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at',
+    published: 'status=eq.published&order=scheduled_at.desc&limit=30&select=*,post_stats(*)'
+  };
+
+  function when(s) { var d = new Date(s); return d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function mediaHtml(p) {
+    var urls = p.media_urls || [];
+    if (!urls.length) return '<p class="muted">No images yet.</p>';
+    return '<div class="media' + (urls.length === 1 ? ' one' : '') + '">' + urls.map(function (u) {
+      return /\.mp4(\?|$)/.test(u) ? '<video src="' + esc(u) + '" controls playsinline preload="metadata"></video>' : '<img src="' + esc(u) + '" alt="" loading="lazy">';
+    }).join('') + '</div>';
+  }
+  function qaChip(p) {
+    if (!p.qa) return '';
+    var bad = (p.qa.problems || []).length || p.status === 'qa_failed';
+    return '<span class="chip ' + (bad ? 'bad' : 'good') + '">Check ' + esc(p.qa.score) + '/10' + (bad ? ': ' + esc((p.qa.problems || []).join(', ') || 'low face match') : '') + '</span>';
+  }
+  function card(p) {
+    var s = (p.post_stats || []).slice(-1)[0];
+    var h = '<div class="card" data-id="' + esc(p.id) + '">' + mediaHtml(p) +
+      '<div class="meta"><span class="chip">' + esc(p.format) + '</span><span class="chip">' + esc(when(p.scheduled_at)) + '</span>' + qaChip(p) +
+      (p.sponsored ? '<span class="chip warn">Sponsored</span>' : '') + (p.status === 'failed' ? '<span class="chip bad">Failed: ' + esc((p.error || '').slice(0, 120)) + '</span>' : '') + '</div>' +
+      '<b>' + esc(p.title || '') + '</b>';
+    if (tab === 'review' || tab === 'scheduled') {
+      h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p><div class="row">';
+      if (tab === 'review') h += '<button class="primary" data-a="approve">Approve</button><button data-a="redo">Make new images</button><button class="danger" data-a="reject">Reject</button>';
+      else h += '<button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button data-a="retry">Try posting again</button>' : '');
+      h += '</div>';
+    } else if (tab === 'tiktok') {
+      h += '<p class="muted">Download, then post in TikTok (or your scheduler) with the AI-generated label on.</p><div class="row">' +
+        (p.media_urls || []).map(function (u, i) { return '<a href="' + esc(u) + '" download target="_blank" rel="noopener"><button>Download ' + (i + 1) + '</button></a>'; }).join('') +
+        '<button data-a="copycap">Copy caption</button><button class="primary" data-a="tiktokdone">Posted on TikTok</button></div>';
+    } else {
+      h += '<p>' + esc(p.caption) + '</p>' + (s ? '<div class="meta"><span class="chip">Reach ' + (s.reach ?? '–') + '</span><span class="chip">Likes ' + (s.likes ?? '–') + '</span><span class="chip">Saves ' + (s.saves ?? '–') + '</span><span class="chip">Shares ' + (s.shares ?? '–') + '</span>' + (s.views != null ? '<span class="chip">Views ' + s.views + '</span>' : '') + '</div>' : '') +
+        (p.ig_permalink ? '<a href="' + esc(p.ig_permalink) + '" target="_blank" rel="noopener">Open on Instagram</a>' : '');
+    }
+    return h + '</div>';
+  }
+  var cache = {};
+  function listView() {
+    $app.innerHTML = '<p class="empty">Loading…</p>';
+    api('/rest/v1/posts?' + QUERIES[tab]).then(function (rows) {
+      cache = {}; rows.forEach(function (r) { cache[r.id] = r; });
+      $app.innerHTML = rows.length ? rows.map(card).join('') : '<p class="empty">Nothing here right now.</p>';
+    }).catch(function (e) { $app.innerHTML = '<p class="empty">Could not load posts. ' + esc(e.message).slice(0, 200) + '</p>'; });
+  }
+  function patch(id, fields, msg) {
+    return api('/rest/v1/posts?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) })
+      .then(function () { toast(msg); listView(); }).catch(function (e) { toast('Failed: ' + e.message.slice(0, 80)); });
+  }
+  $app.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !b.dataset.a) return;
+    var c = b.closest('.card'), id = c && c.dataset.id, ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
+    var a = b.dataset.a;
+    if (a === 'approve') patch(id, { status: 'approved', caption: cap, approved_at: new Date().toISOString() }, 'Approved');
+    if (a === 'reject') patch(id, { status: 'rejected' }, 'Rejected');
+    if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images coming in the next run');
+    if (a === 'savecap') patch(id, { caption: cap }, 'Saved');
+    if (a === 'unapprove') patch(id, { status: 'ready' }, 'Moved back');
+    if (a === 'retry') patch(id, { status: 'approved', error: null }, 'Will try again');
+    if (a === 'tiktokdone') patch(id, { tiktok_done: true }, 'Marked as posted');
+    if (a === 'copycap') { var p = cache[id]; var t = p.caption + '\n\n' + (p.hashtags || []).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Caption copied'); }, function () { prompt('Copy this caption', t); }); }
+  });
+
+  function settingsView() {
+    $app.innerHTML = '<p class="empty">Loading…</p>';
+    api('/rest/v1/settings?select=*').then(function (rows) {
+      var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
+      $app.innerHTML = '<div class="card">' +
+        tog('paused', 'Pause all posting', 'Nothing goes out while this is on.', s.paused) +
+        tog('autopilot', 'Autopilot', 'Posts that pass every check go out without your tap. Sponsored or flagged posts still wait. Turn on after a month of approving.', s.autopilot) +
+        '<div class="toggle"><div><b>Check score needed</b><div class="muted">Out of 10. Higher is stricter.</div></div><input id="minq" type="number" min="1" max="10" style="width:80px" value="' + esc(s.min_qa_score || 8) + '"></div>' +
+        '<div class="row"><button id="out">Sign out</button></div></div>';
+      document.getElementById('minq').onchange = function () { setS('min_qa_score', Math.max(1, Math.min(10, +this.value || 8))); };
+      document.getElementById('out').onclick = function () { auth = null; save('pa-auth', null); render(); };
+    }).catch(function (e) { $app.innerHTML = '<p class="empty">' + esc(e.message).slice(0, 200) + '</p>'; });
+  }
+  function tog(k, title, help, on) {
+    return '<div class="toggle"><div><b>' + title + '</b><div class="muted">' + help + '</div></div><button data-s="' + k + '" class="' + (on ? 'on' : '') + '">' + (on ? 'On' : 'Off') + '</button></div>';
+  }
+  function setS(k, v) {
+    return api('/rest/v1/settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: k, value: v }) })
+      .then(function () { toast('Saved'); settingsView(); }).catch(function (e) { toast('Failed: ' + e.message.slice(0, 80)); });
+  }
+  $app.addEventListener('click', function (e) { var k = e.target.dataset && e.target.dataset.s; if (k) setS(k, !e.target.classList.contains('on')); });
+
+  function render() {
+    if (!cfg.url || !cfg.key) return setupView();
+    if (!auth) return signInView();
+    renderTabs();
+    if (tab === 'settings') settingsView(); else listView();
+  }
+  render();
+})();
+</script>
+</body>
+</html>

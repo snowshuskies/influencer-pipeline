@@ -1,0 +1,78 @@
+"""Step 0: invent her face once and lock it into a character board.
+
+  python -m pipeline.run board              -> 4 candidate faces in persona/board/candidates/
+  python -m pipeline.run board --pick 2     -> full 1920x1080 board from candidate 2
+"""
+import io
+from PIL import Image, ImageDraw
+from . import gemini, persona, store
+
+ANGLES = [
+    ("Left profile", "Generate a side profile image of this woman, facing left. Keep the exact same face, hair and plain white background."),
+    ("Right profile", "Generate a side profile image of this woman, facing right. Keep the exact same face, hair and plain white background."),
+    ("Smiling", "Generate the same front-facing portrait of this woman with a natural, open smile. Keep everything else exactly the same."),
+    ("Eyes and skin", "Generate an extreme close-up of this woman's eyes and skin, showing natural skin texture. Keep her features exactly the same."),
+    ("Full body", "Generate a full-body image of this woman wearing a plain white top, grey denim shorts and white sneakers, standing straight. Keep the same plain white background."),
+]
+
+
+def base_prompt(p):
+    return (f"Create a photorealistic studio portrait of {persona.identity(p)}. She is clearly an adult. "
+            "Plain white background, soft even lighting, neutral expression, looking straight at the camera, "
+            "head and shoulders in frame.")
+
+
+def candidates(n=4):
+    p = persona.load()
+    d = persona.board_dir() / "candidates"
+    d.mkdir(exist_ok=True)
+    paths = []
+    for i in range(1, n + 1):
+        img = gemini.image(base_prompt(p), aspect="1:1", size="1K")
+        path = d / f"face-{i}.jpg"
+        path.write_bytes(img)
+        paths.append(path)
+    return paths
+
+
+def compose(images, labels, W=1920, H=1080, m=30):
+    board = Image.new("RGB", (W, H), "white")
+    draw = ImageDraw.Draw(board)
+    n = len(images)
+    cols = 3 if n > 4 else n
+    rows = (n + cols - 1) // cols
+    cw, ch = (W - m * (cols + 1)) // cols, (H - m * (rows + 1)) // rows
+    for i, (data, label) in enumerate(zip(images, labels)):
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im.thumbnail((cw, ch - 24))
+        x = m + (i % cols) * (cw + m) + (cw - im.width) // 2
+        y = m + (i // cols) * (ch + m)
+        board.paste(im, (x, y))
+        draw.text((x, y + im.height + 4), label, fill=(60, 60, 60))
+    out = io.BytesIO()
+    board.save(out, "JPEG", quality=92)
+    return out.getvalue()
+
+
+def build(pick):
+    face = (persona.board_dir() / "candidates" / f"face-{pick}.jpg").read_bytes()
+    images, labels = [face], ["Front"]
+    for label, prompt in ANGLES:
+        aspect = "9:16" if label == "Full body" else "1:1"
+        images.append(gemini.image(prompt, refs=[face], aspect=aspect, size="1K"))
+        labels.append(label)
+    data = compose(images, labels)
+    path = persona.board_dir() / "board.jpg"
+    path.write_bytes(data)
+    try:
+        store.upload(f"{persona.load()['id']}/board.jpg", data, "image/jpeg")
+    except SystemExit:
+        pass  # Supabase not set up yet; the local file is enough
+    return path
+
+
+def load_board():
+    path = persona.board_dir() / "board.jpg"
+    if not path.exists():
+        raise SystemExit("No character board yet. Run: python -m pipeline.run board, then --pick N")
+    return path.read_bytes()

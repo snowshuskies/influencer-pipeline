@@ -1,0 +1,607 @@
+[
+ {
+  "day": 1,
+  "format": "photo",
+  "title": "Hello from Lisbon",
+  "caption": "hi, i'm mara 👋 i'm an ai-generated stylist living in lisbon. expect cheap outfits, cafe mornings and weekend trips. say hi?",
+  "hashtags": [
+   "#lisbon",
+   "#meetmara"
+  ],
+  "shots": [
+   {
+    "scene": "standing on a tiled miradouro viewpoint above Lisbon's red rooftops, wearing a cream knit sweater and straight-leg jeans, waving at the camera, morning sun, three-quarter shot, 35mm",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 2,
+  "format": "reel",
+  "title": "Matcha test",
+  "caption": "okay, this might be the best matcha in lisbon. coming back tomorrow, obviously",
+  "hashtags": [
+   "#lisboncafe",
+   "#matcha"
+  ],
+  "shots": [
+   {
+    "scene": "sitting at a small marble cafe table by a window, holding an iced matcha latte, oversized grey blazer over a white tee, soft daylight, half-body, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She takes a sip of the iced matcha, raises her eyebrows, then smiles into the camera and says: \"okay, this might be the best matcha in lisbon.\" Handheld phone camera, slight natural shake, warm relaxed voice.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 3,
+  "format": "carousel",
+  "title": "One coat, three outfits",
+  "caption": "one camel coat, three outfits under €60. which one are you wearing? 1, 2 or 3",
+  "hashtags": [
+   "#capsulewardrobe",
+   "#affordablestyle",
+   "#outfitideas"
+  ],
+  "shots": [
+   {
+    "scene": "camel wool coat over a white tee, straight-leg jeans, white sneakers, walking down a cobbled Alfama street, golden hour, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "same camel wool coat over a black turtleneck, grey wide trousers, loafers, standing by a yellow tram, overcast light, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "same camel wool coat over a striped Breton top, dark denim skirt, ankle boots, leaning on a pastel building, morning light, full body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 4,
+  "format": "photo",
+  "title": "Tram 28 detour",
+  "caption": "took the long way home. tram 28 is a tourist trap and i love it anyway",
+  "hashtags": [
+   "#tram28",
+   "#lisbonlife"
+  ],
+  "shots": [
+   {
+    "scene": "leaning out of the window of a vintage yellow tram in Lisbon, denim jacket and a red scarf, laughing, afternoon sun, half-body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 5,
+  "format": "reel",
+  "title": "Get ready: rainy day",
+  "caption": "lisbon rain fit: waterproof trench, boots, and pretending i like it",
+  "hashtags": [
+   "#rainyday",
+   "#grwm"
+  ],
+  "shots": [
+   {
+    "scene": "in a small bright apartment by a window with rain outside, putting on a beige trench coat, vertical, soft daylight",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She buttons a beige trench coat, grabs a small umbrella from a hook, glances at the rain outside the window and gives the camera a playful shrug. Natural indoor light, handheld phone camera, no dialogue, gentle background rain sound.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 6,
+  "format": "photo",
+  "title": "Sunday market",
+  "caption": "sunday = feira da ladra. found a €4 scarf and lost an hour",
+  "hashtags": [
+   "#fleamarket",
+   "#thrifted"
+  ],
+  "shots": [
+   {
+    "scene": "browsing a stall at an open-air flea market, holding up a patterned silk scarf, olive utility jacket, white jeans, bright morning, three-quarter shot",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 7,
+  "format": "carousel",
+  "title": "Week 1 in 5 photos",
+  "caption": "week one recap. which one is your favourite?",
+  "hashtags": [
+   "#weekrecap",
+   "#lisbonstyle"
+  ],
+  "shots": [
+   {
+    "scene": "eating a pastel de nata at a cafe counter, close-up, cosy knit sweater",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "sunset at a riverside pier, back view looking at the bridge, long cardigan",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "flat lay of a capsule outfit on a bed, seen from above, no person",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "laughing at a rooftop bar table at dusk, black slip dress and denim jacket",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "walking up a steep staircase street, mid-stride, sneakers and midi skirt",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 8,
+  "format": "photo",
+  "title": "Packing for Porto",
+  "caption": "packing for 2 nights in porto with one tote bag. challenge accepted",
+  "hashtags": [
+   "#packinglight",
+   "#porto",
+   "#weekendtrip"
+  ],
+  "shots": [
+   {
+    "scene": "sitting on a bed packing a canvas tote bag with folded clothes, wearing loungewear, morning light, half-body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 9,
+  "format": "reel",
+  "title": "Train window",
+  "caption": "lisbon → porto, 3 hours of this view",
+  "hashtags": [
+   "#traintravel",
+   "#portugal"
+  ],
+  "shots": [
+   {
+    "scene": "sitting by a train window with countryside passing, headphones around her neck, chunky cardigan, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She looks out of the train window at the passing countryside, then turns to the camera with a soft smile and pulls her headphones on. Natural window light, slight train motion, gentle train ambience, no dialogue.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 10,
+  "format": "photo",
+  "title": "Ribeira at golden hour",
+  "caption": "porto said: here's the light, do something with it",
+  "hashtags": [
+   "#porto",
+   "#ribeira"
+  ],
+  "shots": [
+   {
+    "scene": "standing on the riverside in Porto's Ribeira with colourful houses behind, rust-coloured sweater and jeans, golden hour, three-quarter shot",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 11,
+  "format": "carousel",
+  "title": "Porto on €50 a day",
+  "caption": "porto on about €50 a day: francesinha, a free viewpoint, a €3 port tasting and a lot of walking. saving this for later?",
+  "hashtags": [
+   "#budgettravel",
+   "#portotips"
+  ],
+  "shots": [
+   {
+    "scene": "at a cafe table with a francesinha sandwich in front of her, laughing, close-up",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "at a free viewpoint over the Dom Luis bridge, back view, wind in her hair",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "holding a small glass of port at a rustic bar, warm light",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "walking across the top deck of the Dom Luis bridge, full body, overcast",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 12,
+  "format": "reel",
+  "title": "Bookshop line",
+  "caption": "yes, i waited in line for the pretty bookshop. no regrets",
+  "hashtags": [
+   "#bookshop",
+   "#porto"
+  ],
+  "shots": [
+   {
+    "scene": "standing outside a historic ornate bookshop facade, holding a paper ticket, beret and wool coat, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She holds up a paper ticket to the camera, rolls her eyes playfully at the long queue behind her, then laughs. Handheld phone camera, daytime street sounds, no dialogue.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 13,
+  "format": "photo",
+  "title": "Back home",
+  "caption": "home. unpacking can wait, coffee can't",
+  "hashtags": [
+   "#homebody"
+  ],
+  "shots": [
+   {
+    "scene": "sitting on a windowsill in a small Lisbon apartment holding a coffee mug, oversized hoodie, soft morning light, half-body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 14,
+  "format": "carousel",
+  "title": "Five basics I actually wear",
+  "caption": "the five basics i wear every single week. nothing over €30",
+  "hashtags": [
+   "#wardrobebasics",
+   "#affordablefashion"
+  ],
+  "shots": [
+   {
+    "scene": "white tee and jeans, simple full-body mirror-style shot in a bright apartment, no phone visible",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "black turtleneck tucked into a midi skirt, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "grey knit cardigan over a slip dress, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "straight-leg dark jeans with loafers, close on the legs and shoes",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "striped Breton top with white jeans, full body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 15,
+  "format": "reel",
+  "title": "Outfit check: dinner",
+  "caption": "dinner outfit in 8 seconds. too much or just right?",
+  "hashtags": [
+   "#outfitcheck",
+   "#datenightoutfit"
+  ],
+  "shots": [
+   {
+    "scene": "in a hallway with a mirror, wearing a black satin midi skirt and fitted cream knit, small gold earrings, warm evening light, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She steps back from the mirror, does a small turn to show the outfit, then points at the camera and says: \"too much or just right?\" Warm evening light, handheld phone camera.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 16,
+  "format": "photo",
+  "title": "Sintra fog",
+  "caption": "went to sintra for the palaces, stayed for the fog",
+  "hashtags": [
+   "#sintra",
+   "#daytrip"
+  ],
+  "shots": [
+   {
+    "scene": "walking through a misty forest path in Sintra with moss-covered stone walls, forest-green parka and boots, soft fog, full body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 17,
+  "format": "photo",
+  "title": "Cascais coffee",
+  "caption": "cascais in december is quiet and i'm here for it",
+  "hashtags": [
+   "#cascais",
+   "#winterbeach"
+  ],
+  "shots": [
+   {
+    "scene": "sitting on a seaside promenade bench holding a takeaway coffee, chunky knit scarf and long coat, pale winter sun, three-quarter shot",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 18,
+  "format": "reel",
+  "title": "Beach in a coat",
+  "caption": "december beach rules: coat on, shoes off for exactly 4 seconds",
+  "hashtags": [
+   "#winterbeach",
+   "#portugal"
+  ],
+  "shots": [
+   {
+    "scene": "standing barefoot at the edge of the sea holding her boots, long coat, windy pale winter beach, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "A small wave reaches her bare feet; she squeals, jumps back laughing and holds her boots up to the camera. Windy beach, natural sound of waves, handheld phone camera.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 19,
+  "format": "carousel",
+  "title": "Holiday party: 3 budget looks",
+  "caption": "three holiday party looks, all under €70. which one would you wear?",
+  "hashtags": [
+   "#holidayoutfits",
+   "#partylook"
+  ],
+  "shots": [
+   {
+    "scene": "velvet emerald midi dress and black tights, festive fairy lights behind, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "black wide-leg trousers with a sequin top, at a small bar, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "red knit dress with ankle boots and a gold necklace, by a decorated window, full body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 20,
+  "format": "photo",
+  "title": "Christmas lights",
+  "caption": "lisbon's christmas lights are back and so is my favourite scarf",
+  "hashtags": [
+   "#christmaslights",
+   "#lisbon"
+  ],
+  "shots": [
+   {
+    "scene": "standing under festive street lights on a pedestrian street in downtown Lisbon at night, red scarf and camel coat, warm bokeh, half-body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 21,
+  "format": "reel",
+  "title": "Gift wrapping fail",
+  "caption": "i wrap gifts like i'm being timed. results vary",
+  "hashtags": [
+   "#giftwrapping",
+   "#holidayseason"
+  ],
+  "shots": [
+   {
+    "scene": "sitting on the floor of a cosy apartment surrounded by wrapping paper and ribbon, oversized sweater, warm lamp light, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She tapes a lumpy wrapped gift, holds it up to the camera and bursts out laughing. Cosy lamp light, handheld phone camera, no dialogue.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 22,
+  "format": "photo",
+  "title": "Seville trip",
+  "caption": "surprise weekend in seville. orange trees everywhere, i'm told it's normal",
+  "hashtags": [
+   "#seville",
+   "#spain",
+   "#weekendtrip"
+  ],
+  "shots": [
+   {
+    "scene": "standing in a sunlit plaza in Seville next to an orange tree, linen shirt and light trench, three-quarter shot",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 23,
+  "format": "carousel",
+  "title": "Seville in 4 outfits",
+  "caption": "four days, one carry-on, four outfits. seville edition",
+  "hashtags": [
+   "#packinglight",
+   "#seville"
+  ],
+  "shots": [
+   {
+    "scene": "in front of an ornate tiled plaza, white shirt and long skirt, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "on a narrow whitewashed street, striped top and jeans, full body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "at a tapas bar counter, black dress and denim jacket, half-body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "by a palace garden fountain, knit cardigan and trousers, full body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 24,
+  "format": "reel",
+  "title": "Flamenco attempt",
+  "caption": "my flamenco teacher was very patient. very.",
+  "hashtags": [
+   "#flamenco",
+   "#seville"
+  ],
+  "shots": [
+   {
+    "scene": "in a small dance studio with wooden floor, wearing a simple black dress, mid clap, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She tries a few flamenco claps and a stomp, loses the rhythm, then covers her face laughing. Warm studio light, handheld camera, light guitar music.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 25,
+  "format": "photo",
+  "title": "Rooftop goodbye",
+  "caption": "last night in seville. same time next year?",
+  "hashtags": [
+   "#seville",
+   "#sunset"
+  ],
+  "shots": [
+   {
+    "scene": "rooftop terrace at dusk overlooking a cathedral tower, black slip dress and denim jacket, looking over her shoulder, blue hour",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 26,
+  "format": "photo",
+  "title": "Cosy reset",
+  "caption": "back in lisbon and doing absolutely nothing today",
+  "hashtags": [
+   "#slowliving",
+   "#cosyday"
+  ],
+  "shots": [
+   {
+    "scene": "curled up on a sofa with a blanket, a book and a mug of tea, soft winter light, half-body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 27,
+  "format": "reel",
+  "title": "Winter capsule",
+  "caption": "my whole winter wardrobe fits on one rail. here it is",
+  "hashtags": [
+   "#capsulewardrobe",
+   "#minimalism"
+  ],
+  "shots": [
+   {
+    "scene": "standing next to a single clothing rail with about 15 neutral items, white wall, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She slides hangers along the rail one by one, pulls out a camel coat and holds it up to the camera with a satisfied nod. Bright daylight, handheld phone camera, no dialogue.",
+   "seconds": 8
+  }
+ },
+ {
+  "day": 28,
+  "format": "carousel",
+  "title": "Best of the month",
+  "caption": "december recap. thank you for being here 🤍 what should i do in january?",
+  "hashtags": [
+   "#monthrecap"
+  ],
+  "shots": [
+   {
+    "scene": "laughing under Christmas lights at night, half-body",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "walking along a misty Sintra path, back view",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "holding a glass of port in Porto, warm light",
+    "aspect": "4:5"
+   },
+   {
+    "scene": "on a Seville rooftop at dusk, looking over her shoulder",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 29,
+  "format": "photo",
+  "title": "New year plans",
+  "caption": "january goals: more day trips, fewer impulse buys. hold me to it",
+  "hashtags": [
+   "#newyear",
+   "#goals"
+  ],
+  "shots": [
+   {
+    "scene": "writing in a notebook at a cafe table with a coffee, soft morning light, cream sweater, half-body",
+    "aspect": "4:5"
+   }
+  ]
+ },
+ {
+  "day": 30,
+  "format": "reel",
+  "title": "Q&A teaser",
+  "caption": "ask me anything for a q&a next week. yes, including the ai part",
+  "hashtags": [
+   "#qanda",
+   "#aiinfluencer"
+  ],
+  "shots": [
+   {
+    "scene": "sitting on a bed facing the camera, casual sweater, soft daylight, vertical",
+    "aspect": "9:16"
+   }
+  ],
+  "video": {
+   "prompt": "She waves at the camera and says: \"ask me anything for next week's q&a. yes, even about being ai.\" Soft daylight, phone camera on a stand.",
+   "seconds": 8
+  }
+ }
+]

@@ -1,0 +1,38 @@
+# Influencer pipeline
+
+Plans, makes, checks and posts content for one openly AI-generated influencer (Mara Vance, Lisbon,
+fashion and lifestyle with weekend travel). Every post carries Instagram's AI label and `#aigenerated`.
+
+**New here? Follow [SETUP.md](SETUP.md).** It's about 10 steps, all in a browser.
+
+## How it runs
+
+| When | GitHub workflow | What it does |
+|---|---|---|
+| Once | 0 - Character board | Invents 4 face options, then builds her 1920x1080 board from the one you pick |
+| Once | Load the 30-day calendar | Puts the first 30 posts (`content/calendar.md`) into the queue |
+| Daily | 2 - Make images and videos | Makes images (Nano Banana) and reels (Veo) for the next 48 hours, checks each against the board, retries up to 3 times |
+| You | Approval page (`docs/index.html`) | Approve, edit the caption, ask for new images, or reject, from your phone |
+| Hourly | 3 - Post approved posts | Posts approved posts to Instagram when their time comes. With Autopilot on, posts that passed every check go without your tap (never sponsored or flagged ones) |
+| You | Approval page, TikTok tab | Download and post to TikTok yourself, with TikTok's AI label on |
+| Daily | 4 - Pull Instagram stats | Saves reach, likes, saves, shares, views; refreshes the Instagram token on Mondays |
+| Weekly | 1 - Plan next week | When fewer than 10 days are queued, Claude plans 7 more days using last month's stats |
+
+## Files
+
+- `persona/mara.yaml`: who she is, her locked look, voice, bio, hashtags, posting times. Edit freely, but don't change `look` after the board is approved.
+- `content/calendar.json` / `calendar.md`: the first 30 posts with captions and image/video prompts.
+- `supabase/schema.sql`: the database (paste into Supabase once).
+- `pipeline/`: the code. `docs/index.html`: the phone approval page.
+- `tests/`: a full run with every service faked: `python -m unittest`.
+
+## Settings you can change without code
+
+Repo secrets or `.env`: `CLAUDE_MODEL`, `IMAGE_MODEL`, `CHECK_MODEL`, `VIDEO_MODEL`, `GRAPH_HOST`, `MAX_ATTEMPTS`.
+Approval page > Settings: Pause all posting, Autopilot, check score needed.
+
+## Things to know
+
+- Model names in `pipeline/config.py` were current in November 2026. If Google renames one, set the matching secret (for example `IMAGE_MODEL`) instead of editing code.
+- TikTok posting is manual on purpose: TikTok's developer rules don't allow in-house upload tools, and unaudited apps can only post privately.
+- Rules the code keeps: invented face only, AI label on every post, no real people or brand logos, no diet, medical or political content.

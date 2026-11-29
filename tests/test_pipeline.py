@@ -1,0 +1,203 @@
+"""End-to-end run with every outside service faked: no keys, no money, no network.
+Run: python -m pytest -q   (or: python -m unittest)"""
+import base64, io, json, os, re, shutil, tempfile, unittest, uuid, datetime as dt
+from urllib.parse import urlparse, parse_qs, unquote
+from unittest import mock
+from PIL import Image
+
+os.environ.update({"ANTHROPIC_API_KEY": "x", "GEMINI_API_KEY": "x", "SUPABASE_URL": "https://fake.supabase.co",
+                   "SUPABASE_SERVICE_KEY": "x", "IG_USER_ID": "1784", "IG_ACCESS_TOKEN": "x"})
+from pipeline import steps, board, persona, http, store  # noqa: E402
+
+
+def png(color=(200, 150, 120)):
+    b = io.BytesIO(); Image.new("RGB", (64, 80), color).save(b, "PNG"); return b.getvalue()
+
+
+class Resp:
+    def __init__(self, url, status=200, body=None, content=b""):
+        self.url, self.status_code, self._b, self.content, self.request = url, status, body, content, None
+        self.text = json.dumps(body) if body is not None else ""
+    def json(self): return self._b
+
+
+class Fake:
+    """A tiny stand-in for Supabase, Gemini, Veo, Claude and the Instagram API."""
+    def __init__(self):
+        self.tables = {"posts": [], "post_stats": [], "settings": [
+            {"key": "autopilot", "value": False}, {"key": "paused", "value": False}, {"key": "min_qa_score", "value": 8}]}
+        self.files, self.ig, self.check_scores, self.calls = {}, [], [], []
+
+    def _filter(self, rows, q):
+        for k, vals in q.items():
+            if k in ("select", "order", "limit"):
+                continue
+            op, _, v = vals[0].partition(".")
+            def ok(r, k=k, op=op, v=v):
+                x = r.get(k)
+                if op == "eq": return str(x).lower() == v.lower() if isinstance(x, bool) else str(x) == v
+                if op == "in": return str(x) in v.strip("()").split(",")
+                if op == "is": return (x is None) if v == "null" else (x is (v == "true"))
+                if op == "not": return x is not None
+                if op == "lte": return str(x) <= v
+                if op == "gte": return str(x) >= v
+                return True
+            rows = [r for r in rows if ok(r)]
+        if "order" in q:
+            f = q["order"][0].split(".")
+            rows = sorted(rows, key=lambda r: str(r.get(f[0])), reverse=len(f) > 1 and f[1] == "desc")
+        if "limit" in q:
+            rows = rows[: int(q["limit"][0])]
+        return rows
+
+    def __call__(self, method, url, **kw):
+        self.calls.append((method, url))
+        u = urlparse(url); q = parse_qs(u.query)
+        if "supabase.co/rest/v1/" in url:
+            t = u.path.split("/")[-1]; rows = self.tables[t]
+            if method == "GET":
+                out = self._filter(rows, q)
+                if "post_stats(" in q.get("select", [""])[0]:
+                    out = [dict(r, post_stats=[s for s in self.tables["post_stats"] if s["post_id"] == r["id"]]) for r in out]
+                return Resp(url, body=out)
+            if method == "POST":
+                new = kw["json"] if isinstance(kw["json"], list) else [kw["json"]]
+                for n in new:
+                    if t == "posts":
+                        n = {"id": str(uuid.uuid4()), "status": "planned", "attempts": 0, "media_urls": [], "qa": None,
+                             "sponsored": False, "ig_media_id": None, "tiktok_done": False, **n}
+                    rows.append(n)
+                return Resp(url, 201, new)
+            if method == "PATCH":
+                hit = self._filter(rows, q)
+                for r in hit: r.update(kw["json"])
+                return Resp(url, body=hit)
+        if "/storage/v1/object/media/" in url:
+            self.files[url] = kw["data"]; return Resp(url, body={})
+        if "anthropic.com" in url:
+            plan = [{"day": d, "format": "photo", "title": f"Planned {d}", "caption": "test caption",
+                     "hashtags": ["#x"], "shots": [{"scene": "cafe", "aspect": "4:5"}]} for d in range(31, 38)]
+            return Resp(url, body={"content": [{"type": "text", "text": json.dumps(plan)}]})
+        if ":generateContent" in url and "image" in url.split("models/")[1].split(":")[0]:
+            return Resp(url, body={"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": base64.b64encode(png()).decode()}}]}}]})
+        if ":generateContent" in url:  # quality check
+            sc = self.check_scores.pop(0) if self.check_scores else 9
+            return Resp(url, body={"candidates": [{"content": {"parts": [{"text": json.dumps({"same_person": sc, "quality": 9, "problems": []})}]}}]})
+        if ":predictLongRunning" in url:
+            return Resp(url, body={"name": "operations/v1", "done": False})
+        if url.endswith("operations/v1"):
+            return Resp(url, body={"name": "operations/v1", "done": True, "response": {"generateVideoResponse": {"generatedSamples": [{"video": {"uri": "https://gen.example/video.mp4"}}]}}})
+        if url == "https://gen.example/video.mp4":
+            return Resp(url, content=b"MP4DATA")
+        if "graph.instagram.com" in url or "graph.facebook.com" in url:
+            if "refresh_access_token" in url:
+                return Resp(url, body={"access_token": "new", "expires_in": 5184000})
+            data = kw.get("data") or kw.get("params") or {}
+            if method == "POST" and u.path.endswith("/media"):
+                self.ig.append(dict(data)); return Resp(url, body={"id": f"c{len(self.ig)}"})
+            if method == "POST" and u.path.endswith("/media_publish"):
+                return Resp(url, body={"id": "m" + data["creation_id"]})
+            if "/insights" in u.path:
+                return Resp(url, body={"data": [{"name": n, "values": [{"value": 10}]} for n in data["metric"].split(",")]})
+            if data.get("fields") == "status_code":
+                return Resp(url, body={"status_code": "FINISHED"})
+            if data.get("fields") == "permalink":
+                return Resp(url, body={"permalink": "https://instagram.com/p/abc"})
+        raise AssertionError(f"unexpected call {method} {url}")
+
+
+class PipelineTest(unittest.TestCase):
+    def setUp(self):
+        self.fake = Fake()
+        self.p1 = mock.patch.object(http.session, "request", side_effect=self.fake)
+        self.p2 = mock.patch("time.sleep")
+        self.p1.start(); self.p2.start()
+        self.tmp = tempfile.mkdtemp()
+        self.p3 = mock.patch.object(persona, "board_dir", return_value=__import__("pathlib").Path(self.tmp))
+        self.p3.start()
+
+    def tearDown(self):
+        mock.patch.stopall(); shutil.rmtree(self.tmp)
+
+    def test_board(self):
+        paths = board.candidates(2)
+        self.assertEqual(len(paths), 2)
+        out = board.build(1)
+        im = Image.open(out)
+        self.assertEqual(im.size, (1920, 1080))
+
+    def _seed_and_board(self):
+        board.candidates(1); board.build(1)
+        rows = steps.seed("content/calendar.json", (steps.now().date() - dt.timedelta(days=2)).isoformat())
+        self.assertEqual(len(rows), 30)
+        # Make timing deterministic: days 1-3 are due (day 1 earliest), the rest are 5+ days out.
+        for i, r in enumerate(self.fake.tables["posts"]):
+            delta = dt.timedelta(hours=-3 + i) if i < 3 else dt.timedelta(days=5 + i)
+            r["scheduled_at"] = (steps.now() + delta).isoformat()
+        return rows
+
+    def test_full_flow(self):
+        self._seed_and_board()
+        posts = self.fake.tables["posts"]
+        self.assertTrue(all("#aigenerated" in p["hashtags"] for p in posts))
+        done = steps.generate(hours_ahead=0)
+        self.assertEqual(len(done), 3)  # days 1-3 are due
+        ready = [p for p in posts if p["status"] == "ready"]
+        self.assertEqual(len(ready), 3)
+        reel = next(p for p in posts if p["format"] == "reel" and p["status"] == "ready")
+        self.assertTrue(reel["media_urls"][0].endswith("reel.mp4"))
+        carousel = next(p for p in posts if p["format"] == "carousel" and p["status"] == "ready")
+        self.assertEqual(len(carousel["media_urls"]), 3)
+
+        # Month 1: nothing posts until approved.
+        self.assertEqual(steps.publish(), [])
+        for p in ready: p["status"] = "approved"
+        links = steps.publish()
+        self.assertEqual(len(links), 3)
+        self.assertTrue(all(p["status"] == "published" for p in ready))
+        parents = [c for c in self.fake.ig if c.get("caption")]
+        self.assertTrue(parents and all(c["is_ai_generated"] == "true" for c in parents))
+        self.assertTrue(any(c.get("media_type") == "REELS" for c in self.fake.ig))
+        self.assertTrue(any(c.get("media_type") == "CAROUSEL" for c in self.fake.ig))
+        # carousel children must not carry the AI flag (the API rejects it there)
+        self.assertTrue(all("is_ai_generated" not in c for c in self.fake.ig if c.get("is_carousel_item")))
+
+        with mock.patch.object(steps, "now", return_value=dt.datetime(2026, 12, 7, 12, tzinfo=dt.timezone.utc)):
+            rows = steps.stats()  # a Monday: also refreshes the token
+        self.assertTrue(any(s["key"] == "ig_token" and s["value"] == "new" for s in self.fake.tables["settings"]))
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["likes"], 10)
+
+    def test_retry_then_flag(self):
+        self._seed_and_board()
+        self.fake.check_scores = [3, 4, 5]  # day 1: all three attempts look like someone else
+        steps.generate(hours_ahead=-2.5)  # only day 1 is due
+        p = self.fake.tables["posts"][0]
+        self.assertEqual(p["status"], "qa_failed")
+        self.assertEqual(p["qa"]["score"], 5)
+
+    def test_autopilot_and_pause(self):
+        self._seed_and_board()
+        steps.generate(hours_ahead=0)
+        sett = {s["key"]: s for s in self.fake.tables["settings"]}
+        self.fake.tables["posts"][0]["sponsored"] = True
+        sett["autopilot"]["value"] = True
+        sett["paused"]["value"] = True
+        self.assertEqual(steps.publish(), "paused")
+        sett["paused"]["value"] = False
+        self.assertEqual(len(steps.publish()), 2)  # sponsored one still waits
+        self.assertEqual(self.fake.tables["posts"][0]["status"], "ready")
+
+    def test_plan_skips_when_queue_full_and_plans_when_low(self):
+        self._seed_and_board()
+        self.assertIn("skipping", steps.plan())
+        for p in self.fake.tables["posts"]:
+            p["scheduled_at"] = (steps.now() + dt.timedelta(days=p["day"] / 10)).isoformat()
+        self.fake.tables["posts"][-1]["day"] = 30
+        new = steps.plan()
+        self.assertEqual(len(new), 7)
+        self.assertEqual(new[0]["day"], 31)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,19 @@
+name: Load the 30-day calendar (run once)
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First posting day, YYYY-MM-DD (e.g. 2026-12-01)"
+        required: true
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.run seed content/calendar.json --start "${{ inputs.start }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

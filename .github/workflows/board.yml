@@ -1,0 +1,28 @@
+name: 0 - Character board
+on:
+  workflow_dispatch:
+    inputs:
+      pick:
+        description: "Leave empty to make 4 face options. Then run again with the number you like (1-4)."
+        required: false
+permissions: { contents: write }
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.run board ${{ inputs.pick && format('--pick {0}', inputs.pick) || '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      - name: Save images to the repo
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "pipeline-bot@users.noreply.github.com"
+          git add persona/board
+          git commit -m "Character board images" || echo "nothing new"
+          git push
