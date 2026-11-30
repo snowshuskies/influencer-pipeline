@@ -564,3 +564,25 @@ class TikTokTest(_Base):
         self.assertEqual(posts["r"]["status"], "approved")   # TikTok-only: waits in the TikTok tab
         self.assertEqual(posts["c"]["status"], "published")  # Instagram done; TikTok tab still lists it
         self.assertFalse(posts["c"]["tiktok_done"])
+
+
+class CutoutTest(_Base):
+    def test_cutouts_skip_done_and_order_angles_first(self):
+        from pipeline import portfolio, cutout
+        import pathlib
+        root = pathlib.Path(self.tmp) / "model"
+        (root / "pictures").mkdir(parents=True)
+        for sid in ("front", "laugh", "back"):
+            (root / "pictures" / f"{sid}.jpg").write_bytes(b"x")
+        calls = []
+        def fake_run(cmd, **kw):
+            calls.append(pathlib.Path(cmd[-2]).stem)
+            pathlib.Path(cmd[-1]).write_bytes(b"png")
+            return mock.Mock(returncode=0, stderr="")
+        with mock.patch.object(portfolio, "out_dir", return_value=root), \
+             mock.patch.object(cutout.subprocess, "run", side_effect=fake_run):
+            out = cutout.build()
+            self.assertEqual(out["made"], 3)
+            self.assertEqual(calls[-1], "laugh")  # expressions after the angle shots
+            self.assertEqual(cutout.build()["made"], 0)  # already done: nothing redone
+            self.assertEqual(cutout.build(only={"front"}, redo=True)["made"], 1)

@@ -26,6 +26,25 @@ foreach ($id in $ids) {
   try {
     $files = Invoke-RestMethod -Headers $H -Uri "$Api/persona/$id/portfolio"
   } catch { continue }   # no portfolio yet for this model
+  # Photos with no background (for 3D tools): too big for the kit zip, so each PNG is copied on its own,
+  # only when it changed. They go to Portfolios\<Name>\Pictures\No background.
+  if ($files | Where-Object { $_.name -eq 'no-background' }) {
+    try {
+      $yaml = Invoke-WebRequest -Headers $H -Uri ((Invoke-RestMethod -Headers $H -Uri "$Api/persona/$id.yaml").download_url) -UseBasicParsing
+      $name = if ($yaml.Content -match '(?m)^name:\s*"?([^\s"]+)') { $Matches[1] } else { $id }
+      $nb = Join-Path $Dest "$name\Pictures\No background"
+      New-Item -ItemType Directory -Force -Path $nb | Out-Null
+      $n = 0
+      foreach ($png in (Invoke-RestMethod -Headers $H -Uri "$Api/persona/$id/portfolio/no-background")) {
+        $key = "$id/nb/$($png.name)"
+        $out = Join-Path $nb $png.name
+        if ($seen[$key] -eq $png.sha -and (Test-Path $out)) { continue }
+        Invoke-WebRequest -Headers $H -Uri $png.download_url -OutFile $out -UseBasicParsing
+        $seen[$key] = $png.sha; $n++
+      }
+      if ($n) { Say "Updated $n no-background photo(s) for $id" }
+    } catch { Say "No-background photos for $id failed: $($_.Exception.Message)" }
+  }
   $zip = $files | Where-Object { $_.name -eq "$id-portfolio.zip" }
   if (-not $zip -or $seen[$id] -eq $zip.sha) { continue }
   $tmp = Join-Path $env:TEMP "$id-portfolio.zip"
