@@ -24,6 +24,10 @@ on:
         description: "Only re-apply her fixed moles and freckles to the existing photos (free, no AI)"
         type: boolean
         default: false
+      cutouts_only:
+        description: "Only make her photos with no background (free, no AI; for 3D tools)"
+        type: boolean
+        default: false
       kit_only:
         description: "Only repack her rebuild kit zip (free, no AI)"
         type: boolean
@@ -44,6 +48,7 @@ jobs:
       - run: |
           if [ -n "$KIT" ]; then python -m pipeline.run --persona "$PERSONA" archive
           elif [ -n "$MARKS" ]; then python -m pipeline.run --persona "$PERSONA" marks
+          elif [ -n "$CUT" ]; then echo "cutouts only"
           else python -m pipeline.run --persona "$PERSONA" portfolio --only "$ONLY" ${REDO:+--redo} ${RETELL:+--retell}; fi
         env:
           PERSONA: ${{ inputs.persona }}
@@ -52,9 +57,19 @@ jobs:
           RETELL: ${{ inputs.retell && '1' || '' }}
           KIT: ${{ inputs.kit_only && '1' || '' }}
           MARKS: ${{ inputs.marks_only && '1' || '' }}
+          CUT: ${{ inputs.cutouts_only && '1' || '' }}
           RUN_BUDGET_USD: ${{ inputs.budget }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Photos with no background (free; remade shots get new cutouts)
+        if: ${{ !inputs.kit_only && !inputs.marks_only }}
+        run: |
+          pip install -q -r requirements-cutout.txt
+          python -m pipeline.run --persona "$PERSONA" cutouts ${ONLY:+--only "$ONLY" --redo} ${REDO:+--redo}
+        env:
+          PERSONA: ${{ inputs.persona }}
+          ONLY: ${{ inputs.only }}
+          REDO: ${{ inputs.redo && '1' || '' }}
       - name: Save her portfolio to the repo (also when the run stopped part way)
         if: always()
         run: |
