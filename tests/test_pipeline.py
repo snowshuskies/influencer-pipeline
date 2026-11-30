@@ -277,10 +277,39 @@ class MultiModelTest(_Base):
             self.assertNotIn("board_dir", p)
             self.assertIn("#aigenerated", p["base_hashtags"])
             self.assertTrue(any(r["id"] == "sofia" and r["active"] is False for r in self.fake.tables["personas"]))
+            self.assertTrue((ROOT / "persona" / "sofia" / "portfolio" / "background.md").exists())
             with self.assertRaises(SystemExit):
                 steps.new_model("sofia", "Again", "x")
         finally:
             out.unlink(missing_ok=True)
+            shutil.rmtree(ROOT / "persona" / "sofia", ignore_errors=True)
+
+
+class PortfolioTest(_Base):
+    def test_portfolio(self):
+        from pipeline import portfolio
+        import zipfile
+        root = __import__("pathlib").Path(self.tmp) / "model"
+        with mock.patch.object(portfolio, "out_dir", side_effect=lambda pid=None: (root / "pictures").mkdir(parents=True, exist_ok=True) or root):
+            board.candidates(1); board.build(1)
+            self.assertTrue((__import__("pathlib").Path(self.tmp) / "face.jpg").exists())
+            shots = portfolio.SHOTS[:3]
+            with mock.patch.object(portfolio, "SHOTS", shots):
+                self.assertEqual(portfolio.estimate()["shots"], 3)
+                self.fake.check_scores = [3, 9, 9, 3, 3, 3]  # shot 1 passes on try 2; shot 3 never passes
+                out = portfolio.build()
+                self.assertEqual((out["made"], out["total"], out["needs_review"]), (3, 3, [shots[2][0]]))
+                self.assertTrue((root / "background.md").exists())
+                self.assertTrue((root / "contact-sheet.jpg").exists())
+                names = zipfile.ZipFile(root / "mara-portfolio.zip").namelist()
+                self.assertIn("Mara/Pictures/front.jpg", names)
+                self.assertIn("Mara/background.md", names)
+                n = len(self.fake.calls)
+                portfolio.build()  # nothing missing: no new images
+                self.assertFalse(any("image" in u for _, u in self.fake.calls[n:]))
+                portfolio.build(only=["front"])
+                with self.assertRaises(SystemExit):
+                    portfolio.build(only=["nope"])
 
 
 if __name__ == "__main__":

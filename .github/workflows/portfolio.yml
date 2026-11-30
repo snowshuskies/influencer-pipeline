@@ -1,0 +1,53 @@
+name: 1 - Background and portfolio
+on:
+  workflow_dispatch:
+    inputs:
+      persona:
+        description: "Model id (e.g. mara)"
+        required: true
+        default: mara
+      only:
+        description: "Optional: remake only these shots, comma separated (e.g. back,laugh). Empty = make every missing shot."
+        required: false
+      redo:
+        description: "Remake every shot (about $5-$12 in Gemini)"
+        type: boolean
+        default: false
+      retell:
+        description: "Rewrite her background story"
+        type: boolean
+        default: false
+permissions: { contents: write }
+concurrency: { group: "portfolio-${{ inputs.persona }}", cancel-in-progress: false }
+jobs:
+  portfolio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.run --persona "$PERSONA" portfolio --only "$ONLY" ${REDO:+--redo} ${RETELL:+--retell}
+        env:
+          PERSONA: ${{ inputs.persona }}
+          ONLY: ${{ inputs.only }}
+          REDO: ${{ inputs.redo && '1' || '' }}
+          RETELL: ${{ inputs.retell && '1' || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Save her portfolio to the repo (also when the run stopped part way)
+        if: always()
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "pipeline-bot@users.noreply.github.com"
+          git add persona
+          git commit -m "Portfolio: ${{ inputs.persona }}" || echo "nothing new"
+          git pull --rebase && git push
+      - name: Download link
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.persona }}-portfolio
+          path: persona/${{ inputs.persona }}/portfolio/${{ inputs.persona }}-portfolio.zip
+          if-no-files-found: ignore

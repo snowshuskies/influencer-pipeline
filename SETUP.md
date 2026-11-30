@@ -34,6 +34,7 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 1. Repo > **Actions** > **0 - Character board** > **Run workflow** (leave the box empty).
 2. When it finishes, open `persona/board/candidates/` in the repo and look at the 4 faces.
 3. Run the workflow again and type the number of the face you like. It builds her full board at `persona/board/board.jpg`.
+4. Model Hub > Models > her > **Her background and portfolio** > **Make her background and portfolio** (or Actions > **1 - Background and portfolio**). About $5 in Gemini, 20 to 40 minutes. Download the zip from the same page and unzip it into `C:\Instahoor\Portfolios`.
 4. If you don't like any of them, just run step 1 again.
 
 ## 7. Approval page (5 min)
@@ -62,7 +63,7 @@ For the first month, approve every post. When about 9 in 10 need no edits, turn 
 
 ## Adding more models
 1. Run the database update once: paste everything from `-- Several models` to the end of `supabase/schema.sql` into Supabase > SQL Editor and press **Run**.
-2. In Model Hub: **Models > Add a model**. Describe her; Claude drafts her profile. Then pick her face and build her board in the same wizard.
+2. In Model Hub: **Models > Add a model**. Describe her; Claude drafts her profile. Then pick her face, build her board, and make her background and portfolio in the same wizard.
 3. Create her Instagram and TikTok by hand (new email and phone number each), warm them up for 7 to 14 days, then paste her Instagram user ID and token in her page's **Connect Instagram** box.
 4. Switch **Model on**, run **Plan next week** for her, and approve her posts like Mara's.
 Add new models at least a week apart, and never have your models follow or like each other in bulk.

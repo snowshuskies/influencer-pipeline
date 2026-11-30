@@ -42,7 +42,7 @@ def image(prompt, refs=(), aspect="4:5", size="2K"):
 CHECK_PROMPT = """You are the quality checker for an AI influencer's photos.
 Image 1 is her approved character board. Image 2 is a new candidate photo.
 Score strictly and reply as JSON:
-{"same_person": 0-10 (does image 2 show exactly the same woman: face shape, eyes, freckles, mole under left eye, hair),
+{"same_person": 0-10 (does image 2 show exactly the same woman: face shape, eyes, freckles, the single mole in the same spot and on the same side of the face as image 1, hair),
  "quality": 0-10 (realism, no plastic skin),
  "problems": [short strings: extra or broken fingers, warped face, garbled text or logos, real brand logos,
               looks underage, nudity or suggestive, odd limbs, wrong number of people, anything off-brand]}"""

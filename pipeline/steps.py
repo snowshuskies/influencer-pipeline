@@ -200,6 +200,12 @@ def new_model(pid, name, brief):
     path.write_text("# Drafted by the New model workflow. Edit freely before building her board.\n"
                     + yaml.safe_dump(p, sort_keys=False, allow_unicode=True))
     try:
+        # Her life story: cheap (one Claude call), so every new model gets one straight away.
+        from . import portfolio
+        portfolio.background(persona.load(pid), pid=pid)
+    except Exception as e:  # the profile still counts; the portfolio step writes the story later
+        print(f"Background story skipped: {e}")
+    try:
         # Off until her board is built and her Instagram is warmed up; switch her on in the hub.
         store.upsert("personas", [{"id": pid, "name": name.split()[0], "active": False}])
     except SystemExit:

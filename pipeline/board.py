@@ -72,6 +72,7 @@ def compose(images, labels, W=1920, H=1080, m=30):
 
 def build(pick):
     face = (persona.board_dir() / "candidates" / f"face-{pick}.jpg").read_bytes()
+    (persona.board_dir() / "face.jpg").write_bytes(face)  # her approved face; the portfolio step uses it
     images, labels = [face], ["Front"]
     for label, prompt in ANGLES:
         aspect = "9:16" if label == "Full body" else "1:1"
