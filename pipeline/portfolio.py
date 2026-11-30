@@ -17,7 +17,7 @@ and <model id>-portfolio.zip: her full rebuild kit (see archive.py), one click t
 """
 import io, json, zipfile
 from PIL import Image, ImageDraw
-from . import gemini, llm, persona, archive
+from . import gemini, llm, persona, archive, costs
 from .config import MAX_ATTEMPTS, ROOT
 
 PASS_SCORE = 7  # the Gemini face check rarely gives more than 7, even for clear matches (Mara's first run)
@@ -34,8 +34,8 @@ SHOTS = [
     ("front", "angles", "Front", "4:5", True, "Head and shoulders, facing the camera straight on, neutral relaxed expression."),
     ("three-quarter-left", "angles", "Three-quarter, turned left", "4:5", True, "Head and shoulders, head and body turned about 45 degrees to the left side of the picture, eyes looking where her nose points."),
     ("three-quarter-right", "angles", "Three-quarter, turned right", "4:5", True, "Head and shoulders, head and body turned about 45 degrees to the right side of the picture, eyes looking where her nose points."),
-    ("profile-left", "angles", "Profile, facing left", "4:5", True, "Head and shoulders, exact side profile facing the left edge of the picture."),
-    ("profile-right", "angles", "Profile, facing right", "4:5", True, "Head and shoulders, exact side profile facing the right edge of the picture."),
+    ("profile-left", "angles", "Profile, facing left", "4:5", True, "Head and shoulders, a true 90-degree side profile facing the left edge of the picture: only one eye visible, the ear nearest the camera visible with her hair tucked behind it, natural face proportions (not narrowed), camera at eye level, her head filling about a quarter of the frame width."),
+    ("profile-right", "angles", "Profile, facing right", "4:5", True, "Head and shoulders, a true 90-degree side profile facing the right edge of the picture: only one eye visible, the ear nearest the camera visible with her hair tucked behind it, natural face proportions (not narrowed), camera at eye level, her head filling about a quarter of the frame width."),
     ("back", "angles", "Back of head", "4:5", False, "Head and shoulders seen from directly behind, showing the back of her hair and shoulders. Face not visible."),
     ("over-shoulder", "angles", "Looking back over shoulder", "4:5", True, "Seen from behind and slightly to the side, she turns her head to look back over her shoulder at the camera."),
     ("chin-up", "angles", "Head tilted up", "4:5", True, "Head and shoulders, front view, chin raised, looking slightly upward above the camera."),
@@ -95,9 +95,9 @@ def folder_name(p):
     return p["name"].split()[0]
 
 
-def face_ref():
+def face_ref(pid=None):
     """Her approved front photo: face.jpg next to the board (saved when the board was built)."""
-    f = persona.board_dir() / "face.jpg"
+    f = persona.board_dir(pid) / "face.jpg"
     return f.read_bytes() if f.exists() else None
 
 
@@ -129,8 +129,9 @@ def shot_prompt(p, shot, n_refs):
 
 def estimate(ids=None):
     n = len(ids) if ids else len(SHOTS)
-    typical, worst = n * 1.3 * PRICE_PER_IMAGE, n * MAX_ATTEMPTS * PRICE_PER_IMAGE
-    return {"shots": n, "typical_usd": round(typical, 2), "worst_case_usd": round(worst, 2)}
+    typical, worst = n * 1.2 * PRICE_PER_IMAGE, n * MAX_ATTEMPTS * PRICE_PER_IMAGE
+    return {"shots": n, "typical_usd": round(typical, 2), "worst_case_usd": round(worst, 2),
+            "run_stops_at_usd": costs.cap()}
 
 
 def make_shot(p, shot, ref_imgs):
@@ -140,10 +141,18 @@ def make_shot(p, shot, ref_imgs):
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             img = gemini.image(shot_prompt(p, shot, len(ref_imgs)), refs=ref_imgs, aspect=aspect, size="2K")
+        except costs.BudgetReached:
+            if best and best[0] is not None:
+                best[1]["attempts"] = attempt - 1
+                return best  # keep the try already paid for; the next shot stops the run
+            raise
         except RuntimeError as e:  # usually a safety block; try again
             best = best or (None, {"score": 0, "problems": [str(e)[:200]], "attempts": attempt})
             continue
-        res = gemini.check(ref_imgs[-1], img)
+        try:
+            res = gemini.check(ref_imgs[-1], img)
+        except costs.BudgetReached:
+            res = {"score": 0, "problems": ["not checked: budget reached"]}
         # The back views can't show her face, so only picture quality counts there.
         score = res.get("quality", 0) if not face else res["score"]
         res.update(score=score)
@@ -156,6 +165,36 @@ def make_shot(p, shot, ref_imgs):
     if best:
         best[1]["attempts"] = attempt  # tries paid for, not the try that was kept
     return best
+
+
+def lock_marks(sid, img, pid=None):
+    """Put her established moles and freckles on a new photo (free, no AI). Keeps the untouched original in raw/."""
+    from . import marks
+    raw = out_dir(pid) / "raw"
+    raw.mkdir(exist_ok=True)
+    (raw / f"{sid}.jpg").write_bytes(img)
+    face = face_ref(pid)
+    return marks.fix(face, img) if face else (img, {"applied": False, "reason": "no approved face"})
+
+
+def relock(pid=None):
+    """Re-apply the mark lock to every face photo already made, starting from the raw originals. Free."""
+    d, done = out_dir(pid), {}
+    for sid, _, _, _, face, _ in SHOTS:
+        f, r = d / "pictures" / f"{sid}.jpg", d / "raw" / f"{sid}.jpg"
+        if not face or not f.exists():
+            continue
+        img, info = lock_marks(sid, r.read_bytes() if r.exists() else f.read_bytes(), pid)
+        f.write_bytes(img)
+        done[sid] = info
+    face = face_ref(pid)
+    if face:
+        from . import marks
+        pic = marks.map_image(face)
+        if pic:
+            (persona.board_dir(pid) / "mark-map.jpg").write_bytes(pic)
+    archive.record("marks locked", pid, photos=len(done), applied=sum(1 for i in done.values() if i.get("applied")))
+    return done
 
 
 def contact_sheet(entries, d, W=2400, thumb=280, m=20):
@@ -229,22 +268,28 @@ def build(only=None, redo=False, story=True, retell=False):
     unknown = wanted - {s[0] for s in SHOTS}
     if unknown:
         raise SystemExit(f"Unknown shot ids: {', '.join(sorted(unknown))}. Known: {', '.join(s[0] for s in SHOTS)}")
-    made, review = 0, []
+    made, review, stopped = 0, [], None
     for shot in SHOTS:
         sid, group, label, aspect, face, _ = shot
         f = d / "pictures" / f"{sid}.jpg"
         todo = sid in wanted if wanted else (redo or not f.exists())
         if not todo:
             continue
-        img, res = make_shot(p, shot, ref_imgs)
+        try:
+            img, res = make_shot(p, shot, ref_imgs)
+        except costs.BudgetReached as e:
+            stopped = str(e)
+            break
         if img is None:
             review.append(sid)
             manifest[sid] = {"status": "failed", "problems": res.get("problems", [])}
             continue
+        if face:
+            img, res["marks"] = lock_marks(sid, img)
         f.write_bytes(img)
         ok = res["score"] >= PASS_SCORE and not res.get("problems")
         manifest[sid] = {"status": "ok" if ok else "review", "score": res["score"], "attempts": res["attempts"],
-                         "problems": res.get("problems", []), "aspect": aspect,
+                         "problems": res.get("problems", []), "aspect": aspect, "marks": res.get("marks"),
                          "prompt": shot_prompt(p, shot, len(ref_imgs))}
         made += 1
         if not ok:
@@ -265,4 +310,7 @@ def build(only=None, redo=False, story=True, retell=False):
     archive.record("portfolio", pid, made=made, total=len(entries), needs_review=review,
                    remade=sorted(wanted) if wanted else ("all" if redo else "missing"))
     archive.build(pid)
-    return {"made": made, "total": len(entries), "needs_review": review, "folder": str(d)}
+    out = {"made": made, "total": len(entries), "needs_review": review, "folder": str(d)}
+    if stopped:  # progress is saved; tell the workflow to show the run as stopped
+        raise costs.BudgetReached(f"{stopped} Saved {made} new photo(s); {len(SHOTS) - len(entries)} still missing.")
+    return out

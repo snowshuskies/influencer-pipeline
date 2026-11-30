@@ -1,7 +1,7 @@
 """The daily jobs: seed, plan, generate, publish, stats."""
 import json, datetime as dt
 from zoneinfo import ZoneInfo
-from . import gemini, llm, persona, store, instagram, board
+from . import gemini, llm, persona, store, instagram, board, costs
 from .config import MAX_ATTEMPTS, ROOT
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -90,8 +90,15 @@ def _one_image(p, shot, board_img, min_score):
         qa = gemini.check(board_img, img)
         if best is None or qa["score"] > best[1]["score"]:
             best = (img, qa)
-        if qa["score"] >= min_score and not qa.get("problems"):
+        # Only pay for another try when this one is clearly off. The face check rarely scores above 7,
+        # so chasing min_score on a good image just triples the cost; a 7 goes to review instead.
+        if (qa["score"] >= min_score or qa["score"] >= 6) and not qa.get("problems"):
             break
+    face = persona.board_dir() / "face.jpg"
+    if best and face.exists():  # her established moles and freckles, same spot every photo (free)
+        from . import marks
+        img, best[1]["marks"] = marks.fix(face.read_bytes(), best[0])
+        best = (img, best[1])
     return best
 
 
@@ -118,6 +125,9 @@ def generate(hours_ahead=48, limit=10):
             status = "ready" if score >= min_score and not problems else "qa_failed"
             store.update("posts", {"id": post["id"]}, {"status": status, "media_urls": urls,
                          "qa": {"score": score, "problems": problems, "per_image": qas}, "error": None})
+        except costs.BudgetReached:
+            store.update("posts", {"id": post["id"]}, {"status": "planned", "attempts": post["attempts"]})
+            raise  # stop this model's run; the post stays planned for when there's budget
         except Exception as e:  # keep going with the next post
             store.update("posts", {"id": post["id"]}, {"status": "planned" if post["attempts"] + 1 < MAX_ATTEMPTS
                                                        else "failed", "error": str(e)[:1000]})
@@ -200,6 +210,7 @@ def new_model(pid, name, brief):
     if "#aigenerated" not in p.get("base_hashtags", []):
         p["base_hashtags"] = ["#aigenerated"] + p.get("base_hashtags", [])
     p["disclosure_tag"] = "#aigenerated"
+    p["budget"] = {"monthly_target_usd": 12, "monthly_max_usd": 50}
     if int(p.get("age", 0)) < 21:
         p["age"] = 24
     for key in ("look", "schedule", "bio", "voice", "negative"):

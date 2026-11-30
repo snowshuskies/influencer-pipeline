@@ -5,7 +5,7 @@ from urllib.parse import urlparse, parse_qs, unquote
 from unittest import mock
 from PIL import Image
 
-os.environ.update({"ANTHROPIC_API_KEY": "x", "GEMINI_API_KEY": "x", "SUPABASE_URL": "https://fake.supabase.co",
+os.environ.update({"RUN_BUDGET_USD": "1000", "ANTHROPIC_API_KEY": "x", "GEMINI_API_KEY": "x", "SUPABASE_URL": "https://fake.supabase.co",
                    "SUPABASE_SERVICE_KEY": "x", "IG_USER_ID": "1784", "IG_ACCESS_TOKEN": "x"})
 from pipeline import steps, board, persona, http, store  # noqa: E402
 
@@ -120,6 +120,10 @@ class _Base(unittest.TestCase):
         from pipeline import archive
         self.p4 = mock.patch.object(archive, "model_dir", side_effect=lambda pid=None: __import__("pathlib").Path(self.tmp))
         self.p4.start()
+        from pipeline import costs, marks
+        costs.reset()
+        self.p5 = mock.patch.object(marks, "fix", side_effect=lambda face, img: (img, {"applied": False}))
+        self.p5.start()
 
     def tearDown(self):
         mock.patch.stopall(); shutil.rmtree(self.tmp)
@@ -326,6 +330,38 @@ class PortfolioTest(_Base):
                 portfolio.build(only=["front"])
                 with self.assertRaises(SystemExit):
                     portfolio.build(only=["nope"])
+
+
+class BudgetTest(_Base):
+    def test_portfolio_stops_at_budget_and_keeps_progress(self):
+        from pipeline import portfolio, costs
+        root = __import__("pathlib").Path(self.tmp) / "model"
+        with mock.patch.object(portfolio, "out_dir", side_effect=lambda pid=None: (root / "pictures").mkdir(parents=True, exist_ok=True) or root):
+            board.candidates(1); board.build(1)
+            costs.reset()
+            with mock.patch.dict(os.environ, {"RUN_BUDGET_USD": "0.35"}), mock.patch.object(portfolio, "SHOTS", portfolio.SHOTS[:5]):
+                self.fake.check_scores = [9] * 10
+                with self.assertRaises(costs.BudgetReached):
+                    portfolio.build(story=False)
+                self.assertLessEqual(costs.spent, 0.35)
+                saved = list((root / "pictures").glob("*.jpg"))
+                self.assertEqual(len(saved), 3)  # 3 x ($0.101 + check) fit in $0.35
+                self.assertTrue((root / "mara-portfolio.zip").exists())
+
+
+    def test_monthly_limit_stops_daily_run(self):
+        from pipeline import costs
+        costs.stage = "daily content"
+        try:
+            with mock.patch.dict(os.environ, {"RUN_BUDGET_USD": ""}), mock.patch.object(costs, "monthly", return_value=(0.15, 0.1)):
+                self.assertIsNone(costs.cap())
+                costs.image("2K")  # $0.101 logged this month
+                with self.assertRaises(costs.BudgetReached):
+                    gemini_image = __import__("pipeline.gemini", fromlist=["image"]).image
+                    gemini_image("x", size="2K")
+                self.assertAlmostEqual(costs.month_spent(), 0.101, places=3)
+        finally:
+            costs.stage = "other"
 
 
 class CheckModelTest(unittest.TestCase):

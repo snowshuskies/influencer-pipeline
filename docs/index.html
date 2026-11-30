@@ -250,7 +250,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     { file: 'plan.yml', name: 'Plan next week', when: 'Mondays, automatic', help: 'Adds 7 more days when fewer than 10 are queued. A new model starts here.', persona: true },
     { file: 'seed.yml', name: 'Load the 30-day calendar', when: 'Mara only, once', help: 'Puts Mara\'s first 30 posts into the queue.', persona: true, inputs: [{ id: 'start', label: 'First posting day', type: 'date', required: true }] },
     { file: 'board.yml', name: 'Character board', when: 'Once per model', help: 'Makes face options, then her full board. Use the Models tab for this; it walks you through it.', persona: true, inputs: [{ id: 'pick', label: 'Face number (empty = 4 new options)' }, { id: 'touchup', label: 'Small fix (optional)' }] },
-    { file: 'portfolio.yml', name: 'Background and portfolio', when: 'Once per model, after her board', help: 'Writes her life story and makes about 42 photos of her: every angle, expressions, light and outfits. About $5, up to $12. Use her Portfolio page for this.', persona: true },
+    { file: 'portfolio.yml', name: 'Background and portfolio', when: 'Once per model, after her board', help: 'Writes her life story and makes about 42 photos of her: every angle, expressions, light and outfits. About $5.50; each run stops at its budget ($6 unless you set one). Use her Portfolio page for this.', persona: true },
     { file: 'new-model.yml', name: 'New model', when: 'When you add a model', help: 'Drafts a new model\'s profile. Use Models > Add model for this.' }
   ];
   async function gh(path, opts = {}) {
@@ -298,12 +298,12 @@ nav.tabbar button.on{color:var(--accent);background:none}
     try {
       const t = await (await fetch(RAW + 'persona/' + id + '/costs.jsonl?v=' + Date.now().toString(36))).text();
       if (t.trim().startsWith('<') || t.indexOf('404') === 0) return null;
-      const by = {}; let total = 0;
-      t.split('\n').filter(x => x.trim()).forEach(x => { try { const r = JSON.parse(x); by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; } catch (e) {} });
-      return { total, by };
+      const by = {}, mon = new Date().toISOString().slice(0, 7); let total = 0, month = 0;
+      t.split('\n').filter(x => x.trim()).forEach(x => { try { const r = JSON.parse(x); by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; if ((r.at || '').indexOf(mon) === 0) month += r.usd; } catch (e) {} });
+      return { total, by, month };
     } catch (e) { return null; }
   }
-  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call while building her. Daily posting costs show in Google and Claude billing.</p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>This month</b> (target $12, stops at $50)</span><b style="color:' + (c.month > 50 * 0.8 ? 'var(--bad)' : c.month > 12 ? 'var(--warn, #b7791f)' : 'var(--accent)') + '">$' + c.month.toFixed(2) + '</b></div><div class="bar"><i style="width:' + Math.min(100, Math.round(c.month / 50 * 100)) + '%"></i></div><div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call she has used, building and daily posting. Runs stop before she passes her monthly limit.</p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
   async function faces(id) {
     try { const d = await ghList(boardPath(id) + '/candidates'); return Array.isArray(d) ? d.filter(f => /^face-\d+\.jpg$/.test(f.name)).sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5))) : []; } catch (e) { return []; }
   }
@@ -620,7 +620,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     const S = [
       { id: 'profile', title: 'Her profile', auto: c => c.info.exists, steps: isMara ? ['Mara\'s profile is in the repo.'] : ['Made by the Add a model wizard. You can edit it on GitHub before building her face.'], links: [['See profile', GH + '/blob/main/persona/' + m.id + '.yaml']] },
       { id: 'board', title: 'Her face (character board)', auto: c => c.board, steps: ['Pick a face from 4 options, optionally ask for a small fix, then build her board. Her look is then locked.'], go: isMara ? null : 'wiz:' + m.id },
-      { id: 'portfolio', title: 'Her background and photo portfolio', auto: c => c.portfolio > 0, steps: ['Claude writes her life story (hometown, family, routine, likes, storylines) so every caption stays consistent.', 'Gemini makes about 42 photos of her: every angle, full body, expressions, light, outfits and places. They are the reference set for videos later. About $5, up to $12.', 'Open her Portfolio page to start it, see the photos, remake any that look off, and download them all in one zip.'], go: 'portfolio:' + m.id },
+      { id: 'portfolio', title: 'Her background and photo portfolio', auto: c => c.portfolio > 0, steps: ['Claude writes her life story (hometown, family, routine, likes, storylines) so every caption stays consistent.', 'Gemini makes about 42 photos of her: every angle, full body, expressions, light, outfits and places. They are the reference set for videos later. About $5.50; the run stops at $6 and asks before spending more.', 'Open her Portfolio page to start it, see the photos, remake any that look off, and download them all in one zip.'], go: 'portfolio:' + m.id },
       { id: 'ig_account', title: 'Instagram account (warm it up by hand)', steps: [
         'In the Instagram app on your phone: <b>Profile</b> > your name at the top > <b>Add Instagram account</b> > <b>Create new account</b>. Use a new email and phone number for her.',
         'Use her bio from her profile (it says she is AI-generated).',
@@ -710,7 +710,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
         (has('contact-sheet.jpg') ? '<a class="btn small" href="' + RAW + pfPath(id) + '/contact-sheet.jpg?v=' + v + '" target="_blank" rel="noopener">Contact sheet</a>' : '') + '</div>' +
         '<p class="muted">The zip is everything needed to rebuild her: Profile, Creation (how she was made, every prompt), Face options, Character board, Pictures, Portfolio and Content folders. It unzips as a folder named after her, so it drops straight into C:\\Instahoor\\Portfolios.</p>';
     } else h += '<p class="muted">Claude writes her life story, then Gemini makes about 42 photos: head turns, profiles, back, full body, expressions, hands, and her in real light, outfits and places. Each photo is checked against her board and retried if it looks like someone else.</p>';
-    h += '<div class="row"><button class="' + (pics.length ? '' : 'primary') + '" id="pfmake"' + (board ? '' : ' disabled') + '>' + (pics.length ? 'Make any missing photos' : 'Make her background and portfolio (about $5)') + '</button></div></div>';
+    h += '<div class="row"><button class="' + (pics.length ? '' : 'primary') + '" id="pfmake"' + (board ? '' : ' disabled') + '>' + (pics.length ? 'Make any missing photos' : 'Make her background and portfolio (about $5.50, stops at $6)') + '</button></div></div>';
     if (pics.length) {
       h += '<div class="card"><h2>Photos</h2><p class="muted">Tap the ones that look off, then remake just those (about $0.10 each).</p><div class="faces">' +
         pics.map(f => { const n = f.name.slice(0, -4); return '<figure><a href="' + RAW + pfPath(id) + '/pictures/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" target="_blank" rel="noopener"><img src="' + RAW + pfPath(id) + '/pictures/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" alt="' + esc(n) + '" loading="lazy"></a><label style="margin:0;display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-shot="' + esc(n) + '" style="width:auto">' + esc(n.replace(/-/g, ' ')) + '</label></figure>'; }).join('') +
@@ -723,11 +723,17 @@ nav.tabbar button.on{color:var(--accent);background:none}
       if (!ghToken) { window.open(GH + '/actions/workflows/portfolio.yml', '_blank'); toast('In GitHub tap Run workflow and fill in: ' + Object.entries(inputs).map(([k, x]) => k + ' = ' + x).join(', ')); return; }
       try { await dispatch('portfolio.yml', inputs); toast(msg); } catch (e) { toast(String(e.message).slice(0, 100)); }
     };
-    $('pfmake').onclick = () => { if (pics.length || confirm('Make her background story and about 42 photos? About $5 in Gemini, $12 at most.')) run({}, 'Started. Takes 20 to 40 minutes; tap Refresh later.'); };
+    $('pfmake').onclick = () => {
+      const missing = Math.max(0, 42 - pics.length), est = (missing * 0.13 + 0.1).toFixed(2), capUsd = Math.max(1, Math.ceil(missing * 0.13 + 0.5));
+      if (!missing && pics.length) return toast('Every photo is already made');
+      if (confirm('Make ' + missing + ' photo' + (missing === 1 ? '' : 's') + (pics.length ? '' : ' and her background story') + '?\n\nAbout $' + est + '. The run stops on its own at $' + capUsd + ' and asks before spending more.')) run({ budget: String(capUsd) }, 'Started. Takes 20 to 40 minutes; tap Refresh later.');
+    };
     const rd = $('pfredo'); if (rd) rd.onclick = () => {
       const t = [...$app.querySelectorAll('[data-shot]:checked')].map(c => c.dataset.shot);
       if (!t.length) return toast('Tick the photos to remake');
-      run({ only: t.join(',') }, 'Remaking ' + t.length + ' photo' + (t.length > 1 ? 's' : '') + '. Tap Refresh in a few minutes.');
+      const capUsd = Math.max(1, Math.ceil(t.length * 0.35));
+      if (!confirm('Remake ' + t.length + ' photo' + (t.length > 1 ? 's' : '') + '? About $' + (t.length * 0.13).toFixed(2) + ', stops at $' + capUsd + '.')) return;
+      run({ only: t.join(','), budget: String(capUsd) }, 'Remaking ' + t.length + ' photo' + (t.length > 1 ? 's' : '') + '. Tap Refresh in a few minutes.');
     };
   }
 
@@ -761,7 +767,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
         '<div class="row"><button id="dofix">Apply fix</button><button id="more">Make 4 more</button></div>'
         : '<p class="muted">Her profile is ready (<a href="' + GH + '/blob/main/persona/' + esc(pid) + '.yaml" target="_blank" rel="noopener">read or edit it</a>). Next, make 4 face options. Takes 2 to 3 minutes, then tap Refresh.</p><div class="row"><button class="primary" id="more">Make 4 face options</button></div>') + '</div>';
     } else if (stage === 3) {
-      h += '<div class="card"><h2>Her background and portfolio</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">Her board is ready.</a> Next, Claude writes her life story and Gemini makes about 42 photos of her from every angle, with expressions, light and outfits. These are the reference set for videos later.</p><p class="muted">About $5 in Gemini, $12 at most. Takes 20 to 40 minutes; you can close this and come back.</p><div class="row"><button class="primary" data-go="portfolio:' + esc(pid) + '">Open her portfolio page</button></div></div>';
+      h += '<div class="card"><h2>Her background and portfolio</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">Her board is ready.</a> Next, Claude writes her life story and Gemini makes about 42 photos of her from every angle, with expressions, light and outfits. These are the reference set for videos later.</p><p class="muted">About $5.50 in Gemini; the run stops at $6 and waits for your OK to spend more. Takes 20 to 40 minutes; you can close this and come back.</p><div class="row"><button class="primary" data-go="portfolio:' + esc(pid) + '">Open her portfolio page</button></div></div>';
     } else {
       h += '<div class="card"><h2>Her board and portfolio are ready</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">See her character board</a></p><p>The rest is by hand, on purpose, to keep her account safe: create her Instagram and TikTok, warm them up for 7 to 14 days, then connect Instagram and switch her on. Her setup checklist walks you through each screen.</p><div class="row"><button class="primary" data-go="model:' + esc(pid) + '">Open her setup checklist</button><button id="finish">Done with the wizard</button></div></div>';
     }
