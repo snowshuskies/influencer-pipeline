@@ -2,8 +2,9 @@
 import json, datetime as dt
 from zoneinfo import ZoneInfo
 from . import gemini, llm, persona, store, instagram, board, costs
-from .config import MAX_ATTEMPTS, ROOT
+from .config import MAX_ATTEMPTS, ROOT, get
 
+REEL_LOOKAHEAD_HOURS = int(get("REEL_LOOKAHEAD_HOURS", "168"))  # photo reels: 7 days ahead
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
@@ -121,6 +122,13 @@ def generate(hours_ahead=48, limit=10):
     min_score = _cfg("min_qa_score", 8)
     until = (now() + dt.timedelta(hours=hours_ahead)).isoformat()
     todo = store.select("posts", _mine() + f"status=eq.planned&scheduled_at=lte.{until}&order=scheduled_at&limit={limit}")
+    # Photo reels start a week early: the laptop makes several free versions to pick from, so a
+    # buffer is always ready. Same stills, same cost, just sooner.
+    reel_until = (now() + dt.timedelta(hours=max(hours_ahead, REEL_LOOKAHEAD_HOURS))).isoformat()
+    seen = {t["id"] for t in todo}
+    for r in store.select("posts", _mine() + f"status=eq.planned&format=eq.reel&scheduled_at=lte.{reel_until}&order=scheduled_at"):
+        if r["id"] not in seen and reel_engine(r) == "local" and len(todo) < limit:
+            todo.append(r)
     done = []
     for post in todo:
         store.update("posts", {"id": post["id"]}, {"status": "generating", "attempts": post["attempts"] + 1})

@@ -52,8 +52,10 @@ DEFAULTS = {
     "title_case": "lower",          # lower | as_is
     "show_title_seconds": 3.0,
     "handles": {"mara": "@mara.vance42"},
+    "show_tag": False,              # true = show "@handle · AI-generated" in the corner (Instagram's AI label is on every post anyway)
     "ai_label": "AI-generated",
     "music_volume": 0.8,
+    "variants": 3,                  # versions made of each reel; you pick the best one in the Model Hub
     "supabase_url": "https://kzvkqrstxahhdygsxssn.supabase.co",
     "supabase_key": "sb_publishable_ybg370Q3v-6VJCBVOqnT7w_GiuT_iBJ",  # public browser key; the login decides access
 }
@@ -473,20 +475,46 @@ def _text(strips, name, text, channel, start, length, size, loc, bold=True, alph
     return t
 
 
-def pick_music(model):
+# Moods: words in a reel's title, caption and scenes pick the mood; words in a song's file name say which
+# mood it fits. A folder named after a mood (C:\\Instahoor\\Music\\cozy) also works.
+MOODS = {
+    "cozy":   (["cafe", "coffee", "matcha", "latte", "morning", "home", "rain", "book", "window", "cozy", "bed", "tea", "slow"],
+               ["lofi", "lo-fi", "lamp", "rainy", "cozy", "acoustic", "piano", "chill-lofi"]),
+    "golden": (["golden", "sunset", "beach", "sea", "ocean", "summer", "sintra", "trip", "travel", "weekend", "coast", "view"],
+               ["golden", "lounge", "bossa", "beach", "summer", "sunset"]),
+    "upbeat": (["market", "tram", "outfit", "ways", "thrift", "haul", "street", "city", "walk", "ready", "style", "shopping"],
+               ["indie", "pop", "vlog", "upbeat", "happy", "summer-vibe"]),
+    "night":  (["night", "dinner", "bar", "party", "evening", "date", "dressed", "out"],
+               ["deep-house", "house", "luxury", "night", "lounge"]),
+}
+
+
+def reel_mood(text):
+    t = (text or "").lower()
+    scores = {m: sum(t.count(w) for w in words) for m, (words, _) in MOODS.items()}
+    best = max(scores, key=scores.get)
+    return best if scores[best] else "upbeat"
+
+
+def pick_music(model, text=""):
     folders = [model_folder(model) / "Music", ROOT / "Music"]
-    songs = [p for f in folders if f.exists() for p in f.iterdir()
+    songs = [p for f in folders if f.exists() for p in f.rglob("*")
              if p.suffix.lower() in (".mp3", ".wav", ".m4a", ".ogg", ".flac")]
     if not songs:
         return None
+    mood = reel_mood(text)
+    tags = MOODS[mood][1]
+    fits = [p for p in songs if p.parent.name.lower() == mood or any(t in p.stem.lower() for t in tags)]
+    pool = fits or songs
     last = HERE / "last-song.txt"
     prev = last.read_text(encoding="utf-8").strip() if last.exists() else ""
-    choice = random.choice([s for s in songs if str(s) != prev] or songs)
+    choice = random.choice([p for p in pool if str(p) != prev] or pool)
     last.write_text(str(choice), encoding="utf-8")
+    log(f"Mood '{mood}': {choice.name}")
     return choice
 
 
-def make_reel(photos, out, model="mara", title="", music=None, cfg=None, preview=False):
+def make_reel(photos, out, model="mara", title="", music=None, cfg=None, preview=False, mood_text=""):
     cfg = dict(cfg or settings())
     if preview:  # quick look: small and fast
         cfg.update(width=cfg["width"] // 3, height=cfg["height"] // 3, samples=4)
@@ -527,14 +555,15 @@ def make_reel(photos, out, model="mara", title="", music=None, cfg=None, preview
 
     who = cfg["handles"].get(model, "@" + model)
     label = f"{who} · {cfg['ai_label']}" if cfg.get("ai_label") else who
-    _text(strips, "tag", label, 8, 1, total, max(24, cfg["width"] // 34), (0.06, 0.885), bold=False,
-          alpha=0.9, align="LEFT")
+    if cfg.get("show_tag"):
+        _text(strips, "tag", label, 8, 1, total, max(24, cfg["width"] // 34), (0.06, 0.885), bold=False,
+              alpha=0.9, align="LEFT")
     if title:
         hook = title.lower() if cfg["title_case"] == "lower" else title
         _text(strips, "title", hook, 9, 1, min(total, round(cfg["show_title_seconds"] * fps)),
               max(36, cfg["width"] // 14), (0.5, 0.80))
 
-    music = music or pick_music(model)
+    music = music or pick_music(model, f"{title} {mood_text}")
     if music:
         snd = strips.new_sound(name="music", filepath=str(music), channel=10, frame_start=1)
         if snd.frame_final_end > total + 1:
@@ -608,7 +637,7 @@ class Supabase:
                                           "email": saved.get("email")}), encoding="utf-8")
 
     def waiting_reels(self):
-        q = ("/rest/v1/posts?select=id,persona,title,caption,status,media_urls,video,scheduled_at"
+        q = ("/rest/v1/posts?select=id,persona,title,caption,shots,status,media_urls,video,scheduled_at"
              "&format=eq.reel&status=in.(generated,qa_failed,ready,approved)&order=scheduled_at&limit=20")
         rows = self._req("GET", q) or []
         out = []
@@ -628,10 +657,13 @@ class Supabase:
                   headers={"Content-Type": "video/mp4", "x-upsert": "true"}, timeout=600)
         return f"{self.url}/storage/v1/object/public/media/{path}"
 
-    def attach(self, post, url):
+    def attach(self, post, urls):
+        """The first version goes on the post; all versions are listed so you can switch in the Model Hub."""
         v = dict(post.get("video") or {})
-        v.update(engine="local", made_on="laptop", made_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
-        fields = {"media_urls": [url] + list(post["media_urls"]), "video": v, "error": None}
+        v.update(engine="local", made_on="laptop", variants=urls, chosen=urls[0],
+                 made_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+        stills = [u for u in post["media_urls"] if not u.lower().split("?")[0].endswith(".mp4")]
+        fields = {"media_urls": [urls[0]] + stills, "video": v, "error": None}
         if post["status"] == "generated":
             fields["status"] = "ready"
         self._req("PATCH", f"/rest/v1/posts?id=eq.{post['id']}", fields, headers={"Prefer": "return=minimal"})
@@ -663,10 +695,18 @@ def run_queue(cfg):
         try:
             stills = [download(u, dl / f"{i}.jpg") for i, u in enumerate(post["media_urls"])
                       if re.search(r"\.(jpe?g|png|webp)(\?|$)", u, re.I)]
-            out = model_folder(model) / "Reels" / f"{name}.mp4"
-            make_reel(stills, out, model=model, title=post.get("title") or "", cfg=cfg)
-            url = sb.upload(f"{model}/{post['id']}/reel.mp4", out)
-            sb.attach(post, url)
+            urls = []
+            for k in range(max(1, int(cfg.get("variants", 3)))):
+                # Each version differs: photo order, pace, depth, camera moves and song.
+                vcfg = dict(cfg, seconds_per_photo=cfg["seconds_per_photo"] * (1.0, 0.85, 1.15)[k % 3],
+                            depth_strength=cfg["depth_strength"] * (1.0, 0.8, 1.2)[k % 3])
+                order = stills[k % len(stills):] + stills[:k % len(stills)]
+                out = model_folder(model) / "Reels" / f"{name} v{k + 1}.mp4"
+                scenes = " ".join(sh.get("scene", "") for sh in post.get("shots") or [])
+                make_reel(order, out, model=model, title=post.get("title") or "", cfg=vcfg,
+                          mood_text=f"{post.get('caption') or ''} {scenes}")
+                urls.append(sb.upload(f"{model}/{post['id']}/reel-{k + 1}.mp4", out))
+            sb.attach(post, urls)
             log(f"Attached to post '{post.get('title')}' ({when})")
             made += 1
         except Exception as e:
