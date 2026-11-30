@@ -358,7 +358,8 @@ nav.tabbar button.on{color:var(--accent);background:none}
       '<div class="row"><button class="primary" id="send">Email me a code</button></div>' +
       '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
       '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
-      '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Add <code>Your code: {{ .Token }}</code> to the <a href="' + SB + '/auth/templates" target="_blank" rel="noopener">Supabase email templates</a> (Magic Link and Confirm signup).</p>' +
+      '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Open this page in the browser on this device and tap the link in the email there instead. Or use a password (below).</p>' +
+      '<div class="card" style="margin-top:14px"><h2>Or sign in with a password</h2><p class="muted">Set the password once in the hub (Run tab > Account) while signed in.</p><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row"><button id="pwin">Sign in</button></div></div>' +
       '<details><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
     const $e = $('e');
     $('send').onclick = async () => {
@@ -366,6 +367,13 @@ nav.tabbar button.on{color:var(--accent);background:none}
       const r = await fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
       if (r.ok) { save('hub-sent-to', email); $('codebox').style.display = 'block'; toast('Check your email'); $('c').focus(); }
       else toast(r.status === 429 ? 'Too many tries. Wait a minute.' : 'Could not send the email');
+    };
+    $('pwin').onclick = async () => {
+      const email = $e.value.trim(), password = $('pw').value;
+      if (!email || !password) return toast('Type your email and password');
+      const r = await fetch(cfg.url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      if (!r.ok) return toast('Email or password not right');
+      setSession(await r.json()); save('hub-sent-to', email); toast('Signed in'); boot();
     };
     $('verify').onclick = async () => {
       const email = $e.value.trim(), code = $('c').value.replace(/\D/g, '');
@@ -747,10 +755,15 @@ nav.tabbar button.on{color:var(--accent);background:none}
       '<li>Permissions > Repository permissions: <b>Actions</b> = <b>Read and write</b>, and <b>Contents</b> = <b>Read-only</b>.</li><li>Tap <b>Generate token</b>, copy it, paste it here.</li></ol>' +
       '<a class="btn small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a><label for="tok">Paste token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="primary small" id="savetok">Save on this device</button></div>') + '</div>';
     h += '<div class="card"><h2>Links</h2><ul class="list">' + [['GitHub Actions (every run)', GH + '/actions'], ['GitHub Secrets', GH + '/settings/secrets/actions'], ['Supabase project', SB], ['Supabase email templates', SB + '/auth/templates'], ['Meta for Developers', 'https://developers.facebook.com/apps/'], ['Google AI billing', 'https://console.cloud.google.com/billing'], ['Claude console billing', 'https://console.anthropic.com/settings/billing']].map(([l, u]) => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a></li>').join('') + '</ul></div>';
-    h += '<div class="card"><h2>Account</h2><button class="small" id="out">Sign out</button></div></div></div>';
+    h += '<div class="card"><h2>Account</h2><p class="muted">Set a password to sign in on other devices without an email code. At least 8 characters.</p><label for="newpw">New password</label><input id="newpw" type="password" autocomplete="new-password"><div class="row"><button class="primary small" id="setpw">Save password</button><button class="small" id="out">Sign out</button></div></div></div></div>';
     $app.innerHTML = h;
     $('gpause').onclick = async function () { const v = !this.classList.contains('on'); try { await setGlobal('paused', v); toast(v ? 'Everything paused' : 'Posting back on'); runView(); } catch (e) { toast('Failed'); } };
     $('out').onclick = signOut;
+    $('setpw').onclick = async () => {
+      const pw = $('newpw').value; if (pw.length < 8) return toast('Use at least 8 characters');
+      try { await api('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: pw }) }); $('newpw').value = ''; toast('Password saved'); }
+      catch (e) { toast('Could not save: ' + String(e.message).slice(0, 80)); }
+    };
     const fo = $('forget'); if (fo) fo.onclick = () => { ghToken = null; save('hub-gh-token', null); toast('Removed'); runView(); };
     const st = $('savetok'); if (st) st.onclick = async () => {
       const v = $('tok').value.trim(); if (!v) return; ghToken = v;
