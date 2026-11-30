@@ -159,3 +159,39 @@ create policy approver_media_insert on storage.objects for insert to authenticat
 drop policy if exists approver_media_update on storage.objects;
 create policy approver_media_update on storage.objects for update to authenticated
   using (bucket_id = 'media' and public.is_approver()) with check (bucket_id = 'media' and public.is_approver());
+
+-- ---------------------------------------------------------------------------
+-- Money and growth (Money tab in the hub). Safe to run twice.
+-- ledger: expenses and income you enter by hand (bills, subscriptions, affiliate
+-- payouts, sponsored posts). AI calls the pipeline makes are logged separately in
+-- persona/<id>/costs.jsonl; the hub adds both together and exports them as CSV.
+create table if not exists public.ledger (
+  id           uuid primary key default gen_random_uuid(),
+  entry_date   date not null default current_date,
+  persona      text,                                     -- null = shared by every model
+  kind         text not null check (kind in ('expense', 'revenue')),
+  vendor       text not null default '',                 -- who was paid, or who paid you
+  category     text not null default '',
+  description  text not null default '',
+  amount_usd   numeric(12,2) not null check (amount_usd >= 0),
+  actual_bill  boolean not null default false,           -- the real monthly bill: replaces the pipeline's estimates for that vendor and month
+  created_at   timestamptz not null default now()
+);
+create index if not exists ledger_date on public.ledger (entry_date);
+
+-- Followers per model per day: the daily stats run saves it; the hub can add one by hand.
+create table if not exists public.account_stats (
+  persona    text not null,
+  taken_on   date not null default current_date,
+  followers  int not null check (followers >= 0),
+  primary key (persona, taken_on)
+);
+
+alter table public.ledger        enable row level security;
+alter table public.account_stats enable row level security;
+drop policy if exists approver_ledger on public.ledger;
+create policy approver_ledger on public.ledger for all to authenticated
+  using (public.is_approver()) with check (public.is_approver());
+drop policy if exists approver_account_stats on public.account_stats;
+create policy approver_account_stats on public.account_stats for all to authenticated
+  using (public.is_approver()) with check (public.is_approver());

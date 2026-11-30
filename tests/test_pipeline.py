@@ -24,7 +24,7 @@ class Resp:
 class Fake:
     """A tiny stand-in for Supabase, Gemini, Veo, Claude and the Instagram API."""
     def __init__(self):
-        self.tables = {"posts": [], "post_stats": [], "settings": [
+        self.tables = {"posts": [], "post_stats": [], "account_stats": [], "settings": [
             {"key": "autopilot", "value": False}, {"key": "paused", "value": False}, {"key": "min_qa_score", "value": 8}]}
         self.files, self.ig, self.check_scores, self.calls = {}, [], [], []
 
@@ -110,6 +110,8 @@ class Fake:
                 return Resp(url, body={"data": [{"name": n, "values": [{"value": 10}]} for n in data["metric"].split(",")]})
             if data.get("fields") == "status_code":
                 return Resp(url, body={"status_code": "FINISHED"})
+            if data.get("fields") == "followers_count":
+                return Resp(url, body={"followers_count": 137, "id": "1"})
             if data.get("fields") == "permalink":
                 return Resp(url, body={"permalink": "https://instagram.com/p/abc"})
         raise AssertionError(f"unexpected call {method} {url}")
@@ -194,6 +196,8 @@ class PipelineTest(_Base):
         self.assertTrue(any(s["key"] == "ig_token" and s["value"] == "new" for s in self.fake.tables["settings"]))
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0]["likes"], 10)
+        self.assertEqual(self.fake.tables["account_stats"],
+                         [{"persona": "mara", "taken_on": "2026-12-07", "followers": 137}])
 
     def test_veo_reel_is_made_in_the_cloud(self):
         self._seed_and_board()
