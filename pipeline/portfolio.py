@@ -109,6 +109,13 @@ def refs():
     return ([face] if face else []) + [board.read_bytes()]
 
 
+# Public places look staged when empty, so these shots get a few strangers in the background (Doc, 2026-11-30).
+PUBLIC = {"golden-hour", "overcast", "window-light", "night", "beach", "tram", "market", "dressed-up", "active"}
+BACKGROUND_PEOPLE = ("A few other people in the background going about their day (passers-by, locals, other customers), "
+                     "small in the frame, softly out of focus and not looking at the camera; none of them looks like her, "
+                     "and she is clearly the only subject. ")
+
+
 def shot_prompt(p, shot, n_refs):
     _, group, _, aspect, face, text = shot
     look = p["look"]
@@ -125,8 +132,11 @@ def shot_prompt(p, shot, n_refs):
     if group != "life":
         if "studio background" not in text:
             prompt += STUDIO + " "
+    if shot[0] in PUBLIC:
+        prompt += BACKGROUND_PEOPLE
+    alone = "She is the only person in sharp focus." if shot[0] in PUBLIC else "Only one person in the picture."
     prompt += (f"Style: {look.get('style', 'natural photography')}, sharp focus, true-to-life colours. "
-               f"Aspect ratio {aspect}. Only one person in the picture. Avoid: {p.get('negative', '')}.")
+               f"Aspect ratio {aspect}. {alone} Avoid: {p.get('negative', '')}.")
     return prompt
 
 

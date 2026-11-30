@@ -123,3 +123,8 @@ def insights(media_id, fmt):
         vals = {"likes": d.get("like_count"), "comments": d.get("comments_count")}
     return {"reach": vals.get("reach"), "likes": vals.get("likes"), "comments": vals.get("comments"),
             "saves": vals.get("saved"), "shares": vals.get("shares"), "views": vals.get("views")}
+
+
+def followers():
+    """Her follower count right now (free, one read-only call)."""
+    return _get(user_id(), fields="followers_count").get("followers_count")
