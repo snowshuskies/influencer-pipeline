@@ -58,6 +58,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gemini-nano-banana-2.1")
     ap.add_argument("--shots", default=DEFAULT_SHOTS)
+    ap.add_argument("--batch", action="store_true", help="use the half-price batch route (checks it works end to end)")
     a = ap.parse_args(argv)
     costs.stage = "model test"
     p, refs = persona.load(), portfolio.refs()
@@ -65,6 +66,26 @@ def main(argv=None):
     out = ROOT / "persona" / persona.current() / "model-test" / a.model
     out.mkdir(parents=True, exist_ok=True)
     pairs, log = [], {}
+    if a.batch:
+        from . import config
+        config.IMAGE_MODEL = gemini.IMAGE_MODEL = a.model
+        ids = [x.strip() for x in a.shots.split(",") if x.strip()]
+        got = gemini.image_batch([(sid, portfolio.shot_prompt(p, by_id[sid], len(refs)), refs, by_id[sid][3]) for sid in ids])
+        out = out.parent / (a.model + "-batch")
+        out.mkdir(parents=True, exist_ok=True)
+        for sid, r in got.items():
+            if isinstance(r, bytes):
+                (out / f"{sid}.jpg").write_bytes(r)
+                base = portfolio.out_dir() / "raw" / f"{sid}.jpg"
+                if base.exists():
+                    pairs.append((sid, base.read_bytes(), r))
+            log[sid] = "ok" if isinstance(r, bytes) else r
+            print(sid, log[sid])
+        (out / "log.json").write_text(json.dumps(log, indent=1))
+        if pairs:
+            sheet(pairs, out / "compare.jpg")
+        print(f"Spent about ${costs.spent:.2f}")
+        return
     for sid in [x.strip() for x in a.shots.split(",") if x.strip()]:
         shot = by_id[sid]
         costs.guard(PRICE_GUESS)

@@ -8,6 +8,7 @@ on:
       model: { description: "Candidate image model", default: gemini-nano-banana-2.1 }
       shots: { description: "Portfolio shot ids, comma separated", default: "front,three-quarter-left,laugh,eyes,golden-hour,window-light" }
       budget: { description: "Spending limit in USD", default: "1.00" }
+      batch: { description: "Use the half-price batch route", type: boolean, default: false }
 permissions: { contents: write }
 jobs:
   test:
@@ -19,12 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python -m pipeline.model_test --model "${MODEL:-gemini-nano-banana-2.1}" ${SHOTS:+--shots "$SHOTS"}
+      - run: python -m pipeline.model_test --model "${MODEL:-gemini-nano-banana-2.1}" ${SHOTS:+--shots "$SHOTS"} ${BATCH:+--batch}
         env:
           PERSONA: mara
           MODEL: ${{ inputs.model }}
-          SHOTS: ${{ inputs.shots }}
-          RUN_BUDGET_USD: ${{ inputs.budget || '1.00' }}
+          SHOTS: ${{ inputs.shots || 'front,three-quarter-left' }}
+          RUN_BUDGET_USD: ${{ inputs.budget || '0.15' }}
+          BATCH: ${{ (github.event_name == 'push' || inputs.batch) && '1' || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Save results to the branch
         if: always()
