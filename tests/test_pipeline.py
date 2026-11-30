@@ -120,8 +120,10 @@ class _Base(unittest.TestCase):
         from pipeline import archive
         self.p4 = mock.patch.object(archive, "model_dir", side_effect=lambda pid=None: __import__("pathlib").Path(self.tmp))
         self.p4.start()
-        from pipeline import costs
+        from pipeline import costs, marks
         costs.reset()
+        self.p5 = mock.patch.object(marks, "fix", side_effect=lambda face, img: (img, {"applied": False}))
+        self.p5.start()
 
     def tearDown(self):
         mock.patch.stopall(); shutil.rmtree(self.tmp)

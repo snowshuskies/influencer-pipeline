@@ -94,6 +94,11 @@ def _one_image(p, shot, board_img, min_score):
         # so chasing min_score on a good image just triples the cost; a 7 goes to review instead.
         if (qa["score"] >= min_score or qa["score"] >= 6) and not qa.get("problems"):
             break
+    face = persona.board_dir() / "face.jpg"
+    if best and face.exists():  # her established moles and freckles, same spot every photo (free)
+        from . import marks
+        img, best[1]["marks"] = marks.fix(face.read_bytes(), best[0])
+        best = (img, best[1])
     return best
 
 

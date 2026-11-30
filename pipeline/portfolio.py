@@ -95,9 +95,9 @@ def folder_name(p):
     return p["name"].split()[0]
 
 
-def face_ref():
+def face_ref(pid=None):
     """Her approved front photo: face.jpg next to the board (saved when the board was built)."""
-    f = persona.board_dir() / "face.jpg"
+    f = persona.board_dir(pid) / "face.jpg"
     return f.read_bytes() if f.exists() else None
 
 
@@ -165,6 +165,36 @@ def make_shot(p, shot, ref_imgs):
     if best:
         best[1]["attempts"] = attempt  # tries paid for, not the try that was kept
     return best
+
+
+def lock_marks(sid, img, pid=None):
+    """Put her established moles and freckles on a new photo (free, no AI). Keeps the untouched original in raw/."""
+    from . import marks
+    raw = out_dir(pid) / "raw"
+    raw.mkdir(exist_ok=True)
+    (raw / f"{sid}.jpg").write_bytes(img)
+    face = face_ref(pid)
+    return marks.fix(face, img) if face else (img, {"applied": False, "reason": "no approved face"})
+
+
+def relock(pid=None):
+    """Re-apply the mark lock to every face photo already made, starting from the raw originals. Free."""
+    d, done = out_dir(pid), {}
+    for sid, _, _, _, face, _ in SHOTS:
+        f, r = d / "pictures" / f"{sid}.jpg", d / "raw" / f"{sid}.jpg"
+        if not face or not f.exists():
+            continue
+        img, info = lock_marks(sid, r.read_bytes() if r.exists() else f.read_bytes(), pid)
+        f.write_bytes(img)
+        done[sid] = info
+    face = face_ref(pid)
+    if face:
+        from . import marks
+        pic = marks.map_image(face)
+        if pic:
+            (persona.board_dir(pid) / "mark-map.jpg").write_bytes(pic)
+    archive.record("marks locked", pid, photos=len(done), applied=sum(1 for i in done.values() if i.get("applied")))
+    return done
 
 
 def contact_sheet(entries, d, W=2400, thumb=280, m=20):
@@ -254,10 +284,12 @@ def build(only=None, redo=False, story=True, retell=False):
             review.append(sid)
             manifest[sid] = {"status": "failed", "problems": res.get("problems", [])}
             continue
+        if face:
+            img, res["marks"] = lock_marks(sid, img)
         f.write_bytes(img)
         ok = res["score"] >= PASS_SCORE and not res.get("problems")
         manifest[sid] = {"status": "ok" if ok else "review", "score": res["score"], "attempts": res["attempts"],
-                         "problems": res.get("problems", []), "aspect": aspect,
+                         "problems": res.get("problems", []), "aspect": aspect, "marks": res.get("marks"),
                          "prompt": shot_prompt(p, shot, len(ref_imgs))}
         made += 1
         if not ok:
