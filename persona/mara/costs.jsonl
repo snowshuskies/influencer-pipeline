@@ -258,3 +258,11 @@
 {"at": "2026-11-30T07:34:37+00:00", "stage": "portfolio", "kind": "claude", "usd": 0.0945, "model": "claude-sonnet-5-5", "tokens_in": 1500, "tokens_out": 6000}
 {"at": "2026-11-30T07:56:22+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
 {"at": "2026-11-30T07:56:37+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00314, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 970}
+{"at": "2026-11-30T08:08:24+00:00", "stage": "model test", "kind": "image", "usd": 0.101, "size": "2K", "model": "gemini-nano-banana-2.1", "note": "price is a guess"}
+{"at": "2026-11-30T08:08:45+00:00", "stage": "model test", "kind": "image", "usd": 0.101, "size": "2K", "model": "gemini-nano-banana-2.1", "note": "price is a guess"}
+{"at": "2026-11-30T08:09:04+00:00", "stage": "model test", "kind": "image", "usd": 0.101, "size": "2K", "model": "gemini-nano-banana-2.1", "note": "price is a guess"}
+{"at": "2026-11-30T08:09:23+00:00", "stage": "model test", "kind": "image", "usd": 0.101, "size": "2K", "model": "gemini-nano-banana-2.1", "note": "price is a guess"}
+{"at": "2026-11-30T08:09:42+00:00", "stage": "model test", "kind": "image", "usd": 0.101, "size": "2K", "model": "gemini-nano-banana-2.1", "note": "price is a guess"}
+{"at": "2026-11-30T08:10:01+00:00", "stage": "model test", "kind": "image", "usd": 0.101, "size": "2K", "model": "gemini-nano-banana-2.1", "note": "price is a guess"}
+{"at": "2026-11-30T08:20:38+00:00", "stage": "model test", "kind": "image", "usd": 0.0505, "size": "2K", "batch": true}
+{"at": "2026-11-30T08:20:38+00:00", "stage": "model test", "kind": "image", "usd": 0.0505, "size": "2K", "batch": true}

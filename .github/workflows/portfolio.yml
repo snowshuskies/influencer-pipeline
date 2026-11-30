@@ -10,7 +10,7 @@ on:
         description: "Optional: remake only these shots, comma separated (e.g. back,laugh). Empty = make every missing shot."
         required: false
       redo:
-        description: "Remake every shot (about $5.50; still stops at the budget)"
+        description: "Remake every shot (about $3 with half-price batch; still stops at the budget)"
         type: boolean
         default: false
       retell:
