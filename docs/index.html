@@ -113,11 +113,16 @@ nav.tabbar svg,#side svg{width:24px;height:24px;stroke:currentColor;fill:none;st
 nav.tabbar button.on{color:var(--accent);background:none}
 .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
 #side{display:none}
+#acct{min-width:44px;padding:0;border-radius:50%;width:44px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.who{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 4px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.who span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .who button{justify-content:center;border:1px solid var(--line);min-height:40px}
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
 svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (min-width:900px){
+  #acct{display:none}
   body{padding-bottom:24px;padding-left:250px}
   header{padding-left:28px;padding-right:28px}
   nav.tabbar{display:none}
@@ -145,7 +150,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
 <body>
 <aside id="side"></aside>
 <header>
-  <div class="top"><h1 id="title">Model Hub</h1><div style="display:flex;gap:8px"><button class="small" id="modelbtn" aria-label="Switch model"></button><button class="small" id="refresh" aria-label="Refresh">Refresh</button></div></div>
+  <div class="top"><h1 id="title">Model Hub</h1><div style="display:flex;gap:8px"><button class="small" id="modelbtn" aria-label="Switch model"></button><button class="small" id="refresh" aria-label="Refresh">Refresh</button><button class="small" id="acct" aria-label="Account and sign out" style="display:none"></button></div></div>
   <div class="sub" id="sub"></div>
 </header>
 <main id="app"></main>
@@ -164,7 +169,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   const COLORS = [['#d9e8e2', '#2f6f5e'], ['#e4e1f5', '#4b3f9e'], ['#f3e0d6', '#8a3f1c'], ['#dde8f3', '#1f4f7a'], ['#f3e6c8', '#6e4c00'], ['#efd9e6', '#7a2457']];
 
   const $ = id => document.getElementById(id);
-  const $app = $('app'), $sub = $('sub'), $bar = $('tabbar'), $side = $('side'), $title = $('title'), $mbtn = $('modelbtn');
+  const $app = $('app'), $sub = $('sub'), $bar = $('tabbar'), $side = $('side'), $title = $('title'), $mbtn = $('modelbtn'), $acct = $('acct');
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,8 +199,18 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     hashError = h.get('error_description') || h.get('error') || '';
     history.replaceState(null, '', location.pathname + location.search);
   }
-  function setSession(j) { auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }; save('pa-auth', auth); }
-  function signOut() { auth = null; save('pa-auth', null); render(); }
+  function setSession(j) { auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || (auth && auth.email) || '' }; save('pa-auth', auth); }
+  const who = () => (auth && auth.email) || 'you';
+  async function loadEmail() {
+    if (!auth || auth.email) return;
+    try { const u = await api('/auth/v1/user'); if (auth && u && u.email) { auth.email = u.email; save('pa-auth', auth); } } catch (e) {}
+  }
+  async function signOut() {
+    const a = auth; auth = null; save('pa-auth', null); save('hub-recovery', null);
+    if (a && a.email) save('hub-last-email', a.email);
+    if (a) fetch(cfg.url + '/auth/v1/logout', { method: 'POST', headers: { apikey: cfg.key, Authorization: 'Bearer ' + a.access } }).catch(() => {});
+    toast('Signed out'); render();
+  }
   async function token() {
     if (!auth) return null;
     if (Date.now() < auth.exp - 60000) return auth.access;
@@ -341,7 +356,9 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       '<button data-model="all" class="' + (cur() === 'all' ? 'on' : '') + '"><span class="av s" style="background:var(--accent);color:var(--accent-ink)">All</span>All models' + (badges.review && cur() === 'all' ? '<span class="n">' + badges.review + '</span>' : '') + '</button>' +
       MODELS.map(m => '<button data-model="' + esc(m.id) + '" class="' + (cur() === m.id ? 'on' : '') + '">' + av(m, true) + esc(m.name) + (!m.active ? '<span class="n" style="background:var(--chip);color:var(--muted)">off</span>' : '') + '</button>').join('') +
       '<button data-add="1" style="color:var(--accent);font-weight:600">+ Add model</button><hr>' +
-      [...TABS, ['stats', 'Stats']].map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k && !state.page ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="n">' + badges[k] + '</span>' : '') + '</button>').join('');
+      [...TABS, ['stats', 'Stats']].map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k && !state.page ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="n">' + badges[k] + '</span>' : '') + '</button>').join('') +
+      '<div class="who"><span title="' + esc(who()) + '">Signed in as <b>' + esc(who()) + '</b></span><button data-out="1">Sign out</button></div>';
+    $acct.style.display = ''; $acct.textContent = (who()[0] || '?').toUpperCase();
     const m = model(cur());
     $mbtn.innerHTML = m ? av(m, true) + esc(m.name) : 'All models';
     $mbtn.style.gap = '8px';
@@ -351,10 +368,18 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   $side.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.model) go({ model: b.dataset.model, tab: state.tab === 'models' ? 'models' : state.tab, page: b.dataset.model !== 'all' && state.tab === 'models' ? 'model:' + b.dataset.model : null });
+    else if (b.dataset.out) signOut();
     else if (b.dataset.add) go({ tab: 'models', page: 'add' });
     else go({ tab: b.dataset.tab });
   };
   $mbtn.onclick = () => pickModel();
+  $acct.onclick = () => accountView();
+  function accountView() {
+    $sub.innerHTML = ''; $title.textContent = 'Account';
+    $app.innerHTML = '<div class="card"><h2>Signed in</h2><p>' + esc(who()) + '</p><p class="muted">Signing out removes your sign-in from this device only. Your GitHub token for one-tap buttons stays saved here.</p>' +
+      '<div class="row"><button class="danger" id="aout">Sign out</button><button id="apw">Change password</button><button id="aback">Back</button></div></div>';
+    $('aout').onclick = signOut; $('apw').onclick = () => go({ tab: 'run' }); $('aback').onclick = render;
+  }
   $('refresh').onclick = () => { runsCache = null; dropCache(); Object.keys(ghCache).forEach(k => delete ghCache[k]); boot(); };
   function pickModel() {
     $sub.innerHTML = '';
@@ -373,10 +398,10 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
 
   // ---------- Sign in ----------
   function signInView() {
-    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none';
+    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none'; $acct.style.display = 'none';
     const sentTo = load('hub-sent-to');
     $app.innerHTML = '<div class="card"><h2>Sign in</h2><p class="muted">Use the email you added as an approver. We email you a code.</p>' +
-      '<label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email" value="' + esc(sentTo || '') + '">' +
+      '<label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email" value="' + esc(sentTo || load('hub-last-email') || '') + '">' +
       '<div class="row"><button class="primary" id="send">Email me a code</button></div>' +
       '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
       '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
@@ -833,7 +858,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       '<li>Permissions > Repository permissions: <b>Actions</b> = <b>Read and write</b>, and <b>Contents</b> = <b>Read-only</b>.</li><li>Tap <b>Generate token</b>, copy it, paste it here.</li></ol>' +
       '<a class="btn small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a><label for="tok">Paste token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="primary small" id="savetok">Save on this device</button></div>') + '</div>';
     h += '<div class="card"><h2>Links</h2><ul class="list">' + [['GitHub Actions (every run)', GH + '/actions'], ['GitHub Secrets', GH + '/settings/secrets/actions'], ['Supabase project', SB], ['Supabase email templates', SB + '/auth/templates'], ['Meta for Developers', 'https://developers.facebook.com/apps/'], ['Google AI billing', 'https://console.cloud.google.com/billing'], ['Claude console billing', 'https://console.anthropic.com/settings/billing']].map(([l, u]) => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a></li>').join('') + '</ul></div>';
-    h += '<div class="card"><h2>Account</h2><p class="muted">Set a password to sign in on other devices without an email code. At least 8 characters.</p><label for="newpw">New password</label><input id="newpw" type="password" autocomplete="new-password"><div class="row"><button class="primary small" id="setpw">Save password</button><button class="small" id="out">Sign out</button></div></div></div></div>';
+    h += '<div class="card"><h2>Account</h2><p>Signed in as <b>' + esc(who()) + '</b></p><p class="muted">Set a password to sign in on other devices without an email code. At least 8 characters.</p><label for="newpw">New password</label><input id="newpw" type="password" autocomplete="new-password"><div class="row"><button class="primary small" id="setpw">Save password</button><button class="small" id="out">Sign out</button></div></div></div></div>';
     $app.innerHTML = h;
     $('gpause').onclick = async function () { const v = !this.classList.contains('on'); try { await setGlobal('paused', v); toast(v ? 'Everything paused' : 'Posting back on'); runView(); } catch (e) { toast('Failed'); } };
     $('out').onclick = signOut;
@@ -1179,7 +1204,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView, money: moneyView }[state.tab] || todayView)();
   }
   function newPasswordView() {
-    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none';
+    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none'; $acct.style.display = 'none';
     $app.innerHTML = '<div class="card"><h2>Set a new password</h2><p class="muted">You opened a password reset link. Pick a new password (8 or more characters).</p>' +
       '<label for="np">New password</label><input id="np" type="password" autocomplete="new-password">' +
       '<label for="np2">Type it again</label><input id="np2" type="password" autocomplete="new-password">' +
@@ -1199,7 +1224,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (!auth) return signInView();
     if (load('hub-recovery')) return newPasswordView();
     loading();
-    try { await loadModels(); } catch (e) { if (!auth) return signInView(); return fail(e); }
+    try { await Promise.all([loadModels(), loadEmail()]); } catch (e) { if (!auth) return signInView(); return fail(e); }
     render();
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
