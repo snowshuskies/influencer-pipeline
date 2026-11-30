@@ -361,7 +361,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
   $sub.onclick = e => { const b = e.target.closest('button'); if (b) { setState({ [b.dataset.key]: b.dataset.sub, sel: null }); render(); } };
   const loading = () => { $app.innerHTML = '<p class="empty">Loading…</p>'; };
   const fail = e => { $app.innerHTML = '<div class="card"><p>Could not load this. ' + esc(String(e.message || e)).slice(0, 220) + '</p><button id="retry">Try again</button></div>'; $('retry').onclick = render; };
-  const statusText = s => ({ planned: 'waiting for images', generating: 'making images', generated: 'checking images', ready: 'needs your review', qa_failed: 'needs your review (check flagged)', approved: 'approved', publishing: 'posting now', published: 'posted', failed: 'failed', rejected: 'rejected' }[s] || s);
+  const statusText = s => ({ planned: 'waiting for images', generating: 'making images', generated: 'waiting for laptop reel', ready: 'needs your review', qa_failed: 'needs your review (check flagged)', approved: 'approved', publishing: 'posting now', published: 'posted', failed: 'failed', rejected: 'rejected' }[s] || s);
   const mname = id => (model(id) || { name: id }).name;
 
   // ---------- Sign in ----------

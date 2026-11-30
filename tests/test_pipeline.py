@@ -159,18 +159,28 @@ class PipelineTest(_Base):
         self.assertTrue(all("#aigenerated" in p["hashtags"] for p in posts))
         done = steps.generate(hours_ahead=0)
         self.assertEqual(len(done), 3)  # days 1-3 are due
+        # The day-2 reel has no engine set, so it's a free laptop photo reel: stills only, no Veo call.
+        reel = next(p for p in posts if p["format"] == "reel" and p["day"] == 2)
+        self.assertEqual(reel["status"], "generated")
+        self.assertFalse(any(":predictLongRunning" in u for _, u in self.fake.calls))
+        self.assertFalse(steps.has_video(reel))
         ready = [p for p in posts if p["status"] == "ready"]
-        self.assertEqual(len(ready), 3)
-        reel = next(p for p in posts if p["format"] == "reel" and p["status"] == "ready")
-        self.assertTrue(reel["media_urls"][0].endswith("reel.mp4"))
+        self.assertEqual(len(ready), 2)
         carousel = next(p for p in posts if p["format"] == "carousel" and p["status"] == "ready")
         self.assertEqual(len(carousel["media_urls"]), 3)
 
         # Month 1: nothing posts until approved.
         self.assertEqual(steps.publish(), [])
+        reel["status"] = "approved"  # approved before the laptop made its video: it waits
         for p in ready: p["status"] = "approved"
+        self.assertEqual(len(steps.publish()), 2)
+        self.assertEqual(reel["status"], "approved")
+        self.assertIn("laptop", reel["error"])
+        # The laptop Reel Maker attaches its video (what tools/reelmaker does through Supabase).
+        reel["media_urls"].insert(0, "https://fake.supabase.co/storage/v1/object/public/media/mara/x/reel.mp4")
         links = steps.publish()
-        self.assertEqual(len(links), 3)
+        self.assertEqual(len(links), 1)
+        ready.append(reel)
         self.assertTrue(all(p["status"] == "published" for p in ready))
         parents = [c for c in self.fake.ig if c.get("caption")]
         self.assertTrue(parents and all(c["is_ai_generated"] == "true" for c in parents))
@@ -184,6 +194,15 @@ class PipelineTest(_Base):
         self.assertTrue(any(s["key"] == "ig_token" and s["value"] == "new" for s in self.fake.tables["settings"]))
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0]["likes"], 10)
+
+    def test_veo_reel_is_made_in_the_cloud(self):
+        self._seed_and_board()
+        reel = next(p for p in self.fake.tables["posts"] if p["format"] == "reel" and p["day"] == 2)
+        reel["video"] = dict(reel["video"], engine="veo")
+        steps.generate(hours_ahead=0)
+        self.assertEqual(reel["status"], "ready")
+        self.assertTrue(reel["media_urls"][0].endswith("reel.mp4"))
+        self.assertTrue(any(":predictLongRunning" in u for _, u in self.fake.calls))
 
     def test_retry_then_flag(self):
         self._seed_and_board()
@@ -202,7 +221,8 @@ class PipelineTest(_Base):
         sett["paused"]["value"] = True
         self.assertEqual(steps.publish(), "paused")
         sett["paused"]["value"] = False
-        self.assertEqual(len(steps.publish()), 2)  # sponsored one still waits
+        # sponsored one still waits, and so does the photo reel until the laptop adds its video
+        self.assertEqual(len(steps.publish()), 1)
         self.assertEqual(self.fake.tables["posts"][0]["status"], "ready")
 
     def test_plan_skips_when_queue_full_and_plans_when_low(self):
