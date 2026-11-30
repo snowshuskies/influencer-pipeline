@@ -3,8 +3,11 @@ INSTAHOOR REEL MAKER  (free photo reels made on this laptop)
 
 What it does
   Turns a model's photos into a 9:16 Instagram/TikTok reel: a slow 3D camera move over each photo
-  (the background glides behind her), crossfades, a hook line at the start, "@handle · AI-generated",
-  and music from C:\Instahoor\Music. 1080x1920, 30 fps. Costs $0 (a Veo video clip costs about $1.20).
+  (the background glides behind her), crossfades, a hook line at the start, and music from
+  C:\Instahoor\Music picked to match the reel's mood (cozy, golden, upbeat or night: song file names
+  with words like lofi, bossa, golden, indie, pop, vlog or deep-house tell it which mood a song fits).
+  Each post's reel is made in 3 versions; you pick the best in the Model Hub (Review tab), or tap
+  "New reel versions" for 3 more. Photo reels are prepared a week ahead, so there's always a buffer. 1080x1920, 30 fps. Costs $0 (a Veo video clip costs about $1.20).
   Faces are held perfectly still in shape: the tool finds every face and keeps it rigid, so it can
   never stretch or warp. Frame 1 is exactly the photo.
 

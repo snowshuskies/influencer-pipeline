@@ -524,6 +524,13 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   function mediaHtml(p) {
     const urls = p.media_urls || [];
     if (!urls.length) return '<p class="muted">No images yet.</p>';
+    const vv = (p.video && p.video.variants) || [];
+    if (vv.length > 1) {  // laptop reels come in several versions: pick the best one
+      const chosen = (p.video.chosen || urls[0]);
+      return '<p class="muted" style="margin:0 0 6px">' + vv.length + ' versions from the laptop. Tap <b>Use this one</b> on the best; only that one is posted.</p><div class="media">' +
+        vv.map((u, i) => '<div><video src="' + esc(u) + '" controls playsinline preload="metadata"></video>' +
+          (u === chosen ? '<span class="chip good">Version ' + (i + 1) + ': chosen</span>' : '<button data-a="pick" data-u="' + esc(u) + '">Use version ' + (i + 1) + '</button>') + '</div>').join('') + '</div>';
+    }
     return '<div class="media' + (urls.length === 1 ? ' one' : '') + '">' + urls.map(u => /\.mp4(\?|$)/.test(u) ? '<video src="' + esc(u) + '" controls playsinline preload="metadata"></video>' : '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>';
   }
   function qaChip(p) {
@@ -539,6 +546,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       (mode === 'making' ? '<span class="chip">' + esc(statusText(p.status)) + '</span>' : '') + '</div><b>' + esc(p.title || '') + '</b>';
     if (mode === 'review' || mode === 'approved' || mode === 'failed') {
       h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p>';
+      if (mode === 'review' && p.format === 'reel' && p.video && p.video.made_on === 'laptop') h += '<div class="row"><button data-a="remake">New reel versions (free)</button></div>';
       if (mode === 'review') h += '<button class="primary block" data-a="approve">Approve</button><div class="row" style="flex-wrap:nowrap"><button data-a="redo" style="flex:1;border-radius:14px">New images</button><button class="danger" data-a="reject" style="flex:1;border-radius:14px">Reject</button></div>' + (wide() ? '<p class="keys">Keys: A approve · N new images · R reject · J / K next and previous</p>' : '');
       else h += '<div class="row"><button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button class="primary" data-a="retry">Try posting again</button>' : '') + '</div>';
     } else if (mode === 'making') {
@@ -590,12 +598,17 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       render();
     } catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
   }
-  function act(a, id) {
+  function act(a, id, arg) {
     const c = document.querySelector('.card[data-id="' + id + '"]'), ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
     if (a === 'approve') patch(id, { status: 'approved', caption: cap, approved_at: new Date().toISOString() }, 'Approved');
     if (a === 'reject' && confirm('Reject this post? It will not be posted.')) patch(id, { status: 'rejected' }, 'Rejected');
     if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images come in the next image run');
     if (a === 'savecap') patch(id, { caption: cap }, 'Saved');
+    if (a === 'pick' || a === 'remake') {
+      const p = cache[id], stills = (p.media_urls || []).filter(u => !/\.mp4(\?|$)/.test(u)), v = Object.assign({}, p.video || {});
+      if (a === 'pick') { const u = arg || ''; v.chosen = u; patch(id, { media_urls: [u].concat(stills), video: v }, 'Version chosen'); }
+      else if (confirm('Make new versions of this reel? The laptop makes them in its next run (free).')) { delete v.variants; delete v.chosen; patch(id, { media_urls: stills, video: v, status: 'generated' }, 'The laptop makes new versions next run'); }
+    }
     if (a === 'unapprove') patch(id, { status: 'ready' }, 'Moved back');
     if (a === 'retry') patch(id, { status: 'approved', error: null }, 'Will try again in the next hourly run');
     if (a === 'tiktokdone') patch(id, { tiktok_done: true }, 'Marked as posted');
@@ -604,7 +617,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   $app.addEventListener('click', e => {
     const s = e.target.closest('[data-sel]'); if (s) { state.sel = s.dataset.sel; render(); return; }
     const b = e.target.closest('button[data-a]'); if (!b) return;
-    act(b.dataset.a, b.closest('.card').dataset.id);
+    act(b.dataset.a, b.closest('.card').dataset.id, b.dataset.u);
   });
   document.addEventListener('keydown', e => {
     if (!wide() || state.tab !== 'review' || (state.rsub || 'review') !== 'review' || !rows.length) return;

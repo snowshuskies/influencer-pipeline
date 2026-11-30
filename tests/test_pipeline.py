@@ -199,6 +199,19 @@ class PipelineTest(_Base):
         self.assertEqual(self.fake.tables["account_stats"],
                          [{"persona": "mara", "taken_on": "2026-12-07", "followers": 137}])
 
+    def test_photo_reels_start_a_week_early(self):
+        self._seed_and_board()
+        posts = self.fake.tables["posts"]
+        early, veo = posts[4], posts[8]  # day 5 and day 9 reels
+        for r in (early, veo):
+            r["scheduled_at"] = (steps.now() + dt.timedelta(days=5)).isoformat()
+        veo["video"] = dict(veo.get("video") or {}, engine="veo")
+        done = steps.generate(hours_ahead=0)
+        self.assertIn(early["id"], done)
+        self.assertEqual(early["status"], "generated")  # stills ready for the laptop's versions
+        self.assertNotIn(veo["id"], done)  # paid video keeps the normal 48-hour window
+        self.assertEqual(posts[5]["status"], "planned")  # other posts too
+
     def test_veo_reel_is_made_in_the_cloud(self):
         self._seed_and_board()
         reel = next(p for p in self.fake.tables["posts"] if p["format"] == "reel" and p["day"] == 2)
