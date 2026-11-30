@@ -1,5 +1,5 @@
 # Instahoor sync: copies every model's rebuild kit from GitHub into C:\Instahoor\Portfolios.
-# Runs hourly as a Windows scheduled task (see "Install Instahoor sync.bat"). Free: no AI, no tokens.
+# Runs at 9 AM and 9 PM as a Windows scheduled task, or on demand with "Sync now.bat" (see "Install Instahoor sync.bat"). Free: no AI, no tokens.
 # Only downloads a model's kit when it changed on GitHub. Log: C:\Instahoor\Tools\sync.log
 $ErrorActionPreference = 'Stop'
 $Root  = 'C:\Instahoor'
@@ -38,3 +38,4 @@ foreach ($id in $ids) {
   } catch { Say "Failed $id : $($_.Exception.Message)" }
 }
 $seen | ConvertTo-Json | Set-Content -Path $State
+Say "Checked $($ids.Count) model(s)"
