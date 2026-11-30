@@ -98,6 +98,29 @@ class Fake:
             return Resp(url, body={"name": "operations/v1", "done": True, "response": {"generateVideoResponse": {"generatedSamples": [{"video": {"uri": "https://gen.example/video.mp4"}}]}}})
         if url == "https://gen.example/video.mp4":
             return Resp(url, content=b"MP4DATA")
+        if "open.tiktokapis.com" in url or url.startswith("https://upload.tiktok.example/"):
+            self.tt = getattr(self, "tt", [])
+            self.tt.append((u.path, kw.get("json") or kw.get("data"), kw.get("headers") or {}))
+            if method == "PUT":
+                return Resp(url, 201, {})
+            if u.path.endswith("/oauth/token/"):
+                return Resp(url, body={"access_token": "tt-new", "expires_in": 86400, "refresh_token": "r2",
+                                       "refresh_expires_in": 31536000, "scope": "video.publish,video.upload"})
+            if u.path.endswith("/creator_info/query/"):
+                return Resp(url, body={"data": {"creator_nickname": "Mara", "creator_username": "mara.vance42",
+                                                "privacy_level_options": ["PUBLIC_TO_EVERYONE", "SELF_ONLY"],
+                                                "comment_disabled": False, "duet_disabled": False,
+                                                "stitch_disabled": True, "max_video_post_duration_sec": 600},
+                                       "error": {"code": "ok"}})
+            if u.path.endswith("/status/fetch/"):
+                st = getattr(self, "tt_status", "PUBLISH_COMPLETE")
+                return Resp(url, body={"data": {"status": st, "publicaly_available_post_id": [7351] if st == "PUBLISH_COMPLETE" else []},
+                                       "error": {"code": "ok"}})
+            if u.path.endswith("/init/"):
+                return Resp(url, body={"data": {"publish_id": f"v_pub_{len(self.tt)}",
+                                                "upload_url": "https://upload.tiktok.example/up?x=1"}, "error": {"code": "ok"}})
+        if url.startswith("https://fake.supabase.co/storage/v1/object/public/media/"):
+            return Resp(url, content=png() if url.endswith(".jpg") else b"MP4" * 100)
         if "graph.instagram.com" in url or "graph.facebook.com" in url:
             if "refresh_access_token" in url:
                 return Resp(url, body={"access_token": "new", "expires_in": 5184000})
@@ -451,6 +474,96 @@ def test_board_touchup_saves_next_face(tmp_path, monkeypatch):
     assert path.name == "face-5.jpg" and path.read_bytes() == b"edited"
     assert seen["refs"] == [b"face3"] and "keep only one mole" in seen["prompt"]
     assert (d / "face-3.jpg").read_bytes() == b"face3"
+
+
+class TikTokTest(_Base):
+    def _setup(self, mode, audited=False):
+        from pipeline import tiktok
+        tiktok._cache.clear()
+        f = self.fake.tables
+        f["personas"] = [{"id": "mara", "name": "Mara", "active": True, "paused": False, "autopilot": False,
+                          "tiktok_mode": mode}]
+        f["persona_secrets"] = [{"persona": "mara", "tt_refresh_token": "r1", "tt_access_token": None}]
+        f["app_secrets"] = [{"key": "tiktok_client_secret", "value": "s"}]
+        f["settings"] += [{"key": "tiktok_client_key", "value": "ck"}, {"key": "tiktok_audited", "value": audited}]
+        base = "https://fake.supabase.co/storage/v1/object/public/media/mara/"
+        f["posts"] += [
+            {"id": "r", "persona": "mara", "format": "reel", "status": "approved", "platforms": ["tiktok"],
+             "scheduled_at": "2026-01-01T00:00:00+00:00", "caption": "lisbon light", "title": "reel",
+             "hashtags": ["#aigenerated", "#lisbon"], "media_urls": [base + "r/reel.mp4", base + "r/1.jpg"],
+             "tiktok_done": False, "ig_media_id": None, "sponsored": False, "tt_opts": None},
+            {"id": "c", "persona": "mara", "format": "carousel", "status": "approved", "platforms": ["instagram", "tiktok"],
+             "scheduled_at": "2026-01-01T00:00:00+00:00", "caption": "three ways to wear it", "title": "carousel",
+             "hashtags": ["#aigenerated", "#outfitideas"], "media_urls": [base + "c/1.jpg", base + "c/2.jpg"],
+             "tiktok_done": False, "ig_media_id": None, "sponsored": False,
+             "tt_opts": {"privacy": "PUBLIC_TO_EVERYONE", "comment": True}}]
+
+    def test_ai_tag_is_the_last_word(self):
+        from pipeline import instagram
+        cap = instagram.caption({"caption": "hi", "hashtags": ["#aigenerated", "#a", "#b", "#a"]})
+        self.assertEqual(cap, "hi\n\n#a #b #aigenerated")
+
+    def test_drafts_mode_sends_to_her_inbox(self):
+        self._setup("direct", audited=False)  # not audited yet: direct falls back to drafts
+        self.fake.tt_status = "SEND_TO_USER_INBOX"
+        steps.publish()
+        paths = [p for p, _, _ in self.fake.tt]
+        self.assertIn("/v2/post/publish/inbox/video/init/", paths)
+        self.assertNotIn("/v2/post/publish/video/init/", paths)
+        photo = next(b for p, b, _ in self.fake.tt if p.endswith("/content/init/"))
+        self.assertEqual(photo["post_mode"], "MEDIA_UPLOAD")
+        self.assertTrue(photo["is_aigc"])
+        self.assertTrue(photo["post_info"]["description"].endswith("#aigenerated"))
+        posts = {p["id"]: p for p in self.fake.tables["posts"]}
+        self.assertEqual(posts["r"]["tt_status"], "in_drafts")
+        self.assertEqual(posts["r"]["status"], "published")
+        self.assertFalse(posts["r"]["tiktok_done"])
+        # she posts the draft from the TikTok app; the next hourly run notices
+        self.fake.tt_status = "PUBLISH_COMPLETE"
+        steps.publish()
+        self.assertTrue(posts["r"]["tiktok_done"])
+        self.assertEqual(posts["r"]["tt_post_id"], "7351")
+        # the refreshed token is saved for later runs
+        self.assertEqual(self.fake.tables["persona_secrets"][0]["tt_refresh_token"], "r2")
+
+    def test_direct_mode_posts_with_ai_label_and_needs_a_privacy_choice(self):
+        self._setup("direct", audited=True)
+        steps.publish()
+        posts = {p["id"]: p for p in self.fake.tables["posts"]}
+        # carousel: on Instagram and TikTok, with TikTok's AI label and only the options chosen in the hub
+        self.assertEqual(posts["c"]["status"], "published")
+        self.assertTrue(posts["c"]["tiktok_done"] and posts["c"]["ig_media_id"])
+        photo = next(b for p, b, _ in self.fake.tt if p.endswith("/content/init/"))
+        self.assertEqual(photo["post_mode"], "DIRECT_POST")
+        self.assertTrue(photo["is_aigc"])
+        self.assertEqual(photo["post_info"]["privacy_level"], "PUBLIC_TO_EVERYONE")
+        self.assertFalse(photo["post_info"]["disable_comment"])
+        self.assertTrue(all("/tiktok-" in u for u in photo["source_info"]["photo_images"]))
+        # reel: no privacy picked yet, so TikTok is not sent and the post says why
+        self.assertEqual(posts["r"]["status"], "failed")
+        self.assertIn("who can see it", posts["r"]["error"])
+        posts["r"].update(status="approved", tt_opts={"privacy": "SELF_ONLY", "duet": True, "stitch": True})
+        steps.publish()
+        vid = next(b for p, b, _ in self.fake.tt if p.endswith("/v2/post/publish/video/init/"))
+        self.assertTrue(vid["post_info"]["is_aigc"])
+        self.assertTrue(vid["post_info"]["title"].endswith("#aigenerated"))
+        self.assertTrue(vid["post_info"]["disable_comment"])   # not ticked
+        self.assertFalse(vid["post_info"]["disable_duet"])     # ticked
+        self.assertTrue(vid["post_info"]["disable_stitch"])    # her account has stitch off
+        self.assertEqual(vid["source_info"]["source"], "FILE_UPLOAD")
+        put = next(h for p, _, h in self.fake.tt if p == "/up")
+        self.assertEqual(put["Content-Range"], "bytes 0-299/300")
+        self.assertEqual(posts["r"]["status"], "published")
+        self.assertTrue(posts["r"]["tiktok_done"])
+
+    def test_manual_mode_leaves_tiktok_to_the_tiktok_tab(self):
+        self._setup("manual")
+        steps.publish()
+        self.assertFalse(getattr(self.fake, "tt", []))
+        posts = {p["id"]: p for p in self.fake.tables["posts"]}
+        self.assertEqual(posts["r"]["status"], "approved")   # TikTok-only: waits in the TikTok tab
+        self.assertEqual(posts["c"]["status"], "published")  # Instagram done; TikTok tab still lists it
+        self.assertFalse(posts["c"]["tiktok_done"])
 
 
 class CutoutTest(_Base):

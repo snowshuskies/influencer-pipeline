@@ -313,6 +313,9 @@ begin
       select i into n from jsonb_array_elements_text(coalesce(new.video -> 'variants', '[]')) with ordinality as v(u, i) where u = new.video ->> 'chosen';
       perform public.write_log('Picked reel version', new.persona, new.id, it, 'Version ' || coalesce(n::text, '?'), jsonb_build_object('url', new.video ->> 'chosen'));
     end if;
+    if new.platforms is distinct from old.platforms then
+      perform public.write_log('Changed where it posts', new.persona, new.id, it, array_to_string(new.platforms, ', '), '{}');
+    end if;
     if new.tiktok_done and not old.tiktok_done then
       perform public.write_log('Posted on TikTok', new.persona, new.id, it, 'Marked as posted', '{}');
     end if;
@@ -509,3 +512,69 @@ create policy approver_media_insert on storage.objects for insert to authenticat
 drop policy if exists approver_media_update on storage.objects;
 create policy approver_media_update on storage.objects for update to authenticated
   using (bucket_id = 'media' and public.is_owner()) with check (bucket_id = 'media' and public.is_owner());
+
+-- TikTok (official Content Posting API). Safe to run twice.
+-- Each model chooses how her TikTok gets posts:
+--   manual = download in the hub and post in the TikTok app (no API)
+--   drafts = the pipeline sends the post to her TikTok inbox; you finish it in the app
+--   direct = the pipeline posts it (only after TikTok approves the app in its audit)
+alter table public.personas add column if not exists tiktok_mode text not null default 'manual';
+alter table public.personas drop constraint if exists personas_tiktok_mode_check;
+alter table public.personas add constraint personas_tiktok_mode_check check (tiktok_mode in ('manual','drafts','direct'));
+-- Her TikTok name, privacy choices and limits, refreshed by the pipeline (no secrets in here).
+alter table public.personas add column if not exists tiktok_info jsonb;
+
+alter table public.persona_secrets add column if not exists tt_open_id         text;
+alter table public.persona_secrets add column if not exists tt_access_token    text;
+alter table public.persona_secrets add column if not exists tt_access_expires  timestamptz;
+alter table public.persona_secrets add column if not exists tt_refresh_token   text;
+alter table public.persona_secrets add column if not exists tt_refresh_expires timestamptz;
+alter table public.persona_secrets add column if not exists tt_scope           text;
+
+alter table public.posts add column if not exists tt_publish_id text;   -- TikTok's id for the send
+alter table public.posts add column if not exists tt_status     text;   -- sending, in_drafts, posted, failed
+alter table public.posts add column if not exists tt_post_id    text;
+alter table public.posts add column if not exists tt_opts       jsonb;  -- {privacy, comment, duet, stitch, your_brand, branded}
+
+-- Keys only the pipeline and the TikTok connect function can read (no policies = no hub access).
+create table if not exists public.app_secrets (key text primary key, value text not null);
+alter table public.app_secrets enable row level security;
+
+-- Save the TikTok app keys from the hub. The client key is public (it is in the sign-in link);
+-- the client secret goes where the hub can never read it back. Owner only once roles exist.
+create or replace function public.set_tiktok_app(p_client_key text, p_client_secret text)
+returns void language plpgsql security definer set search_path = public as $$
+declare ok boolean;
+begin
+  if to_regprocedure('public.is_owner()') is not null then execute 'select public.is_owner()' into ok;
+  else ok := public.is_approver(); end if;
+  if not coalesce(ok, false) then raise exception 'not allowed'; end if;
+  if nullif(trim(p_client_key), '') is not null then
+    insert into public.settings (key, value) values ('tiktok_client_key', to_jsonb(trim(p_client_key)))
+    on conflict (key) do update set value = excluded.value;
+  end if;
+  if nullif(trim(p_client_secret), '') is not null then
+    insert into public.app_secrets (key, value) values ('tiktok_client_secret', trim(p_client_secret))
+    on conflict (key) do update set value = excluded.value;
+  end if;
+end $$;
+
+-- Is the TikTok app set up? (yes/no only, never the secret)
+create or replace function public.tiktok_app_ready()
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_approver() and exists (select 1 from public.app_secrets where key = 'tiktok_client_secret')
+$$;
+
+-- Which models have TikTok connected, and until when the connection lasts (yes/no only).
+create or replace function public.tiktok_logins()
+returns table (persona text, connected boolean, expires timestamptz, scope text)
+language sql stable security definer set search_path = public as $$
+  select s.persona, (s.tt_refresh_token is not null), s.tt_refresh_expires, s.tt_scope
+  from public.persona_secrets s where public.is_approver()
+$$;
+revoke all on function public.set_tiktok_app(text, text) from public, anon;
+revoke all on function public.tiktok_app_ready() from public, anon;
+revoke all on function public.tiktok_logins() from public, anon;
+grant execute on function public.set_tiktok_app(text, text) to authenticated;
+grant execute on function public.tiktok_app_ready() to authenticated;
+grant execute on function public.tiktok_logins() to authenticated;

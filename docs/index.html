@@ -101,6 +101,8 @@ details.step li{margin:4px 0}
 @media (min-width:600px){.pgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;word-break:break-all}
 label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+label.ck{display:flex;align-items:center;gap:10px;font-weight:400;margin:8px 0}label.ck input{width:20px;height:20px;margin:0}label.ck.off{opacity:.5}
+.ttbox{border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;margin:12px 0}.plat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
 .wide-only{display:none}
 .kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .kcol{background:var(--col);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
@@ -273,6 +275,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     MODELS.forEach((m, i) => m.color = COLORS[i % COLORS.length]);
     if (state.model !== 'all' && !MODELS.find(m => m.id === state.model)) setState({ model: 'all' });
     try { IG = {}; (await api('/rest/v1/rpc/ig_logins', { method: 'POST', body: '{}' }) || []).forEach(r => IG[r.persona] = r.connected); } catch (e) { IG = {}; }
+    await loadTikTok();
   }
   const model = id => MODELS.find(m => m.id === id);
   const initials = m => (m.name || m.id).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -532,7 +535,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   async function modelSummary(m) {
     const q = mq(m.id);
     const [review, tiktok, failed, queued, next] = await Promise.all([
-      count(q + 'status=in.(ready,qa_failed)'), count(q + 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}'),
+      count(q + 'status=in.(ready,qa_failed)'), count(q + ttTodo(m.id)),
       count(q + 'status=eq.failed'), count(q + 'status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString()),
       api('/rest/v1/posts?select=title,scheduled_at,status,format&' + q + 'status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString() + '&order=scheduled_at&limit=1')
     ]);
@@ -642,14 +645,16 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       (p.sponsored ? '<span class="chip warn">Sponsored</span>' : '') + (p.status === 'failed' ? '<span class="chip bad">Failed: ' + esc((p.error || '').slice(0, 140)) + '</span>' : '') +
       (mode === 'making' ? '<span class="chip">' + esc(statusText(p.status)) + '</span>' : '') + '</div><b>' + esc(p.title || '') + '</b>';
     if (mode === 'review' || mode === 'approved' || mode === 'failed') {
-      h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p>';
+      h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc(tagLine(p)) + '</p>' + platHtml(p, mode);
       if (mode === 'review' && p.format === 'reel' && p.video && p.video.made_on === 'laptop') h += '<div class="row"><button data-a="remake">New reel versions (free)</button></div>';
       if (mode === 'review') h += (p.sponsored && !owner() ? '<p class="banner warn" style="margin:8px 0">Sponsored post: the owner approves these. Leave it for the owner, or reject it if something is clearly wrong.</p><button class="block" disabled>Approve (owner only)</button>' : '<button class="primary block" data-a="approve">Approve</button>') + '<div class="row" style="flex-wrap:nowrap"><button data-a="redo" style="flex:1;border-radius:14px">New images</button><button class="danger" data-a="reject" style="flex:1;border-radius:14px">Reject</button></div>' + (wide() ? '<p class="keys">Keys: A approve · N new images · R reject · J / K next and previous</p>' : '');
       else h += '<div class="row"><button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button class="primary" data-a="retry">Try posting again</button>' : '') + '</div>';
     } else if (mode === 'making') {
       h += '<p class="muted">' + esc((p.caption || '').slice(0, 160)) + '</p>';
+    } else if (mode === 'tiktok' && ttMode(p.persona) !== 'manual' && TT[p.persona] && p.tt_status !== 'failed') {
+      h += ttStatusHtml(p);
     } else if (mode === 'tiktok') {
-      h += '<p class="muted">Download, then post in the TikTok app logged in as <b>' + esc(mname(p.persona)) + '</b>, with <b>AI-generated content</b> switched on (under More options).</p><div class="row">' +
+      h += (p.tt_status === 'failed' ? '<p class="muted">Sending it to TikTok failed, so post it by hand this time.</p>' : '') + '<p class="muted">Download, then post in the TikTok app logged in as <b>' + esc(mname(p.persona)) + '</b>, with <b>AI-generated content</b> switched on (under More options).</p><div class="row">' +
         (p.media_urls || []).map((u, i) => '<a class="btn" href="' + esc(u) + '" download target="_blank" rel="noopener">Download ' + (i + 1) + '</a>').join('') +
         '<button data-a="copycap">Copy caption</button><button class="primary" data-a="tiktokdone">Posted on TikTok</button></div>';
     } else {
@@ -685,7 +690,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   }
   function tiktokView() {
     $title.textContent = 'TikTok' + (cur() !== 'all' ? ' · ' + mname(cur()) : ''); $sub.innerHTML = '';
-    listInto('tiktok', 'status=in.(approved,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at', 'Nothing to post on TikTok right now.');
+    listInto('tiktok', 'status=in.(approved,publishing,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at', 'Nothing to post on TikTok right now.');
   }
   async function patch(id, fields, msg) {
     try {
@@ -697,7 +702,9 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   }
   function act(a, id, arg) {
     const c = document.querySelector('.card[data-id="' + id + '"]'), ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
-    if (a === 'approve') patch(id, { status: 'approved', caption: cap, approved_at: new Date().toISOString() }, 'Approved');
+    if (a === 'approve') { const o = ttOpts(c, cache[id]); if (o === false) return; patch(id, Object.assign({ status: 'approved', caption: cap, approved_at: new Date().toISOString() }, o === null ? {} : { tt_opts: o }), 'Approved'); }
+    if (a === 'plat' && !owner()) return toast('The owner picks where it posts');
+    if (a === 'plat') { const p = cache[id], on = (p.platforms || []).slice(), i = on.indexOf(arg); if (i > -1) on.splice(i, 1); else on.push(arg); if (!on.length) return toast('Keep at least one'); p.platforms = on; patch(id, { platforms: on, caption: cap }, (i > -1 ? 'Not on ' : 'Also on ') + (arg === 'tiktok' ? 'TikTok' : 'Instagram')); }
     if (a === 'reject' && confirm('Reject this post? It will not be posted.')) patch(id, { status: 'rejected' }, 'Rejected');
     if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images come in the next image run');
     if (a === 'savecap') patch(id, { caption: cap }, 'Saved');
@@ -709,7 +716,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (a === 'unapprove') patch(id, { status: 'ready' }, 'Moved back');
     if (a === 'retry') patch(id, { status: 'approved', error: null }, 'Will try again in the next hourly run');
     if (a === 'tiktokdone') patch(id, { tiktok_done: true }, 'Marked as posted');
-    if (a === 'copycap') { const p = cache[id]; const t = p.caption + '\n\n' + (p.hashtags || []).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Caption copied'), () => prompt('Copy this caption', t)); }
+    if (a === 'copycap') { const p = cache[id]; const t = fullCaption(p); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Caption copied'), () => prompt('Copy this caption', t)); }
   }
   $app.addEventListener('click', e => {
     const s = e.target.closest('[data-sel]'); if (s) { state.sel = s.dataset.sel; render(); return; }
@@ -729,6 +736,155 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     e.preventDefault();
   });
 
+  // ---------- TikTok (official Content Posting API) ----------
+  // manual = post by hand from the TikTok tab; drafts = the pipeline puts it in her TikTok inbox and you
+  // post it in the app; direct = the pipeline posts it (only after TikTok approves the app in its audit).
+  let TT = {}, TTAPP = false, TTKEY = '', TTAUD = false;
+  const TT_PRIV = { PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends (followers she follows back)', FOLLOWER_OF_CREATOR: 'Followers', SELF_ONLY: 'Only me' };
+  const AI_TAGS = ['#aigenerated', '#ai', '#aimodel', '#aiinfluencer', '#aiart'];
+  const MUSIC_URL = 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en';
+  const BRAND_URL = 'https://www.tiktok.com/legal/page/global/bc-policy/en';
+  // Hashtags with the AI tag moved to the very end (same order the pipeline posts).
+  function tagLine(p) {
+    const t = [...new Set(p.hashtags || [])], ai = t.filter(x => AI_TAGS.includes(x.toLowerCase()));
+    return t.filter(x => !AI_TAGS.includes(x.toLowerCase())).concat((ai.length ? ai : ['#aigenerated']).slice(0, 1)).join(' ');
+  }
+  const fullCaption = p => (String(p.caption || '').trim() + '\n\n' + tagLine(p)).trim();
+  function ttMode(id) { const m = model(id) || {}; const x = m.tiktok_mode || 'manual'; return x === 'direct' && !TTAUD ? 'drafts' : x; }
+  function ttLabel(m) {
+    if (!TT[m.id]) return 'Not connected · ' + (ttMode(m.id) === 'manual' ? 'by hand' : 'connect to send');
+    return ({ manual: 'Connected · by hand', drafts: 'Connected · to her drafts', direct: 'Connected · automatic' })[ttMode(m.id)];
+  }
+  // What counts as "to do" in the TikTok tab badge for one model.
+  function ttTodo(id) {
+    const base = 'tiktok_done=is.false&platforms=cs.{tiktok}&status=in.(approved,published)';
+    const md = ttMode(id);
+    return md === 'manual' || !TT[id] ? base : md === 'drafts' ? base + '&tt_status=in.(in_drafts,failed)' : base + '&tt_status=eq.failed';
+  }
+  async function loadTikTok() {
+    TT = {}; TTAPP = false; TTKEY = ''; TTAUD = false;
+    try { (await api('/rest/v1/rpc/tiktok_logins', { method: 'POST', body: '{}' }) || []).forEach(r => { if (r.connected) TT[r.persona] = r; }); } catch (e) {}
+    try { TTAPP = !!(await api('/rest/v1/rpc/tiktok_app_ready', { method: 'POST', body: '{}' })); } catch (e) {}
+    try { (await api('/rest/v1/settings?select=key,value&key=in.(tiktok_client_key,tiktok_audited)') || []).forEach(r => { if (r.key === 'tiktok_client_key') TTKEY = r.value || ''; else TTAUD = !!r.value; }); } catch (e) {}
+  }
+
+  // Review card: where this post goes, and TikTok's own posting options (TikTok requires them on
+  // screen before an automatic post: her TikTok name, who can see it with no default, interaction
+  // switches off by default, commercial content disclosure, and the music consent line).
+  function platHtml(p, mode) {
+    const on = p.platforms || [], md = ttMode(p.persona), m = model(p.persona) || {}, info = m.tiktok_info || {};
+    const chip = (k, l) => '<button class="small' + (on.includes(k) ? ' primary' : '') + '" data-a="plat" data-u="' + k + '" aria-pressed="' + on.includes(k) + '"' + (owner() ? '' : ' disabled title="The owner picks where it posts"') + '>' + (on.includes(k) ? '✓ ' : '+ ') + l + '</button>';
+    let h = '<div class="plat"><span class="muted">Post on</span>' + chip('instagram', 'Instagram') + chip('tiktok', 'TikTok') + '</div>';
+    if (!on.includes('tiktok') || mode !== 'review') return h;
+    if (md === 'manual' || !TT[p.persona]) return h + '<p class="muted" style="margin:6px 0 0">TikTok: after you approve, it waits in the <b>TikTok</b> tab for you to post by hand.</p>';
+    if (md === 'drafts') return h + '<p class="muted" style="margin:6px 0 0">TikTok: at post time it lands in her TikTok drafts. Open TikTok, switch on <b>AI-generated content</b>, and post.</p>';
+    const o = p.tt_opts || (p.sponsored ? { disclose: true, branded: true } : {}), reel = p.format === 'reel';
+    const opts = (info.privacy_options && info.privacy_options.length ? info.privacy_options : Object.keys(TT_PRIV));
+    const ck = (k, l, off) => '<label class="ck' + (off ? ' off' : '') + '"><input type="checkbox" data-tt="' + k + '"' + (o[k] && !off ? ' checked' : '') + (off ? ' disabled' : '') + '>' + l + (off ? ' (off in her TikTok settings)' : '') + '</label>';
+    h += '<div class="ttbox"><label>TikTok · posting as ' + esc(info.nickname || info.username || mname(p.persona)) + '</label>' +
+      '<label for="ttp-' + esc(p.id) + '" style="margin-top:4px">Who can see it</label><select id="ttp-' + esc(p.id) + '" data-tt="privacy"><option value="">Choose…</option>' +
+      opts.map(k => '<option value="' + k + '"' + (o.privacy === k ? ' selected' : '') + '>' + esc(TT_PRIV[k] || k) + '</option>').join('') + '</select>' +
+      ck('comment', 'Allow comments', info.comment_disabled) + (reel ? ck('duet', 'Allow Duet', info.duet_disabled) + ck('stitch', 'Allow Stitch', info.stitch_disabled) : '') +
+      ck('disclose', 'This promotes a brand, product or service', false) +
+      '<div data-ttbrand style="padding-left:30px;display:' + (o.disclose ? 'block' : 'none') + '">' + ck('your_brand', 'Your brand (shows "Promotional content")', false) + ck('branded', 'Branded content (shows "Paid partnership")', false) + '</div>' +
+      '<p class="muted" style="margin:8px 0 0;font-size:13px">By posting, you agree to TikTok\'s <a href="' + MUSIC_URL + '" target="_blank" rel="noopener">Music Usage Confirmation</a>' + (o.branded ? ' and <a href="' + BRAND_URL + '" target="_blank" rel="noopener">Branded Content Policy</a>' : '') + '. TikTok adds its small AI-generated tag. It can take a few minutes to show on her profile.</p></div>';
+    return h;
+  }
+  $app.addEventListener('change', e => {
+    const t = e.target.closest('[data-tt="disclose"]'); if (!t) return;
+    const box = t.closest('.ttbox').querySelector('[data-ttbrand]'); box.style.display = t.checked ? 'block' : 'none';
+  });
+  // null = no TikTok options on this card; false = something is missing (a toast says what).
+  function ttOpts(c, p) {
+    const box = c && c.querySelector('.ttbox'); if (!box) return null;
+    const v = k => { const el = box.querySelector('[data-tt="' + k + '"]'); return el ? (el.type === 'checkbox' ? el.checked && !el.disabled : el.value) : (k === 'privacy' ? '' : false); };
+    const o = { privacy: v('privacy'), comment: v('comment'), duet: v('duet'), stitch: v('stitch'), disclose: v('disclose'), your_brand: v('your_brand'), branded: v('branded') };
+    if (!o.privacy) { toast('Pick who can see it on TikTok'); return false; }
+    if (o.disclose && !o.your_brand && !o.branded) { toast('Tick Your brand or Branded content, or untick the promotion box'); return false; }
+    if (!o.disclose) { o.your_brand = false; o.branded = false; }
+    if ((o.branded || p.sponsored) && o.privacy === 'SELF_ONLY') { toast('Branded content can\'t be "Only me" on TikTok'); return false; }
+    return o;
+  }
+  function ttStatusHtml(p) {
+    const md = ttMode(p.persona), who = esc(mname(p.persona));
+    if (p.tt_status === 'in_drafts') return '<p><span class="chip warn">In her TikTok drafts</span></p><ol class="muted"><li>Open TikTok as <b>' + who + '</b> and tap the notification in your <b>Inbox</b> (or Profile > <b>Drafts</b>).</li><li>Tap <b>Next</b>, then <b>More options</b>, and switch on <b>AI-generated content</b>.</li><li>Tap <b>Post</b>. This page notices within the hour; or tap the button.</li></ol><div class="row"><button data-a="copycap">Copy caption</button><button class="primary" data-a="tiktokdone">Posted on TikTok</button></div>';
+    if (p.tt_status === 'sending') return '<p><span class="chip">TikTok is still processing it</span></p><p class="muted">Checked again every hour.</p>';
+    return '<p><span class="chip">' + (md === 'direct' ? 'Posts on TikTok by itself' : 'Goes to her TikTok drafts') + ' at ' + esc(when(p.scheduled_at)) + '</span></p>' + (!TT[p.persona] ? '<p class="muted">Her TikTok is not connected yet, so nothing can be sent. Connect it on her model page, or switch her TikTok to "By hand".</p>' : '');
+  }
+
+  // Model page: her TikTok connection and how posts reach it.
+  function ttCard(m) {
+    const t = TT[m.id], info = m.tiktok_info || {}, md = m.tiktok_mode || 'manual';
+    const opt = (v, l, dis) => '<option value="' + v + '"' + (md === v ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + l + '</option>';
+    return '<div class="card"><h2>TikTok</h2><p class="muted">Status: <b style="color:' + (t ? 'var(--accent)' : 'var(--bad)') + '">' + (t ? 'connected' + (info.username ? ' as @' + esc(info.username) : '') : 'not connected') + '</b>' +
+      (t && t.expires ? '. Sign-in lasts until ' + esc(new Date(t.expires).toLocaleDateString()) + ' and renews by itself while the daily runs work.' : '.') + '</p>' +
+      '<label for="ttmode">How posts reach her TikTok</label><select id="ttmode">' + opt('manual', 'By hand: download from the TikTok tab') + opt('drafts', 'Send to her TikTok drafts (you tap Post)') + opt('direct', 'Post automatically' + (TTAUD ? '' : ' (after TikTok approves the app)'), !TTAUD) + '</select>' +
+      (md === 'direct' && !TTAUD ? '<p class="muted">Until TikTok approves the app, posts go to her drafts instead.</p>' : '') +
+      '<div class="row">' + (TTAPP && TTKEY ? '<button class="' + (t ? '' : 'primary') + '" id="ttconnect">' + (t ? 'Connect again' : 'Connect TikTok') + '</button>' : '<button data-go="run">Set up the TikTok app first (Run tab)</button>') + '</div></div>';
+  }
+  function ttCardWire(m) {
+    const sel = $('ttmode'); if (sel) sel.onchange = async function () { try { await updateModel(m.id, { tiktok_mode: this.value }); toast('Saved'); render(); } catch (e) { toast(LEGACY ? 'Run the database update first.' : 'Failed: ' + String(e.message).slice(0, 80)); } };
+    const b = $('ttconnect'); if (b) b.onclick = () => {
+      const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      save('hub-tt', { state: st, persona: m.id, at: Date.now() });
+      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: TTKEY, scope: 'user.info.basic,video.upload,video.publish', response_type: 'code', redirect_uri: PAGE, state: st }).toString();
+    };
+  }
+  // Back from TikTok's sign-in page: ?code=…&state=…
+  let ttReturn = null;
+  (() => {
+    const q = new URLSearchParams(location.search), pend = load('hub-tt');
+    if (!pend || !q.get('state') || q.get('state') !== pend.state) return;
+    ttReturn = { code: q.get('code'), error: q.get('error_description') || q.get('error'), persona: pend.persona };
+    save('hub-tt', null);
+    history.replaceState(null, '', location.pathname);
+  })();
+  async function finishTikTok() {
+    const r = ttReturn; ttReturn = null;
+    setState({ tab: 'models', page: 'model:' + r.persona, model: r.persona });
+    if (r.error || !r.code) { toast('TikTok sign-in cancelled' + (r.error ? ': ' + r.error : '')); return render(); }
+    $app.innerHTML = '<p class="empty">Connecting TikTok…</p>';
+    try {
+      const out = await api('/functions/v1/tiktok-connect', { method: 'POST', body: JSON.stringify({ persona: r.persona, code: r.code, redirect_uri: PAGE }) });
+      await loadModels(); toast('TikTok connected' + (out && out.username ? ' as @' + out.username : ''));
+    } catch (e) { toast('Could not connect TikTok: ' + String(e.message).slice(0, 120)); }
+    render();
+  }
+
+  // Run tab: the one TikTok app every model uses.
+  function ttAppCard() {
+    return '<div class="card"><h2>TikTok app</h2><p class="muted">One app for all models. Status: <b style="color:' + (TTAPP && TTKEY ? 'var(--accent)' : 'var(--bad)') + '">' + (TTAPP && TTKEY ? 'keys saved' : 'not set up') + '</b>' + (TTAUD ? ' · approved for automatic posting' : '') + '. The secret is saved where only the pipeline can read it.</p>' +
+      '<label for="ttck">Client key</label><input id="ttck" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="aw…" value="' + esc(TTKEY) + '">' +
+      '<label for="ttcs">Client secret</label><input id="ttcs" type="password" autocomplete="off" placeholder="' + (TTAPP ? 'saved (paste to replace)' : '') + '">' +
+      '<div class="row"><button class="primary small" id="ttsave">Save keys</button><a class="btn small" href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">TikTok for Developers</a><a class="btn small" href="' + GH + '/blob/main/docs/TIKTOK.md" target="_blank" rel="noopener">Setup guide</a></div>' +
+      '<label for="ttverify">Photo posts: TikTok\'s verification file</label><p class="muted" style="margin:0 0 6px">TikTok gives you a small .txt file to prove the photo links are ours. Pick it here and it is put in the right place.</p><input id="ttverify" type="file" accept=".txt,text/plain">' +
+      '<div class="toggle"><div><b>TikTok approved the app</b><div class="muted">Switch on only after TikTok emails that the Content Posting audit passed. Until then posts go to drafts.</div></div><button class="switch' + (TTAUD ? ' on' : '') + '" id="ttaud" aria-label="TikTok approved the app"></button></div></div>';
+  }
+  function ttAppWire() {
+    const sv = $('ttsave'); if (!sv) return;
+    sv.onclick = async () => {
+      const k = $('ttck').value.trim(), sc = $('ttcs').value.trim();
+      if (!k && !sc) return toast('Paste the client key and secret');
+      try { await api('/rest/v1/rpc/set_tiktok_app', { method: 'POST', body: JSON.stringify({ p_client_key: k, p_client_secret: sc }) }); await loadTikTok(); toast('Saved'); render(); }
+      catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
+    };
+    $('ttaud').onclick = async function () {
+      const v = !this.classList.contains('on');
+      if (v && !confirm('Only switch this on after TikTok has approved the app for public posts. Continue?')) return;
+      try { await setGlobal('tiktok_audited', v); TTAUD = v; toast('Saved'); render(); } catch (e) { toast('Failed'); }
+    };
+    $('ttverify').onchange = async function () {
+      const f = this.files && this.files[0]; if (!f) return;
+      if (!/^[\w.-]+\.txt$/.test(f.name) || f.size > 10000) return toast('That does not look like TikTok\'s .txt file');
+      try {
+        const t = await token();
+        const r = await fetch(cfg.url + '/storage/v1/object/media/' + encodeURIComponent(f.name), { method: 'POST', headers: { apikey: cfg.key, Authorization: 'Bearer ' + t, 'Content-Type': 'text/plain', 'x-upsert': 'true' }, body: await f.text() });
+        if (!r.ok) throw new Error(await r.text());
+        prompt('Uploaded. Back in TikTok, verify this URL prefix:', cfg.url + '/storage/v1/object/public/media/');
+      } catch (e) { toast('Upload failed: ' + String(e.message).slice(0, 80)); }
+    };
+  }
+
   // ---------- Models ----------
   async function modelsView() {
     if (state.page === 'add') return addModelView();
@@ -745,12 +901,13 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
         const ig = IG[m.id] || (m.id === 'mara' && IG[m.id] !== false);
         h += '<div class="card"><button class="mcard" data-go="model:' + esc(m.id) + '" style="border:0;padding:0;margin:0 0 10px">' + av(m) + '<span class="t"><b style="font-size:17px">' + esc(m.name) + '</b><span>' + esc([info[i].city, info[i].niche].filter(Boolean).join(' · ').slice(0, 80)) + '</span></span></button>' +
           '<div class="kv"><span>Instagram</span><b style="color:' + (ig ? 'var(--accent)' : 'var(--bad)') + '">' + (ig ? 'Connected' : 'Not connected') + '</b></div>' +
+          '<div class="kv"><span>TikTok</span><b style="color:' + (TT[m.id] ? 'var(--accent)' : 'var(--muted)') + '">' + esc(ttLabel(m)) + '</b></div>' +
           '<div class="kv"><span>Queued posts</span><b>' + sums[i] + '</b></div>' +
           '<div class="toggle"><b>Model on</b><button class="switch' + (m.active ? ' on' : '') + '" data-mset="' + esc(m.id) + ':active" aria-label="Model on"></button></div>' +
           '<div class="toggle"><b>Posting</b><button class="switch' + (!m.paused ? ' on' : '') + '" data-mset="' + esc(m.id) + ':paused" aria-label="Posting"></button></div>' +
           '<div class="row"><button class="small" data-go="model:' + esc(m.id) + '">Open</button></div></div>';
       });
-      h += '</div><p class="muted">Each model has her own face, calendar, Instagram login and switches. Keep a separate email and phone number for each account, and add new models a week or more apart.</p>';
+      h += '</div><p class="muted">Each model has her own face, calendar, Instagram and TikTok logins and switches. Keep a separate email and phone number for each account, and add new models a week or more apart.</p>';
       $app.innerHTML = h;
     } catch (e) { fail(e); }
   }
@@ -782,7 +939,16 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
         'In the app: <b>Instagram</b> > <b>API setup with Instagram login</b> > <b>Add account</b>, and log in as her. If asked, accept the tester invite in Instagram (Settings > Website permissions > Apps and websites).',
         'Click <b>Generate token</b> next to her account. Copy the token and her Instagram user ID.',
         'Paste both in the <b>Connect Instagram</b> box on this page. They are saved where only the pipeline can read them.'], links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
-      { id: 'tiktok', title: 'TikTok account', steps: ['In the TikTok app: <b>Profile</b> > your name > <b>Add account</b>. Use her bio.', 'Use it by hand for a few days before posting.', 'Each day, open the <b>TikTok</b> tab here, download, post in the app with <b>AI-generated content</b> on, then tap <b>Posted on TikTok</b>.'] },
+      { id: 'tiktok', title: 'TikTok account (warm it up by hand)', steps: [
+        'In the TikTok app: <b>Profile</b> > your name at the top > <b>Add account</b> > <b>Sign up</b>. Use her own email (for example a +' + esc(m.id) + ' Gmail alias), never another model\'s.',
+        'Profile > <b>Edit profile</b>: her name, photo and bio from her profile (it says she is AI-generated).',
+        'Menu (☰) > <b>Settings and privacy</b> > <b>Account</b> > <b>Switch to Business account</b> is not needed; keep it a normal (personal) public account so music and the AI label work.',
+        'For 7 to 14 days use it like a person: watch videos in her niche, like and comment a little, post 2 or 3 videos by hand with <b>AI-generated content</b> switched on (More options). No bots, no bought followers, no VPN.',
+        'Never upload a video that still shows another app\'s watermark. The pipeline always sends the clean original.'] },
+      { id: 'tiktok_api', title: 'Connect her TikTok to the pipeline', auto: () => !!TT[m.id], steps: [
+        'Once only, for all models: set up the TikTok app (Run tab > <b>TikTok app</b>, the guide is linked there).',
+        'On this page, in the <b>TikTok</b> card, tap <b>Connect TikTok</b>. TikTok opens: log in as her (or tap her account if the app offers it) and tap <b>Authorize</b>. You land back here.',
+        'Pick how posts reach her TikTok. Start with <b>Send to her drafts</b>: each post lands in her TikTok inbox, you switch on <b>AI-generated content</b> and post. After TikTok approves the app you can switch to <b>Post automatically</b>.'], go: 'run' },
       isMara ? { id: 'calendar', title: 'Load her 30-day calendar', auto: c => c.posts > 0, steps: ['Run tab > <b>Load the 30-day calendar</b> for Mara with the first posting day. Only once.', 'Then run <b>Make images and videos</b> to get the first two days now.'], go: 'run' }
         : { id: 'calendar', title: 'Switch her on and plan her first week', auto: c => c.posts > 0, steps: ['When her Instagram is warmed up and connected, switch <b>Model on</b> below.', 'Run tab > pick her > <b>Plan next week</b>. Claude writes her first 7 days.', 'Then run <b>Make images and videos</b> for her.'], go: 'run' },
       { id: 'first', title: 'Approve her first post', auto: c => c.approvedEver > 0, steps: ['Review tab: check the images and caption, then <b>Approve</b>.', 'For the first month approve every post. When about 9 in 10 need no edits, turn on Autopilot for her.'], go: 'review' }
@@ -817,6 +983,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
         '<label for="iguid">Instagram user ID</label><input id="iguid" inputmode="numeric" autocomplete="off" placeholder="1784…">' +
         '<label for="igtok">Access token</label><input id="igtok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="IG…">' +
         '<div class="row"><button class="primary" id="saveig">Save login</button></div></div>';
+      h += ttCard(m);
       h += '</div><div><div class="card"><div class="wf"><h2>Setup</h2><span class="muted">' + done + ' of ' + S.length + '</span></div><div class="bar"><i style="width:' + Math.round(done / S.length * 100) + '%"></i></div>';
       S.forEach((st, i) => {
         const d = isDone(st, c);
@@ -828,6 +995,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       });
       h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li><li><a href="#" data-go="portfolio:' + esc(id) + '">Her background and portfolio</a></li><li><a href="#" data-go="photos:' + esc(id) + '"><b>Save her photos to this device</b></a></li></ul></div>' + costCard(await devCost(id)) + '</div></div>';
       $app.innerHTML = h;
+      ttCardWire(m);
       $('minq').onchange = async function () { try { await updateModel(id, { min_qa_score: Math.max(1, Math.min(10, +this.value || 8)) }); toast('Saved'); } catch (e) { toast('Failed'); } };
       $('saveig').onclick = async () => {
         const uid = $('iguid').value.trim(), tok = $('igtok').value.trim();
@@ -1042,8 +1210,8 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     let runs = [];
     try { runs = await recentRuns(); } catch (e) {}
     const lr = latestByFile(runs), gp = await globalPaused();
-    const who = cur() === 'all' ? 'every model that is on' : mname(cur());
-    let h = '<div class="cols2"><div><div class="card"><p class="muted" style="margin:0">Runs below are for <b>' + esc(who) + '</b>. ' + (ghToken ? 'Run now starts it right here.' : 'Each button opens GitHub: tap <b>Run workflow</b>' + (cur() !== 'all' ? ', type <code>' + esc(cur()) + '</code> in the model box,' : '') + ' then the green <b>Run workflow</b>.') + '</p></div>';
+    const runFor = cur() === 'all' ? 'every model that is on' : mname(cur());
+    let h = '<div class="cols2"><div><div class="card"><p class="muted" style="margin:0">Runs below are for <b>' + esc(runFor) + '</b>. ' + (ghToken ? 'Run now starts it right here.' : 'Each button opens GitHub: tap <b>Run workflow</b>' + (cur() !== 'all' ? ', type <code>' + esc(cur()) + '</code> in the model box,' : '') + ' then the green <b>Run workflow</b>.') + '</p></div>';
     WORKFLOWS.filter(w => w.file !== 'new-model.yml' && w.file !== 'board.yml' && w.file !== 'portfolio.yml' && !(w.file === 'seed.yml' && cur() !== 'mara')).forEach(w => {
       const r = lr[w.file];
       h += '<div class="card" data-wf="' + w.file + '"><div class="wf"><h2>' + esc(w.name) + '</h2>' + runChip(r) + '</div><p class="muted" style="margin:0">' + esc(w.when) + (r ? ' · last run ' + ago(r.created_at) : '') + '</p><p style="margin:8px 0 0">' + esc(w.help) + '</p>';
@@ -1053,17 +1221,19 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     });
     h += '</div><div><div class="card"><h2>Safety</h2>' +
       '<div class="toggle"><div><b>Pause everything</b><div class="muted">Nothing posts for any model while this is on.</div></div><button class="switch' + (gp ? ' on' : '') + '" id="gpause" aria-label="Pause everything"></button></div>' +
-      '<div class="kv"><span>AI label on every Instagram post</span><b style="color:var(--accent)">Always</b></div><div class="kv"><span>Autopilot skips sponsored and flagged posts</span><b style="color:var(--accent)">Always</b></div></div>';
+      '<div class="kv"><span>AI label on every Instagram post</span><b style="color:var(--accent)">Always</b></div><div class="kv"><span>AI label on every TikTok post</span><b style="color:var(--accent)">Always</b></div><div class="kv"><span>AI tag in captions</span><b>Last word, after the hashtags</b></div><div class="kv"><span>Autopilot skips sponsored and flagged posts</span><b style="color:var(--accent)">Always</b></div></div>';
+    h += ttAppCard();
     h += '<div class="card"><h2>One-tap buttons (optional)</h2>' + (ghToken ? '<p><span class="chip good">On for this device</span></p><p class="muted">Run now buttons and the Add a model wizard start workflows right here.</p><button class="danger small" id="forget">Remove token</button>' :
       '<p class="muted">With a GitHub token, Run now buttons and the Add a model wizard start workflows right here. The token stays on this device only and can only run workflows in this one repo.</p><ol>' +
       '<li>Tap <b>Make a token</b> and sign in to GitHub.</li><li>Token name <code>Model Hub</code>, expiration <b>90 days</b>.</li><li>Repository access: <b>Only select repositories</b> > <code>influencer-pipeline</code>.</li>' +
       '<li>Permissions > Repository permissions: <b>Actions</b> = <b>Read and write</b>, and <b>Contents</b> = <b>Read-only</b>.</li><li>Tap <b>Generate token</b>, copy it, paste it here.</li></ol>' +
       '<a class="btn small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a><label for="tok">Paste token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="primary small" id="savetok">Save on this device</button></div>') + '</div>';
-    h += '<div class="card"><h2>Links</h2><ul class="list">' + [['GitHub Actions (every run)', GH + '/actions'], ['GitHub Secrets', GH + '/settings/secrets/actions'], ['Supabase project', SB], ['Supabase email templates', SB + '/auth/templates'], ['Meta for Developers', 'https://developers.facebook.com/apps/'], ['Google AI billing', 'https://console.cloud.google.com/billing'], ['Claude console billing', 'https://console.anthropic.com/settings/billing']].map(([l, u]) => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a></li>').join('') + '</ul></div>';
+    h += '<div class="card"><h2>Links</h2><ul class="list">' + [['GitHub Actions (every run)', GH + '/actions'], ['GitHub Secrets', GH + '/settings/secrets/actions'], ['Supabase project', SB], ['Supabase email templates', SB + '/auth/templates'], ['Meta for Developers', 'https://developers.facebook.com/apps/'], ['TikTok for Developers', 'https://developers.tiktok.com/apps/'], ['Google AI billing', 'https://console.cloud.google.com/billing'], ['Claude console billing', 'https://console.anthropic.com/settings/billing']].map(([l, u]) => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a></li>').join('') + '</ul></div>';
     h += '<div class="card"><h2>Account</h2><p>Signed in as <b>' + esc(who()) + '</b></p><p class="muted">Set a password to sign in on other devices without an email code. At least 8 characters.</p><label for="newpw">New password</label><input id="newpw" type="password" autocomplete="new-password"><div class="row"><button class="primary small" id="setpw">Save password</button><button class="small" id="out">Sign out</button></div></div></div></div>';
     $app.innerHTML = h;
     $('gpause').onclick = async function () { const v = !this.classList.contains('on'); try { await setGlobal('paused', v); toast(v ? 'Everything paused' : 'Posting back on'); runView(); } catch (e) { toast('Failed'); } };
     $('out').onclick = signOut;
+    ttAppWire();
     $('setpw').onclick = async () => {
       const pw = $('newpw').value; if (pw.length < 8) return toast('Use at least 8 characters');
       try { await api('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: pw }) }); $('newpw').value = ''; toast('Password saved'); }
@@ -1498,6 +1668,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     try { await Promise.all([loadModels(), loadEmail()]); } catch (e) { if (!auth) return signInView(); return fail(e); }
     if (load('hub-log-signin')) { save('hub-log-signin', null); if (ROLE !== 'none') logEvent('Signed in', null, device()); }
     if (QS.get('tab')) { setState({ tab: QS.get('tab'), page: null, rsub: QS.get('tab') === 'review' ? 'review' : state.rsub }); history.replaceState(null, '', location.pathname); }
+    if (ttReturn) return finishTikTok();
     render();
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
