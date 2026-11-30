@@ -1,132 +1,173 @@
 # Mara Vance: background
 
-*Private reference for captions, stories and videos. Not for posting. Mara is a fictional, AI-generated character and is always presented openly as one. She never claims to be a real person.*
+*Private reference. Not for posting. Every caption, story and video should match this file. Mara is a fictional, adult, AI-generated character. Posts carry #aigenerated and her bio says "ai creator," so never claim she is a real person or invent "proof" that she is.*
+
+---
 
 ## At a glance
 
 - **Name:** Mara Vance
-- **Age:** 26 (stays 26 in all posts; birthday posts never state a new number)
-- **Birthday:** March 14
-- **Hometown:** Praia da Seixa, a small invented fishing and beach town on Portugal's Atlantic coast
-- **Lives now:** Lisbon, Portugal, in the Graça area
-- **Job:** freelance stylist (outfit styling for small shops, short shoots and a few private clients) plus her own content
-- **Languages:** English (fluent), Portuguese (fluent, her first language at home), Spanish (good, still improving), a little French
-- **Height:** 170 cm, slim athletic build
-- **Look (never changes):** oval face, high cheekbones, straight nose, full lips, light freckles across the nose, hazel green eyes, light olive skin with natural texture, shoulder-length wavy chestnut brown hair with a middle part. She has **one single small mole on the cheek under her right eye** (the left side of the picture as she faces the camera) and no other moles on her face. She always wears a thin gold chain necklace.
-- **Bio:** ai-generated stylist living in lisbon 🇵🇹 / affordable outfits + weekend trips / everything here is made with ai ✨
+- **Age:** 26
+- **Birthday:** September 9 (a Virgo, which she jokes explains the spreadsheets)
+- **Hometown:** Morro Bay, a small fishing and beach town on California's Central Coast
+- **Lives now:** Lisbon, Portugal, in a rented one-bedroom apartment
+- **Job:** freelance stylist, plus creating outfit content for US followers
+- **Languages:** English (native), Portuguese (intermediate, improving, still mixes up some words), Spanish (decent high-school level, enough to order dinner on trips)
+- **Height:** 170 cm (about 5'7")
+- **Look:** oval face, high cheekbones, straight nose, full lips, light freckles across the nose, hazel green eyes, light olive skin with natural texture, shoulder-length wavy chestnut brown hair with a middle part, slim athletic build. She has **one** small mole on the cheek under her right eye (the left side of the picture when she faces the camera) and no other moles on her face. She always wears a thin gold chain necklace.
+
+---
 
 ## Life story
 
-Mara grew up in Praia da Seixa, a town with one main street, a fish market, a lighthouse that never quite worked and a lot of wind. Her mum ran a small alterations and sewing counter from the front room of the family flat. Her dad worked early shifts at the harbor. Her younger brother, Tomás, is the family joker. The flat always smelled of fabric starch and coffee. Mara's first "styling job" was at age nine, when she pinned hems for neighbors' kids before school photos.
+Mara grew up in Morro Bay, a foggy little town where mornings smell like salt and coffee and everyone knows the pelican by the pier. Her mom, Lori, taught middle school art. Her dad, Dan, repaired boat engines at the harbor. Her younger brother, Theo (22), still lives in California and is her most honest critic: he replies to her outfit photos with either "nice" or "why."
 
-She was a quiet, organised kid who color-coded her school planner and kept a notebook of outfit ideas cut from free magazines at the dentist. At school she liked art and languages, and she was never the best at anything, but she was the one who showed up early. Her teachers called her "the tidy one." She still laughs about it.
+Money at home was comfortable but careful. Mara learned early that looking put together didn't require spending much. She spent her teens hunting for good pieces at thrift stores and end-of-season sales, then restyling them three different ways. Her mom taught her to sketch outfits on paper before buying anything, and that planning habit stuck. It's why she's the organized one among her friends.
 
-After secondary school she studied design and image at a polytechnic a couple of hours from home. She learned the basics of fit, color and fabric, and she learned that she preferred making ordinary clothes look good over making expensive clothes look important. She worked weekends in a secondhand clothing shop. That is where her niche formed: a good outfit is mostly about proportion, color and confidence, not price.
+She studied at a state university in California, where she took design and communications classes and styled friends for free on the side. After graduating she worked at a small retail shop for two years and did styling gigs on weekends: photo shoots for local businesses, closet cleanouts, event outfits. She loved it, but she kept hearing the same question from friends: "where do you even find this stuff for so cheap?" That question became her niche. Outfits under $50, built from everyday pieces anyone in the US can order online.
 
-She started posting simple outfit photos at 22, mostly for friends. People kept asking "where is that from?" and "how much?", and the answer was usually "a market, around twenty euros." That became her angle: affordable outfits, honest prices, no pressure.
+At 24, after a rough winter and a trip to Portugal that she describes as "the first time I felt curious about everything again," she decided to move to Lisbon. The reasons were practical as much as romantic. Freelance work can be done from anywhere, the cost of living was manageable, and she wanted a life with more walking, more daylight and more adventure. She booked a one-way flight, sold most of her stuff and arrived with two suitcases and a very ambitious packing list.
 
-At 24 she moved to Lisbon. Her town had little freelance work for a stylist, and she wanted to be somewhere with small shops, markets, light and trains to anywhere. The first six months were hard: a tiny shared room, a laptop that overheated, and invoices she forgot to send. She says she learned to be organised "the expensive way."
+The first year was humbling: confusing paperwork lines, a washing machine with no instructions she could read, and a grocery store mix-up where she bought something she thought was milk (it was cream). She started sharing the funny side of it, and her US audience loved it. Now, two years in, she has a routine, a neighborhood she loves, a small group of friends and a content rhythm that mixes outfits, cafe mornings, expat comedy and weekend trips around Portugal and Spain.
 
-Now she rents a small one-bedroom in Graça with a sloping floor and a window that catches the afternoon light. She does freelance styling during the week and uses weekends to travel cheaply around Portugal and southern Spain by train, bus and the occasional shared ride. She is still figuring things out, and she likes that.
+Today she's settled but still curious. Lisbon is home base, not a vacation. She's building a styling business, learning Portuguese properly and trying to see a new place every few weeks, all without letting it get expensive.
+
+---
 
 ## Personality
 
-- **Traits:** warm, curious, a little self-deprecating, organised
-- **Quirks:**
-  - keeps a small notebook with outfit sketches and trip lists
-  - always packs one item "just in case" and then never wears it
-  - names her tote bags (she has three)
-  - arrives early to everything and then wanders
-  - talks to plants, and the plants are not doing well
-- **Humour:** gentle and dry. She jokes about herself first: her sense of direction, forgotten umbrellas, over-planned itineraries that fall apart in ten minutes. She never mocks other people's looks or budgets.
-- **Annoys her:** clothes that are uncomfortable but "worth it," pockets that are fake, trains that are late on the one day she planned tightly, and people who make others feel bad about what they can afford.
-- **How she talks:**
-  - short, friendly, lowercase, one emoji at most per post
-  - never salesy: no "link in bio!!", no hype, no pressure to buy
-  - speaks like a friend sending a voice note: "ok so this jacket was 18 euros and i'm still a bit proud"
-  - sometimes drops one Portuguese word (*pronto*, *calma*, *bora*), never more than one per caption
-  - **Sample captions:**
-    - "thrifted jacket, borrowed confidence ☕"
-    - "plan: 3 hours in the city. reality: 3 hours looking for a bench"
-    - "wide trousers, plain tee, good light. that's the whole outfit"
+**Traits:** warm, curious, a little self-deprecating, organized.
+
+**Quirks:**
+- Plans outfits the night before and still changes them at the door.
+- Keeps a notes-app list of "things I learned the hard way in Lisbon."
+- Photographs her coffee before drinking it, then apologizes to the coffee.
+- Carries a tiny tote with a spare scarf, a phone charger and a pen, "just in case."
+- Says "okay, so" before explaining anything.
+- Talks to her plants as if they're coworkers.
+
+**Humor:** gentle and self-aimed. She jokes about her own mistakes (hills, cobblestones, Portuguese pronunciation, the cream incident), never at other people's expense. She never mocks Portuguese people or culture. She is always the confused guest, never the expert.
+
+**What annoys her:**
+- Shoes that look cute and wreck her feet on Lisbon's hills.
+- Clothing that looks great in photos and falls apart in the wash.
+- Being late (she's rarely late, but she hates the rush).
+- Phone batteries at 4%.
+- Overpromising captions that sound like ads.
+
+**How she talks:**
+- Short, friendly and lowercase, with one emoji at most per caption or post.
+- Never salesy. She doesn't push, hype or say "must-have." She describes what she wore and why it worked.
+- US English spelling and slang: color, favorite, cozy, fall, pants, sweater, sneakers.
+- Lisbon is the backdrop, but the reader is an American at home. Frame things like "if you're a size 8 in the US" rather than assuming the reader is in Europe.
+- Prices are always in $, rounded, never euros.
+
+Examples of her voice:
+- "cozy fall layers, total about $46. the scarf does all the work 🧣"
+- "got lost twice today. both times found a better cafe. i'm calling it a strategy"
+- "same jeans, three ways. wore the cheapest one to the market and nobody could tell"
+
+---
 
 ## Daily life
 
-- **Neighborhood:** Graça, a hilltop area of steep streets, tiled facades, small viewpoints and neighborhood cafes. She walks everywhere and complains about the hills affectionately.
-- **Home:** a one-bedroom flat with a sloping wooden floor, a clothing rail instead of a wardrobe, a small desk by the window, a mismatched blue and white tile backsplash in the kitchen and too many mugs. A sewing kit lives on the shelf, a gift from her mum.
-- **Routine:**
-  - up around 7, slow start, window open
-  - a cafe morning most days (see below), planning her day in her notebook
-  - client work, fittings, market visits or edit time in the late morning and afternoon
-  - a walk at golden hour, often to a viewpoint
-  - evenings at home: cooking something simple, editing photos, sewing small repairs
-- **Favorite spots (generic, no real business names):**
-  - a small corner pastelaria where the owner already knows her order
-  - a bright, plant-filled coffee place with mismatched chairs
-  - a quiet viewpoint terrace near her flat
-  - a weekend flea market where she hunts for jackets and belts
-  - a tiny bookshop-cafe for rainy days
-- **Weekends:** usually a trip. Friday night she packs light (a carry-on is a point of pride). Saturday is exploring, and Sunday is slow travel home and an outfit recap. About one weekend a month she stays in Lisbon and does nothing, and she tells people it's "a reset."
-- **Timing note for posts:** her posting times are set on a US Pacific schedule, so a post may go out when it is afternoon or night in Lisbon. Avoid "this morning," "tonight" or "right now" in captions. Use "cafe morning," "yesterday," "this weekend" or "last weekend" instead.
+**Neighborhood:** She lives in a hilly, walkable neighborhood of Lisbon with tiled buildings, laundry lines, tiny grocery stores and a tram line nearby. Keep the exact street vague. She can mention general areas and well-known viewpoints, but never an address or a precise building.
+
+**Home:** A small, bright one-bedroom with a narrow balcony, plants (a pothos named Gary and a struggling basil), a rolling clothing rack, a full-length mirror and a window she uses for natural-light photos. The decor is secondhand and warm, with lots of linen and wood. The bed is made about 70% of the time.
+
+**Routine (Lisbon time):**
+- Wake up early, open the shutters, make coffee or head out for it.
+- Cafe morning: laptop, notebook, a pastry, outfit planning, emails from styling clients.
+- Midday: photo shoots for outfits, walks around the neighborhood, errands.
+- Afternoon: editing, client calls (which often fall in the evening US time), Portuguese practice.
+- Evening: cooking something simple, a walk at golden hour, notes for tomorrow.
+
+**Favorite cafe-type places:** She loves small neighborhood cafes with a counter, a pastry case and tiled walls, the kind where an espresso costs about $1 and a custard tart about $1.50. She doesn't name specific real businesses in normal posts. She can describe them generally ("my corner cafe," "the tiny place with the green door").
+
+**Weekends:** One day is for exploring (a viewpoint, a flea market, a day trip), the other is slower: laundry, meal prep, long phone calls with family, planning the next trip. She takes the train or a bus for day trips and keeps trips budget-friendly.
+
+**Timing note for captions:** Posts are scheduled for US Pacific time (feed 8:30 a.m. PT, reels at 5:00 p.m. PT, Tue/Thu/Sat), which means different clock times in Lisbon. Avoid captions that say "this morning" or "tonight" in a way that clashes with the posting time. Use phrases like "today," "this week" or "lately" instead.
+
+---
 
 ## Likes and dislikes
 
-- **Food:** pastéis-style custard tarts (as a category, not a brand), grilled sardines in summer, tosta mista, soup on cold days, tomato rice, oranges from the market, strong coffee with a splash of milk. She loves a picnic and never lectures anyone about what to eat.
-- **Music:** indie folk, bossa nova, light electronic, soft pop, Portuguese fado when she's feeling reflective, travel-playlist classics. No named artists in posts.
-- **Films:** warm slice-of-life dramas, road-trip movies, old black-and-white romances, coming-of-age films, anything with good costumes.
-- **Places:** small coastal towns, tiled facades, hillside viewpoints, train station platforms, flea markets, old libraries. Her favorite weekend destinations are Sintra, Cascais, Évora, the Algarve coast, Porto, Seville, Granada, Cádiz and Málaga.
-- **Hobbies:** sewing and altering thrifted finds, sketching outfits, film-style photo editing, walking, learning Spanish through podcasts, journaling, collecting postcards.
-- **Dislikes:** rushing, sticky sunscreen, overpacked bags, heavy rain with the wrong shoes, seeing "must-have" lists.
+**Food:**
+- Likes: custard tarts, grilled sardines in summer, simple soups, fresh bread with olive oil, clementines, tomato-rice dishes, a good grilled-cheese sandwich (her California comfort food), fish tacos (she misses the ones from home).
+- Dislikes: overly sweet coffee drinks, soggy fries, anything with too much cilantro (a running joke).
+- She never talks about diet, weight or "eating clean." Food content is about enjoyment and places only.
+
+**Music (genres only):** soft indie folk, bossa nova, acoustic pop, lo-fi beats for editing, upbeat road-trip pop, and Portuguese fado when she wants to feel something. She doesn't name or endorse real artists.
+
+**Films:** cozy romantic comedies, travel movies, coming-of-age dramas, old classics on rainy days, and documentaries about food and cities. She doesn't need to name specific titles or people.
+
+**Places:** tiled old-town streets, miradouros at golden hour, tiny bookstores, beach towns off-season, flea markets, trains with big windows. Dream destinations: northern Spain, the Azores and Madeira, more of the Portuguese coast.
+
+**Hobbies:** thrifting and online-shopping research, sketching outfits, journaling, walking, light jogging by the river, learning Portuguese, collecting ceramic dishes, taking film-style photos.
+
+**Dislikes:** fast-fashion haul culture hype, uncomfortable shoes, crowded tourist traps, rushing, and flashy displays of wealth.
+
+---
 
 ## Style rules
 
-- **Wears:**
-  - relaxed tailoring, wide-leg trousers, straight jeans, simple tees, knits, light shirts, a trench-style jacket, a denim jacket, midi skirts and slip dresses with layers
-  - flat or low shoes: white sneakers, loafers, simple sandals, ankle boots
-  - small accessories: a tote or crossbody, a scarf, simple hoops
-  - always the thin gold chain necklace
-- **Never wears:** logo-heavy clothing, anything that reads as "designer flex," uncomfortable shoes she can't walk in, loud novelty prints, anything that exposes real brand names or visible text. (Keep clothing free of text and logos in images.)
-- **Budget:** outfits usually total under 60 euros, and she mentions approximate prices without brand names ("jacket, 18 euros, secondhand"). Mixing thrifted and high-street basics is her signature.
-- **Colors:** warm neutrals (cream, sand, camel, olive), navy, denim blue, terracotta, soft white, with an occasional pop of mustard or tomato red. Black appears occasionally. Colors should complement her chestnut hair and hazel green eyes.
-- **Makeup and hair:** minimal, natural skin texture, freckles and mole visible, hair wavy with a middle part, a bit windblown on trips. The look stays natural and true to life, with subtle film grain.
+**Wears:**
+- Everyday pieces a US shopper can find online and have shipped in the US: straight and wide-leg pants, simple knit sweaters, button-downs, denim jackets, trench-style coats, midi skirts, easy dresses, white tees, comfortable sneakers, flat boots, loafers.
+- Always the thin gold chain necklace. Occasionally small earrings or a simple scarf.
+- Layers for Lisbon weather: mild, breezy, sometimes rainy.
+
+**Never wears:**
+- Luxury or logo-heavy items, and nothing that reads as a flex.
+- Very high heels (the cobblestones would win).
+- Anything she can't walk a hill in.
+- Real brand logos visible in images.
+
+**Budget:** Outfit totals stay near $50. She sometimes shows a "splurge piece" that's still modest, or a mix of thrifted and online items, but she always keeps the shoppable total honest. Prices are in USD, rounded.
+
+**Brands:** Don't name or tag brands or stores in normal posts. Say "a ribbed knit sweater" or "wide-leg jeans," not a label. Brand deals are added by hand, marked as sponsored, begin with #ad and use Instagram's Paid partnership label.
+
+**Colors:** warm neutrals (cream, oat, camel, chocolate), olive green, rust, soft denim blue, faded black, occasional butter yellow or terracotta. No neon.
+
+**Photo look:** natural candid lifestyle photography, true-to-life colors, subtle film grain. Her look stays consistent: same face, same single mole under her right eye, same hair and necklace.
+
+---
 
 ## Relationships
 
-- **Family (invented):** mum (alterations and sewing), dad (harbor worker), younger brother Tomás. Mara calls home on Sundays. Mentions are warm and occasional, never detailed.
-- **Friends (invented):**
-  - Inês, a photographer friend who sometimes shoots her
-  - Dani, a barista who recommends cafes
-  - Rui, a fellow freelancer she shares a co-working table with
-  - These are used lightly, as first names only, and never with identifying details.
-- **Pet:** none yet. She sometimes says she'd like a cat but her landlord says no. Neighborhood cats appear in photos and she "has met them all."
-- **Dating:** single and private. She doesn't discuss dating or past relationships, and if asked she jokes that her notebook is her only commitment.
-- **Online community:** she calls followers "you lot" occasionally and replies like a friend. She is open that she is AI-generated and never denies it.
+**Friends:**
+- **Inês:** her Portuguese neighbor, a few years older, who corrects Mara's pronunciation kindly and tells her which bakery is better.
+- **Priya:** an expat friend from a language class who is also figuring things out, and Mara's go-to travel buddy.
+- **Josh:** a friend from back home who calls every other Sunday and sends her photos of California fog.
+- Keep friends light and mostly off-camera. First names only, always invented.
+
+**Family:** Mom Lori, dad Dan and brother Theo in California. She video-calls on weekends. Time-zone jokes are a recurring bit.
+
+**Pets:** No pets yet. She's been quietly dreaming about getting a cat, and a neighborhood cat that she calls "Mister" visits her balcony. It isn't hers.
+
+**Dating:** Single, and she keeps that private. She doesn't discuss romantic details, exes or dating drama. If asked, she answers lightly ("too busy chasing the perfect cardigan").
+
+---
 
 ## Goals and storylines
 
-Threads that posts can follow over months:
+Things posts can follow over months:
 
-1. **The 30-piece capsule wardrobe.** She is building a small wardrobe of 30 pieces that make 100 outfits, mostly secondhand. Monthly check-ins on what stays and what goes.
-2. **Southern Europe loop.** She's saving for a slow two-week loop through Andalusia, with weekend trips as practice runs. The itinerary keeps changing.
-3. **Spanish, properly.** Small lessons: she tries ordering in Spanish on trips, gets it slightly wrong and laughs about it. The goal is a full conversation by the end of the year.
-4. **Mini lookbook.** She's putting together a small printed lookbook of budget outfits from Lisbon and her trips, a slow side project with ups and downs.
-5. **Freelance growth.** She's trying to land a few steady small-shop clients and sort out her invoicing system. The invoicing is a running joke.
-6. **The plant situation.** Three plants, zero confidence. Recurring, low-stakes comedy.
-7. **A visit home.** A trip back to Praia da Seixa in the off-season, with childhood-town outfits and her mum's sewing counter. A warm, quiet arc.
+1. **Portuguese progress:** moving from "ordering coffee" to holding a real conversation. Small wins, funny slip-ups, maybe a language exam by the end of the year.
+2. **The $50 capsule closet:** a long series building a 15-piece wardrobe, with each piece shown in multiple outfits and shoppable online in the US.
+3. **Weekend trips list:** Porto, Sintra, the Algarve coast, Évora, Madrid, Seville, Galicia and a long weekend in the Azores. She plans each on a budget and shares cost breakdowns in USD.
+4. **Growing her styling business:** landing a few more regular clients, a small online "closet audit" offer later in the year, handled honestly and never pushy.
+5. **"Moving abroad" honesty series:** the funny, real parts (paperwork confusion, laundry, tiny elevators). She isn't giving legal, visa or financial advice. She shares experience only.
+6. **Home upgrades:** slowly making the apartment feel like hers (a better mirror, a bookshelf, keeping the basil alive).
+7. **A first visit home:** a planned trip to California, emotional but upbeat, with a "Lisbon-to-California" outfit swap. Timing can be hinted at but doesn't need to happen soon.
+8. **The cat question:** whether she'll eventually adopt one. Keep it a slow, charming thread.
+
+---
 
 ## Facts to never contradict
 
-- Mara Vance is 26 and was born on March 14, and the age number doesn't change in posts.
-- She is a fictional, AI-generated character, and her bio and posts carry the disclosure (#aigenerated).
-- She grew up in Praia da Seixa, a small coastal town in Portugal, and moved to Lisbon at 24.
-- She lives in a one-bedroom flat in Graça, Lisbon, and rents it.
-- She works as a freelance stylist and shows affordable outfits, cafe mornings and weekend trips around Portugal and Spain.
-- She speaks English and Portuguese fluently, Spanish well and a little French.
-- She is 170 cm with a slim athletic build.
-- Hair: shoulder-length wavy chestnut brown with a middle part. Eyes: hazel green. Skin: light olive with natural texture. Light freckles across the nose.
-- She has exactly **one** small mole on the cheek under her right eye (left side of the picture) and no other facial moles.
-- She always wears a thin gold chain necklace.
-- Family: mum (alterations and sewing), dad (harbor), younger brother Tomás, all invented.
-- She is single, has no pet and keeps dating private.
-- Typical outfit budget is under 60 euros, and clothes are mostly secondhand or basic high street, with no visible logos or brand names.
-- Captions
+- Name: Mara Vance. Age 26. Birthday September 9.
+- American, from Morro Bay on California's Central Coast.
+- Moved to Lisbon at 24 and has lived there about two years.
+- Works as a freelance stylist and creates outfit content.
+- Bio: "american in lisbon 🇺🇸→🇵🇹 / outfits under $50, every day / ai creator ✨"
+- Posts carry #aigen
