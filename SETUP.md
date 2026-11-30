@@ -50,9 +50,10 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 5. Click **Generate token** for her account. Save it as `IG_ACCESS_TOKEN`. The same screen shows her Instagram user ID; save it as `IG_USER_ID`.
 6. Add both as repo secrets (step 5). The pipeline renews the token by itself every Monday.
 
-## 9. TikTok (5 min)
-1. Create her account: https://www.tiktok.com/signup and use the same bio.
-2. Nothing else to connect. Each day, open the approval page's **TikTok** tab, download the post, upload it in the TikTok app with **AI-generated content** switched on, then tap **Posted on TikTok**.
+## 9. TikTok (5 min, plus 30 min once for the TikTok app)
+1. Create her account: https://www.tiktok.com/signup and use the same bio. Warm it up by hand for 7 to 14 days.
+2. Simplest: each day, open the Model Hub's **TikTok** tab, download the post, upload it in the TikTok app with **AI-generated content** switched on, then tap **Posted on TikTok**.
+3. Less work: set up the TikTok app once and connect her, so posts land in her TikTok drafts by themselves. Screen-by-screen steps: [docs/TIKTOK.md](docs/TIKTOK.md).
 
 ## 10. Start
 1. Repo > **Actions** > **Load the 30-day calendar** > Run workflow, with the start date (for example `2026-12-01`).

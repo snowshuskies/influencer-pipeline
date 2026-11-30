@@ -1,7 +1,7 @@
 """The daily jobs: seed, plan, generate, publish, stats."""
 import json, datetime as dt
 from zoneinfo import ZoneInfo
-from . import gemini, llm, persona, store, instagram, board, costs
+from . import gemini, llm, persona, store, instagram, tiktok, board, costs
 from .config import MAX_ATTEMPTS, ROOT, get
 
 REEL_LOOKAHEAD_HOURS = int(get("REEL_LOOKAHEAD_HOURS", "168"))  # photo reels: 7 days ahead
@@ -171,21 +171,50 @@ def publish():
             qa = post.get("qa") or {}
             if qa.get("score", 0) >= min_score and not qa.get("problems"):
                 due.append(post)
+    # manual: you post it from the TikTok tab; drafts/direct: sent by the API once her TikTok is connected
+    tt = tiktok.mode() if tiktok.connected() else "manual"
     results = []
     for post in due:
-        if "instagram" not in post["platforms"]:
-            continue
+        want_ig = "instagram" in post["platforms"] and not post.get("ig_media_id")
+        want_tt = ("tiktok" in post["platforms"] and tt != "manual" and not post.get("tiktok_done")
+                   and not post.get("tt_publish_id"))
+        if not want_ig and not want_tt:
+            if "instagram" in post["platforms"] or tt != "manual":
+                store.update("posts", {"id": post["id"]}, {"status": "published"})
+            continue  # TikTok by hand only: it waits in the TikTok tab
         if post["format"] == "reel" and not has_video(post):
             store.update("posts", {"id": post["id"]}, {"error": "waiting for the laptop reel (run Make reels.bat)"})
             continue
         store.update("posts", {"id": post["id"]}, {"status": "publishing"})
-        try:
-            media_id, link = instagram.publish(post)
-            store.update("posts", {"id": post["id"]}, {"status": "published", "ig_media_id": media_id,
-                                                       "ig_permalink": link, "error": None})
-            results.append(link)
-        except Exception as e:
-            store.update("posts", {"id": post["id"]}, {"status": "failed", "error": str(e)[:1000]})
+        fields, errors = {}, []
+        if want_ig:
+            try:
+                media_id, link = instagram.publish(post)
+                fields.update({"ig_media_id": media_id, "ig_permalink": link})
+                results.append(link)
+            except Exception as e:
+                errors.append(f"Instagram: {e}")
+        if want_tt:
+            try:
+                pub_id, st, tt_post = tiktok.publish(post, tt)
+                fields.update({"tt_publish_id": pub_id, "tt_status": st, "tt_post_id": tt_post,
+                               "tiktok_done": st == "posted"})
+                results.append(f"tiktok:{st}")
+            except (Exception, SystemExit) as e:
+                fields["tt_status"] = "failed"
+                errors.append(f"TikTok: {e}")
+        fields.update({"status": "failed" if errors else "published",
+                       "error": " | ".join(errors)[:1000] if errors else None})
+        store.update("posts", {"id": post["id"]}, fields)
+    # TikTok sends still in progress, and drafts waiting in her inbox: did they go up?
+    if tt != "manual":
+        for post in store.select("posts", _mine() + "tt_status=in.(sending,in_drafts)&tiktok_done=is.false"):
+            try:
+                ch = tiktok.check(post)
+                if ch:
+                    store.update("posts", {"id": post["id"]}, ch)
+            except Exception as e:
+                print("TikTok check skipped:", e)
     return results
 
 
@@ -195,6 +224,12 @@ def stats():
             instagram.refresh_token()
         except Exception as e:
             print("token refresh failed:", e)
+    if tiktok.connected():  # keeps her TikTok sign-in fresh (it lasts a year) and her post options current
+        try:
+            tiktok.refresh()
+            tiktok.creator_info()
+        except Exception as e:
+            print("TikTok refresh failed:", e)
     try:  # follower count for the hub's growth plan (Money tab); never breaks the stats run
         n = instagram.followers()
         if n is not None:

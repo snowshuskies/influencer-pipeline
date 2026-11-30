@@ -87,9 +87,16 @@ def _wait(cid, timeout=600):
         time.sleep(5); waited += 5
 
 
+DISCLOSURE = ("#aigenerated", "#ai", "#aimodel", "#aiinfluencer", "#aiart")
+
+
 def caption(post):
-    tags = " ".join(post.get("hashtags") or [])
-    return f"{post['caption']}\n\n{tags}".strip()
+    """Caption, then hashtags, with the AI tag always the very last word: the platform's own AI
+    label does the real disclosure; the tag stays in the fine print, after "more"."""
+    tags = list(dict.fromkeys(post.get("hashtags") or []))
+    ai = [t for t in tags if t.lower() in DISCLOSURE] or ["#aigenerated"]
+    tags = [t for t in tags if t.lower() not in DISCLOSURE] + ai[:1]
+    return f"{post['caption'].strip()}\n\n{' '.join(tags)}".strip()
 
 
 def publish(post):
