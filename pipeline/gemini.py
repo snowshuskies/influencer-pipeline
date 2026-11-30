@@ -48,10 +48,43 @@ Score strictly and reply as JSON:
               looks underage, nudity or suggestive, odd limbs, wrong number of people, anything off-brand]}"""
 
 
+_check_model = None
+
+
+def pick_check_model(names):
+    """Newest stable Gemini Flash text model from a ListModels result (preview only if nothing stable)."""
+    skip = ("image", "tts", "audio", "live", "lite", "embed", "thinking", "learnlm", "robotics", "computer")
+    ok = [n.split("/")[-1] for n in names if "flash" in n and not any(k in n for k in skip)]
+    def key(n):
+        ver = [int(x) for x in __import__("re").findall(r"(\d+)", n.split("flash")[0])] or [0]
+        stable = not any(k in n for k in ("preview", "exp"))
+        return (stable, ver, -len(n))
+    return max(ok, key=key) if ok else None
+
+
+def check_model():
+    """CHECK_MODEL if Google still offers it; otherwise the best Flash model the key can use.
+    Model names change often; this keeps the face check working without a code change."""
+    global _check_model
+    if _check_model:
+        return _check_model
+    try:
+        r = http.ok(http.request("GET", f"{API}/models?pageSize=1000", headers=_key())).json()
+        names = [m["name"] for m in r.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+        if f"models/{CHECK_MODEL}" in names:
+            _check_model = CHECK_MODEL
+        else:
+            _check_model = pick_check_model(names) or CHECK_MODEL
+            print(f"Face check: {CHECK_MODEL} is not available, using {_check_model}")
+    except Exception:
+        _check_model = CHECK_MODEL
+    return _check_model
+
+
 def check(board, candidate):
     body = {"contents": [{"role": "user", "parts": [_img_part(board), _img_part(candidate), {"text": CHECK_PROMPT}]}],
             "generationConfig": {"responseMimeType": "application/json"}}
-    r = http.ok(http.request("POST", f"{API}/models/{CHECK_MODEL}:generateContent", headers=_key(), json=body))
+    r = http.ok(http.request("POST", f"{API}/models/{check_model()}:generateContent", headers=_key(), json=body))
     text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
     res = json.loads(text)
     res["score"] = min(res.get("same_person", 0), res.get("quality", 0))

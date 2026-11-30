@@ -78,6 +78,8 @@ class Fake:
             plan = [{"day": d, "format": "photo", "title": f"Planned {d}", "caption": "test caption",
                      "hashtags": ["#x"], "shots": [{"scene": "cafe", "aspect": "4:5"}]} for d in range(31, 38)]
             return Resp(url, body={"content": [{"type": "text", "text": json.dumps(plan)}]})
+        if url.endswith("/models?pageSize=1000"):
+            return Resp(url, body={"models": [{"name": "models/gemini-3.1-flash", "supportedGenerationMethods": ["generateContent"]}]})
         if ":generateContent" in url and "image" in url.split("models/")[1].split(":")[0]:
             return Resp(url, body={"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": base64.b64encode(png()).decode()}}]}}]})
         if ":generateContent" in url:  # quality check
@@ -319,6 +321,15 @@ class PortfolioTest(_Base):
                 portfolio.build(only=["front"])
                 with self.assertRaises(SystemExit):
                     portfolio.build(only=["nope"])
+
+
+class CheckModelTest(unittest.TestCase):
+    def test_pick(self):
+        from pipeline import gemini
+        names = ["models/gemini-2.5-flash", "models/gemini-3-flash-preview", "models/gemini-3.1-flash-image",
+                 "models/gemini-3-flash", "models/gemini-3.1-flash-lite", "models/gemini-3-pro"]
+        self.assertEqual(gemini.pick_check_model(names), "gemini-3-flash")
+        self.assertEqual(gemini.pick_check_model(["models/gemini-3-flash-preview", "models/gemini-2.5-flash"]), "gemini-2.5-flash")
 
 
 if __name__ == "__main__":
