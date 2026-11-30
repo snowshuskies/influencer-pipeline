@@ -358,7 +358,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
       '<div class="row"><button class="primary" id="send">Email me a code</button></div>' +
       '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
       '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
-      '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Add <code>Your code: {{ .Token }}</code> to the <a href="' + SB + '/auth/templates" target="_blank" rel="noopener">Supabase email templates</a> (Magic Link and Confirm signup).</p>' +
+      '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Open this page in the browser on this device and tap the email's link there instead.</p>' +
       '<details><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
     const $e = $('e');
     $('send').onclick = async () => {
