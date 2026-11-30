@@ -81,6 +81,7 @@ LIFE = [
     ("bun", "Hair up: messy bun", "4:5", "Head and shoulders, plain light grey studio background, hair in a loose messy bun with a few strands framing her face, front view."),
 ]
 SHOTS += [(i, "life", label, aspect, True, prompt) for i, label, aspect, prompt in LIFE]
+EXPECTED = {"back": ("face",), "body-back": ("face",), "eyes-closed": ("eyes closed", "closed eyes")}
 GROUPS = {"angles": "Angles", "body": "Full body", "expressions": "Expressions", "details": "Details", "life": "Light, outfits and places"}
 
 
@@ -148,6 +149,8 @@ def make_shot(p, shot, ref_imgs):
         res.update(score=score)
         if best is None or best[0] is None or score > best[1]["score"]:
             best = (img, res)
+        # The checker lists what the shot asked for ("face not visible", "eyes closed") as problems; ignore those.
+        res["problems"] = [x for x in res.get("problems", []) if not any(w in x.lower() for w in EXPECTED.get(sid, ()))]
         if score >= PASS_SCORE and not res.get("problems"):
             break
     if best:
