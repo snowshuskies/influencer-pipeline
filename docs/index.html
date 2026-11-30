@@ -91,6 +91,14 @@ details.step li{margin:4px 0}
 .faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .faces figure{margin:0;display:flex;flex-direction:column;gap:6px}
 .faces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--chip)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pgrid button{padding:0;border:0;border-radius:10px;min-height:0;overflow:hidden;background:var(--chip);aspect-ratio:4/5}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid img.cut{object-fit:contain;background:repeating-conic-gradient(#e9e6df 0 25%,#f6f5f2 0 50%) 0 0/16px 16px}
+#viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+#viewer img{flex:1;min-height:0;width:100%;object-fit:contain;-webkit-touch-callout:default}
+#viewer .vbar{display:flex;gap:8px;justify-content:center;align-items:center;padding-top:10px;color:#fff;font-size:13px;flex-wrap:wrap}
+@media (min-width:600px){.pgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 code{background:var(--chip);border-radius:6px;padding:1px 5px;font-size:14px;word-break:break-all}
 label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
 .wide-only{display:none}
@@ -596,6 +604,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     else if (a === 'posts') go({ tab: 'review', rsub: 'posted' });
     else if (a === 'setup') go({ tab: 'models', page: 'model:' + b, model: b });
     else if (a === 'portfolio') go({ tab: 'models', page: 'portfolio:' + b, model: b });
+    else if (a === 'photos') go({ tab: 'models', page: 'photos:' + b, model: b });
     else go({ tab: a });
   });
   $app.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) go({ model: b.dataset.pick, tab: state.tab }); });
@@ -725,6 +734,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (state.page === 'add') return addModelView();
     if (state.page && state.page.indexOf('model:') === 0) return modelView(state.page.slice(6));
     if (state.page && state.page.indexOf('portfolio:') === 0) return portfolioView(state.page.slice(10));
+    if (state.page && state.page.indexOf('photos:') === 0) return photosView(state.page.slice(7));
     $title.textContent = 'Models'; $sub.innerHTML = '';
     loading();
     try {
@@ -816,7 +826,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
           (st.go ? '<button class="small" data-go="' + st.go + '">Go there</button>' : '') +
           (!st.auto ? '<button class="small ' + (d ? '' : 'primary') + '" data-mark="' + st.id + '">' + (d ? 'Not done yet' : 'Mark done') + '</button>' : '') + '</div></details>';
       });
-      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li><li><a href="#" data-go="portfolio:' + esc(id) + '">Her background and portfolio</a></li></ul></div>' + costCard(await devCost(id)) + '</div></div>';
+      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li><li><a href="#" data-go="portfolio:' + esc(id) + '">Her background and portfolio</a></li><li><a href="#" data-go="photos:' + esc(id) + '"><b>Save her photos to this device</b></a></li></ul></div>' + costCard(await devCost(id)) + '</div></div>';
       $app.innerHTML = h;
       $('minq').onchange = async function () { try { await updateModel(id, { min_qa_score: Math.max(1, Math.min(10, +this.value || 8)) }); toast('Saved'); } catch (e) { toast('Failed'); } };
       $('saveig').onclick = async () => {
@@ -846,7 +856,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     h += '<div class="card"><h2>' + (pics.length ? pics.length + ' photos' : 'Not made yet') + '</h2>';
     if (pics.length) {
       h += '<div class="row">' + (has(zip) ? '<a class="btn primary small" href="' + RAW + pfPath(id) + '/' + zip + '?v=' + v + '" download>Download her full kit (zip)</a>' : '') +
-        (has('background.md') ? '<a class="btn small" href="' + GH + '/blob/main/' + pfPath(id) + '/background.md" target="_blank" rel="noopener">Her background story</a>' : '') +
+        '<button class="small primary" data-go="photos:' + esc(id) + '">Save photos to this device</button>' + (has('background.md') ? '<a class="btn small" href="' + GH + '/blob/main/' + pfPath(id) + '/background.md" target="_blank" rel="noopener">Her background story</a>' : '') +
         (has('contact-sheet.jpg') ? '<a class="btn small" href="' + RAW + pfPath(id) + '/contact-sheet.jpg?v=' + v + '" target="_blank" rel="noopener">Contact sheet</a>' : '') + '</div>' +
         '<p class="muted">The zip is everything needed to rebuild her: Profile, Creation (how she was made, every prompt), Face options, Character board, Pictures, Portfolio and Content folders. It unzips as a folder named after her, so it drops straight into C:\\Instahoor\\Portfolios.</p>';
     } else h += '<p class="muted">Claude writes her life story, then Gemini makes about 42 photos: head turns, profiles, back, full body, expressions, hands, and her in real light, outfits and places. Each photo is checked against her board and retried if it looks like someone else.</p>';
@@ -875,6 +885,97 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       if (!confirm('Remake ' + t.length + ' photo' + (t.length > 1 ? 's' : '') + '? About $' + (t.length * 0.13).toFixed(2) + ', stops at $' + capUsd + '.')) return;
       run({ only: t.join(','), budget: String(capUsd) }, 'Remaking ' + t.length + ' photo' + (t.length > 1 ? 's' : '') + '. Tap Refresh in a few minutes.');
     };
+  }
+
+  // ---------- Photos to save on this device ----------
+  // Thumbnails come from docs/thumbs (made by the Thumbnails workflow); full photos from the repo.
+  const fileCache = {};
+  const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
+  const canShareFiles = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } };
+  async function getFile(id, f) {
+    const key = f.path + '@' + f.sha; if (fileCache[key]) return fileCache[key];
+    const r = await fetch(RAW + f.path + '?v=' + f.sha.slice(0, 7)); if (!r.ok) throw new Error('Could not download ' + f.name);
+    const b = await r.blob(), png = /\.png$/i.test(f.name);
+    return (fileCache[key] = new File([b], id + '-' + f.name, { type: png ? 'image/png' : 'image/jpeg' }));
+  }
+  async function saveFiles(files) {
+    if (canShareFiles() && navigator.canShare({ files })) {
+      try { await navigator.share({ files }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+    }
+    for (const f of files) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000); await new Promise(r => setTimeout(r, 300));
+    }
+    return true;
+  }
+  async function photoGroups(id) {
+    const [board, pics, cut, root] = await Promise.all([ghList(boardPath(id)), ghList(pfPath(id) + '/pictures'), ghList(pfPath(id) + '/no-background'), ghList(pfPath(id))]);
+    const imgs = (d, re) => Array.isArray(d) ? d.filter(f => f.type === 'file' && re.test(f.name)) : [];
+    const b = imgs(board, /\.(jpe?g|png)$/i), face = b.filter(f => f.name === 'face.jpg'), pr = imgs(pics, /\.(jpe?g|png)$/i);
+    const prof = face.concat(pr.filter(f => /^(front|smile|three-quarter-left|three-quarter-right|golden-hour|window-light)\./.test(f.name)));
+    const zip = Array.isArray(root) ? root.find(f => f.name === id + '-portfolio.zip') : null;
+    return { zip, groups: [
+      { k: 'profile', t: 'Profile picture ideas', d: 'Clear, friendly face shots that work as a round profile photo.', files: prof },
+      { k: 'pictures', t: 'Portfolio photos', d: 'Every angle, light and outfit. Good first posts for a new account.', files: pr },
+      { k: 'cut', t: 'No background', d: 'Cutouts with a see-through background (PNG).', files: imgs(cut, /\.png$/i), cut: true },
+      { k: 'board', t: 'Character board', d: 'Her reference sheet. Keep it private; it is not for posting.', files: b.filter(f => f.name !== 'face.jpg') }
+    ].filter(g => g.files.length) };
+  }
+  async function photosView(id) {
+    const m = model(id) || { id, name: id };
+    $title.textContent = m.name + ' · Photos'; $sub.innerHTML = '';
+    loading();
+    let P; try { P = await photoGroups(id); } catch (e) { return fail(e); }
+    const share = canShareFiles();
+    let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="model:' + esc(id) + '">Back to ' + esc(m.name) + '</button></div>';
+    if (!P.groups.length) h += '<div class="card"><p>No photos yet. Make her character board and portfolio first.</p><button class="primary" data-go="portfolio:' + esc(id) + '">Open her portfolio page</button></div>';
+    else h += '<div class="card"><p style="margin:0">' + (share ? 'Tap a photo, then <b>Save to Photos</b>. To save a whole group, tap <b>Get all</b>, wait for it to finish, then tap <b>Save all to Photos</b> and pick <b>Save Images</b>.' : 'Tap a photo to see it full size and download it, or download a whole group.') + '</p>' +
+      (P.zip && !share ? '<div class="row"><a class="btn small" href="' + RAW + P.zip.path + '?v=' + P.zip.sha.slice(0, 7) + '" download>Download her full kit (zip, ' + mb(P.zip.size) + ')</a></div>' : '') + '</div>';
+    P.groups.forEach(g => {
+      const size = g.files.reduce((a, f) => a + (f.size || 0), 0);
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' + esc(g.t) + ' <span class="muted" style="font-weight:400">' + g.files.length + '</span></h2>' +
+        '<button class="small" data-all="' + g.k + '">' + (g.files.length > 1 ? 'Get all ' + g.files.length + ' (' + mb(size) + ')' : 'Get it (' + mb(size) + ')') + '</button></div><p class="muted">' + esc(g.d) + '</p><div class="pgrid">' +
+        g.files.map((f, i) => '<button data-g="' + g.k + '" data-i="' + i + '" aria-label="' + esc(f.name) + '"><img' + (g.cut ? ' class="cut"' : '') + ' src="thumbs/' + esc(f.path) + '.jpg?v=' + esc(f.sha.slice(0, 7)) + '" data-full="' + RAW + esc(f.path) + '?v=' + esc(f.sha.slice(0, 7)) + '" alt="" loading="lazy" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=\'\'}"></button>').join('') + '</div></div>';
+    });
+    $app.innerHTML = h;
+    const G = {}; P.groups.forEach(g => { G[g.k] = g; });
+    $app.querySelectorAll('[data-all]').forEach(btn => {
+      const g = G[btn.dataset.all]; let ready = null;
+      btn.onclick = async () => {
+        if (ready) { if (await saveFiles(ready)) toast(share ? 'Saved' : 'Downloading'); return; }
+        btn.disabled = true; let done = 0;
+        try {
+          const out = [];
+          for (let i = 0; i < g.files.length; i += 4) {
+            const part = await Promise.all(g.files.slice(i, i + 4).map(f => getFile(id, f)));
+            out.push(...part); done += part.length; btn.textContent = 'Getting ' + done + ' of ' + g.files.length + '…';
+          }
+          ready = out; btn.disabled = false; btn.classList.add('primary');
+          btn.textContent = share ? 'Save ' + (out.length > 1 ? 'all ' + out.length : 'it') + ' to Photos' : 'Download ' + (out.length > 1 ? 'all ' + out.length : 'it');
+          toast('Ready. Tap the green button.');
+        } catch (e) { btn.disabled = false; btn.textContent = 'Try again'; toast(String(e.message || e).slice(0, 90)); }
+      };
+    });
+    $app.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => openViewer(id, G[b.dataset.g], +b.dataset.i, share); });
+  }
+  function openViewer(id, g, i, share) {
+    let v = $('viewer'); if (!v) { v = document.createElement('div'); v.id = 'viewer'; document.body.appendChild(v); }
+    const f = g.files[i]; let file = null;
+    v.innerHTML = '<img id="vimg" alt="' + esc(f.name) + '"><div class="vbar"><button class="small" id="vprev"' + (i ? '' : ' disabled') + '>Previous</button><button class="small primary" id="vsave" disabled>Loading…</button><button class="small" id="vnext"' + (i < g.files.length - 1 ? '' : ' disabled') + '>Next</button><button class="small" id="vclose">Close</button></div>' +
+      '<div class="vbar">' + esc(f.name) + ' · ' + mb(f.size || 0) + (share ? ' · or press and hold the photo' : '') + '</div>';
+    const close = () => { v.remove(); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight' && i < g.files.length - 1) { close(); openViewer(id, g, i + 1, share); } if (e.key === 'ArrowLeft' && i) { close(); openViewer(id, g, i - 1, share); } };
+    document.addEventListener('keydown', key);
+    $('vclose').onclick = close;
+    $('vprev').onclick = () => { close(); openViewer(id, g, i - 1, share); };
+    $('vnext').onclick = () => { close(); openViewer(id, g, i + 1, share); };
+    $('vsave').onclick = async () => { if (file && await saveFiles([file])) toast(share ? 'Saved' : 'Downloading'); };
+    $('vimg').src = 'thumbs/' + f.path + '.jpg?v=' + f.sha.slice(0, 7);
+    getFile(id, f).then(x => {
+      if (!document.body.contains(v) || $('vimg').alt !== f.name) return;
+      file = x; $('vimg').src = URL.createObjectURL(x);
+      const s = $('vsave'); s.disabled = false; s.textContent = share ? 'Save to Photos' : 'Download';
+    }).catch(e => { const s = $('vsave'); if (s) s.textContent = 'Could not load'; toast(String(e.message || e).slice(0, 90)); });
   }
 
   // ---------- Add a model (wizard) ----------
