@@ -373,11 +373,6 @@ def clip_scene(i, photo_path, cfg, move, frames, work):
     cam = bpy.data.objects.new(f"cam{i}", cam_data)
     sc.collection.objects.link(cam)
     sc.camera = cam
-    target = bpy.data.objects.new(f"aim{i}", None)
-    sc.collection.objects.link(target)
-    con = cam.constraints.new("TRACK_TO")
-    con.target = target
-    con.track_axis, con.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
 
     # The move. Amounts are a share of the visible height, scaled by the "motion" setting.
     m = cfg["motion"] * (frames / (cfg["fps"] * 3.2)) ** 0.5
@@ -389,7 +384,7 @@ def clip_scene(i, photo_path, cfg, move, frames, work):
     if move == "orbit":       # slide sideways while keeping her in the same spot: the background glides
         a = (cx - side * 0.05 * vh * m, cy, D * 0.97)
         b = (cx + side * 0.05 * vh * m, cy, D * 0.97)
-        aim_a = aim_b = (cx, cy + 0.12 * vh, face_z)
+        aim_a = aim_b = (cx, cy, face_z)
     elif move == "push_in":
         a, b = (cx, cy, D), (cx + side * 0.01 * vh * m, cy + 0.01 * vh * m, D * (1 - 0.10 * m))
         aim_a, aim_b = (a[0], a[1], 0), (b[0], b[1], 0)
@@ -412,21 +407,22 @@ def clip_scene(i, photo_path, cfg, move, frames, work):
         aim_a = (a[0], a[1], aim_a[2]) if move != "orbit" else aim_a
         aim_b = (b[0], b[1], aim_b[2]) if move != "orbit" else aim_b
 
-    for f, p, t in ((1, a, aim_a), (frames, b, aim_b)):
-        cam.location, target.location = p, t
+    # Bake the move frame by frame (slow in, slow out). Aiming is computed here, not with a
+    # constraint, so every frame renders exactly the same in any Blender version.
+    from mathutils import Matrix, Vector
+    for f in range(1, frames + 1):
+        t = (f - 1) / max(1, frames - 1)
+        e = 0.5 - 0.5 * math.cos(math.pi * t)
+        pos = Vector([p0 + (p1 - p0) * e for p0, p1 in zip(a, b)])
+        aim = Vector([q0 + (q1 - q0) * e for q0, q1 in zip(aim_a, aim_b)])
+        cam.location = pos
+        cam.rotation_mode = "QUATERNION"
+        fwd = (aim - pos).normalized()            # look at the aim point with the horizon kept level
+        right = fwd.cross(Vector((0, 1, 0))).normalized()
+        up = right.cross(fwd)
+        cam.rotation_quaternion = Matrix((right, up, -fwd)).transposed().to_quaternion()
         cam.keyframe_insert("location", frame=f)
-        target.keyframe_insert("location", frame=f)
-    for obj in (cam, target):  # slow in, slow out
-        ad = obj.animation_data
-        fcurves = getattr(ad.action, "fcurves", None) if ad and ad.action else None
-        if fcurves is None:
-            try:
-                fcurves = ad.action.layers[0].strips[0].channelbag(ad.action_slot).fcurves
-            except Exception:
-                fcurves = []
-        for fc in fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation, kp.easing = "SINE", "EASE_IN_OUT"
+        cam.keyframe_insert("rotation_quaternion", frame=f)
     return sc, len(found)
 
 
@@ -711,6 +707,9 @@ def probe():
     _clear()
     sc = bpy.context.scene
     sc.render.engine = _engine_id("eevee")
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
     sc.render.resolution_x = sc.render.resolution_y = 32
     sc.render.filepath = str(Path(tempfile.gettempdir()) / "reel-probe.png")
     bpy.ops.render.render(write_still=True)
