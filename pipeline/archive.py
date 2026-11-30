@@ -73,7 +73,7 @@ All images are AI-generated; she is a fictional adult character. Keep the AI lab
 | Folder | What's in it |
 |---|---|
 | Profile | `{pid}.yaml`: her locked look, voice, bio, hashtags, schedule. `background.md`: her life story |
-| Creation | `CREATION.md`: how she was made, step by step. `creation-log.jsonl`: every step with exact prompts and settings. `prompts.md`: every prompt. `settings.md`: AI models used |
+| Creation | `CREATION.md`: how she was made, step by step. `COSTS.md` + `costs.jsonl`: what every step cost. `creation-log.jsonl`: every step with exact prompts and settings. `prompts.md`: every prompt. `settings.md`: AI models used |
 | Face options | Every face generated while choosing hers, including touch-ups |
 | Character board | `face.jpg`: the approved face every image starts from. `board.jpg`: the 6-view board |
 | Pictures | Her portfolio photos (every angle, expressions, light, outfits). Reference set for video tools |
@@ -105,8 +105,11 @@ def build(pid=None):
     files += [(f, f"Content/{f.name}") for f in sorted((md / "content").glob("*")) if f.is_file()]
     if pid == "mara":  # her first calendar predates per-model folders
         files += [(ROOT / "content" / n, f"Content/{n}") for n in ("calendar.md", "calendar.json")]
+    from . import costs
+    files.append((md / "costs.jsonl", "Creation/costs.jsonl"))
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr(f"{name}/README.md", readme(p, pid))
+        zf.writestr(f"{name}/Creation/COSTS.md", costs.report(pid))
         zf.writestr(f"{name}/Creation/prompts.md", prompts_md(pid))
         zf.writestr(f"{name}/Creation/settings.md", settings_md())
         for src, arc in files:

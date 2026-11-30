@@ -294,6 +294,16 @@ nav.tabbar button.on{color:var(--accent);background:none}
   async function portfolioFiles(id) {
     try { const d = await ghList(pfPath(id) + '/pictures'); return Array.isArray(d) ? d.filter(f => /\.jpg$/.test(f.name)) : []; } catch (e) { return []; }
   }
+  async function devCost(id) {
+    try {
+      const t = await (await fetch(RAW + 'persona/' + id + '/costs.jsonl?v=' + Date.now().toString(36))).text();
+      if (t.trim().startsWith('<') || t.indexOf('404') === 0) return null;
+      const by = {}; let total = 0;
+      t.split('\n').filter(x => x.trim()).forEach(x => { try { const r = JSON.parse(x); by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; } catch (e) {} });
+      return { total, by };
+    } catch (e) { return null; }
+  }
+  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call while building her. Daily posting costs show in Google and Claude billing.</p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
   async function faces(id) {
     try { const d = await ghList(boardPath(id) + '/candidates'); return Array.isArray(d) ? d.filter(f => /^face-\d+\.jpg$/.test(f.name)).sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5))) : []; } catch (e) { return []; }
   }
@@ -666,7 +676,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
           (st.go ? '<button class="small" data-go="' + st.go + '">Go there</button>' : '') +
           (!st.auto ? '<button class="small ' + (d ? '' : 'primary') + '" data-mark="' + st.id + '">' + (d ? 'Not done yet' : 'Mark done') + '</button>' : '') + '</div></details>';
       });
-      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li><li><a href="#" data-go="portfolio:' + esc(id) + '">Her background and portfolio</a></li></ul></div></div></div>';
+      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li><li><a href="#" data-go="portfolio:' + esc(id) + '">Her background and portfolio</a></li></ul></div>' + costCard(await devCost(id)) + '</div></div>';
       $app.innerHTML = h;
       $('minq').onchange = async function () { try { await updateModel(id, { min_qa_score: Math.max(1, Math.min(10, +this.value || 8)) }); toast('Saved'); } catch (e) { toast('Failed'); } };
       $('saveig').onclick = async () => {
@@ -688,7 +698,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     const m = model(id) || { id, name: (load('hub-new-model') || {}).name || id };
     $title.textContent = m.name + ' · Portfolio'; $sub.innerHTML = '';
     loading();
-    const [pics, board, root] = await Promise.all([portfolioFiles(id), hasBoard(id), ghList(pfPath(id))]);
+    const [pics, board, root, cost] = await Promise.all([portfolioFiles(id), hasBoard(id), ghList(pfPath(id)), devCost(id)]);
     const has = n => Array.isArray(root) && root.some(f => f.name === n);
     const zip = id + '-portfolio.zip', v = Date.now().toString(36).slice(-5);
     let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="model:' + esc(id) + '">Back to ' + esc(m.name) + '</button></div>';
@@ -706,6 +716,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
         pics.map(f => { const n = f.name.slice(0, -4); return '<figure><a href="' + RAW + pfPath(id) + '/pictures/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" target="_blank" rel="noopener"><img src="' + RAW + pfPath(id) + '/pictures/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" alt="' + esc(n) + '" loading="lazy"></a><label style="margin:0;display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-shot="' + esc(n) + '" style="width:auto">' + esc(n.replace(/-/g, ' ')) + '</label></figure>'; }).join('') +
         '</div><div class="row"><button id="pfredo">Remake the ticked photos</button></div></div>';
     }
+    h += costCard(cost);
     $app.innerHTML = h;
     const run = async (inputs, msg) => {
       inputs.persona = id;

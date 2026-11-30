@@ -1,6 +1,6 @@
 """Claude: weekly planning and captions."""
 import json, re
-from . import http
+from . import http, costs
 from .config import get, CLAUDE_MODEL
 
 
@@ -10,6 +10,8 @@ def ask(system, user, max_tokens=8000):
         "anthropic-version": "2023-06-01", "content-type": "application/json"},
         json={"model": CLAUDE_MODEL, "max_tokens": max_tokens, "system": system,
               "messages": [{"role": "user", "content": user}]}))
+    u = r.json().get("usage", {})
+    costs.tokens("claude", u.get("input_tokens", 0), u.get("output_tokens", 0), CLAUDE_MODEL)
     return "".join(b.get("text", "") for b in r.json()["content"] if b.get("type") == "text")
 
 

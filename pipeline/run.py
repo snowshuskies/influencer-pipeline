@@ -10,7 +10,7 @@
 Without --persona, plan/generate/publish/stats run for every model switched on in the hub.
 """
 import argparse, json, sys
-from . import steps, board, persona, store, portfolio, archive
+from . import steps, board, persona, store, portfolio, archive, costs
 
 LOOPED = ("plan", "generate", "publish", "stats")
 
@@ -38,6 +38,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.persona:
         persona.use(a.persona)
+    costs.stage = {"newmodel": "profile", "board": "face and board", "portfolio": "portfolio",
+                   "seed": "setup", "plan": "daily content", "generate": "daily content"}.get(a.cmd, "other")
     failed = False
     if a.cmd == "board":
         if a.touchup and not a.pick:
@@ -46,6 +48,8 @@ def main(argv=None):
     elif a.cmd == "portfolio":
         only = [x.strip() for x in a.only.replace(" ", ",").split(",") if x.strip()]
         out = portfolio.estimate(only) if a.estimate else portfolio.build(only=only, redo=a.redo, retell=a.retell)
+        if isinstance(out, dict) and "made" in out:
+            out["cost_so_far"] = costs.summary()
     elif a.cmd == "archive":
         out = str(archive.build())
     elif a.cmd == "seed":

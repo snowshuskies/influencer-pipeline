@@ -1,7 +1,7 @@
 """Google Gemini API: images (Nano Banana), checks (vision) and video (Veo)."""
 import base64, io, json, time
 from PIL import Image
-from . import http
+from . import http, costs
 from .config import get, IMAGE_MODEL, CHECK_MODEL, VIDEO_MODEL
 
 API = "https://generativelanguage.googleapis.com/v1beta"
@@ -35,6 +35,7 @@ def image(prompt, refs=(), aspect="4:5", size="2K"):
         for p in cand.get("content", {}).get("parts", []):
             blob = p.get("inlineData") or p.get("inline_data")
             if blob:
+                costs.image(size)
                 return to_jpeg(base64.b64decode(blob["data"]))
     raise RuntimeError(f"No image returned (often a safety block): {r.text[:300]}")
 
@@ -48,10 +49,45 @@ Score strictly and reply as JSON:
               looks underage, nudity or suggestive, odd limbs, wrong number of people, anything off-brand]}"""
 
 
+_check_model = None
+
+
+def pick_check_model(names):
+    """Newest stable Gemini Flash text model from a ListModels result (preview only if nothing stable)."""
+    skip = ("image", "tts", "audio", "live", "lite", "embed", "thinking", "learnlm", "robotics", "computer")
+    ok = [n.split("/")[-1] for n in names if "flash" in n and not any(k in n for k in skip)]
+    def key(n):
+        ver = [int(x) for x in __import__("re").findall(r"(\d+)", n.split("flash")[0])] or [0]
+        stable = not any(k in n for k in ("preview", "exp"))
+        return (stable, ver, -len(n))
+    return max(ok, key=key) if ok else None
+
+
+def check_model():
+    """CHECK_MODEL if Google still offers it; otherwise the best Flash model the key can use.
+    Model names change often; this keeps the face check working without a code change."""
+    global _check_model
+    if _check_model:
+        return _check_model
+    try:
+        r = http.ok(http.request("GET", f"{API}/models?pageSize=1000", headers=_key())).json()
+        names = [m["name"] for m in r.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+        if f"models/{CHECK_MODEL}" in names:
+            _check_model = CHECK_MODEL
+        else:
+            _check_model = pick_check_model(names) or CHECK_MODEL
+            print(f"Face check: {CHECK_MODEL} is not available, using {_check_model}")
+    except Exception:
+        _check_model = CHECK_MODEL
+    return _check_model
+
+
 def check(board, candidate):
     body = {"contents": [{"role": "user", "parts": [_img_part(board), _img_part(candidate), {"text": CHECK_PROMPT}]}],
             "generationConfig": {"responseMimeType": "application/json"}}
-    r = http.ok(http.request("POST", f"{API}/models/{CHECK_MODEL}:generateContent", headers=_key(), json=body))
+    r = http.ok(http.request("POST", f"{API}/models/{check_model()}:generateContent", headers=_key(), json=body))
+    u = r.json().get("usageMetadata", {})
+    costs.tokens("face check", u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0), check_model())
     text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
     res = json.loads(text)
     res["score"] = min(res.get("same_person", 0), res.get("quality", 0))
@@ -73,6 +109,7 @@ def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900):
         op = http.ok(http.request("GET", f"{API}/{name}", headers=_key())).json()
     if "error" in op:
         raise RuntimeError(f"Video failed: {op['error']}")
+    costs.video(seconds)
     samples = op["response"]["generateVideoResponse"]["generatedSamples"]
     uri = samples[0]["video"]["uri"]
     return http.ok(http.request("GET", uri, headers=_key(), allow_redirects=True)).content
