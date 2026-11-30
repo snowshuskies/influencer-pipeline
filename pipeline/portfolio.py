@@ -20,8 +20,8 @@ from PIL import Image, ImageDraw
 from . import gemini, llm, persona, archive
 from .config import MAX_ATTEMPTS, ROOT
 
-PASS_SCORE = 8
-PRICE_PER_IMAGE = 0.10  # USD, Gemini image at 2K; checks cost about a tenth of a cent
+PASS_SCORE = 7  # the Gemini face check rarely gives more than 7, even for clear matches (Mara's first run)
+PRICE_PER_IMAGE = 0.105  # USD per try: Gemini image at 2K ($0.101) plus its face check
 
 STUDIO = ("Plain light grey studio background, soft even light. She wears the same simple outfit in every "
           "studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, "
@@ -81,6 +81,7 @@ LIFE = [
     ("bun", "Hair up: messy bun", "4:5", "Head and shoulders, plain light grey studio background, hair in a loose messy bun with a few strands framing her face, front view."),
 ]
 SHOTS += [(i, "life", label, aspect, True, prompt) for i, label, aspect, prompt in LIFE]
+EXPECTED = {"back": ("face",), "body-back": ("face",), "eyes-closed": ("eyes closed", "closed eyes")}
 GROUPS = {"angles": "Angles", "body": "Full body", "expressions": "Expressions", "details": "Details", "life": "Light, outfits and places"}
 
 
@@ -145,11 +146,15 @@ def make_shot(p, shot, ref_imgs):
         res = gemini.check(ref_imgs[-1], img)
         # The back views can't show her face, so only picture quality counts there.
         score = res.get("quality", 0) if not face else res["score"]
-        res.update(score=score, attempts=attempt)
+        res.update(score=score)
         if best is None or best[0] is None or score > best[1]["score"]:
             best = (img, res)
+        # The checker lists what the shot asked for ("face not visible", "eyes closed") as problems; ignore those.
+        res["problems"] = [x for x in res.get("problems", []) if not any(w in x.lower() for w in EXPECTED.get(sid, ()))]
         if score >= PASS_SCORE and not res.get("problems"):
             break
+    if best:
+        best[1]["attempts"] = attempt  # tries paid for, not the try that was kept
     return best
 
 

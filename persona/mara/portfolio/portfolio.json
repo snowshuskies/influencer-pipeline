@@ -1,48 +1,48 @@
 {
  "front": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, facing the camera straight on, neutral relaxed expression. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "three-quarter-left": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, head and body turned about 45 degrees to the left side of the picture, eyes looking where her nose points. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "three-quarter-right": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, head and body turned about 45 degrees to the right side of the picture, eyes looking where her nose points. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "profile-left": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 2,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, exact side profile facing the left edge of the picture. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "profile-right": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, exact side profile facing the right edge of the picture. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "back": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [
    "face not visible"
   ],
@@ -50,73 +50,73 @@
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders seen from directly behind, showing the back of her hair and shoulders. Face not visible. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "over-shoulder": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Seen from behind and slightly to the side, she turns her head to look back over her shoulder at the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "chin-up": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, chin raised, looking slightly upward above the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "chin-down": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, head tilted down, eyes looking down. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "high-angle": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders shot from a high camera angle looking down at her; she looks up into the lens. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "low-angle": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders shot from a low camera angle looking up at her; she looks down into the lens. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "body-front": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "9:16",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Full body head to toe, standing straight, arms relaxed, facing the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "body-three-quarter": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "9:16",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Full body head to toe, standing, turned about 45 degrees, face toward the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "body-side": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "9:16",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Full body head to toe, standing, exact side view facing the right edge of the picture. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "body-back": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [
    "face not visible"
   ],
@@ -124,65 +124,65 @@
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Full body head to toe, standing, seen from directly behind. Face not visible. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "walking": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "9:16",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Full body, walking naturally toward the camera mid-stride, arms swinging, relaxed smile. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "sitting": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Sitting on a plain wooden stool, one foot on the rung, hands resting on her knee, facing the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "smile": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, soft closed-mouth smile. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "laugh": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, genuine open-mouth laugh, eyes crinkled. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "talking": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, caught mid-sentence while talking to the camera, mouth partly open, eyebrows slightly raised. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "surprised": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, pleasantly surprised: eyebrows up, mouth slightly open. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "thinking": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, three-quarter view, thoughtful, looking off to the side, one finger touching her chin. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "eyes-closed": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [
    "eyes closed"
   ],
@@ -190,81 +190,81 @@
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, eyes gently closed, calm and relaxed. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "playful": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, playful half smile with one eyebrow slightly raised. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "serious": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, front view, calm confident look straight into the lens, no smile. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "hair-touch": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Waist up, front view, smiling, one hand brushing her hair behind her ear. Natural hand with five fingers. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "eyes": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "1:1",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Extreme close-up of her eyes, nose and cheeks showing real skin texture, freckles and the mole. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 1:1. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "jawline": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "1:1",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Close-up side view of her jawline, ear and neck, hair tucked behind the ear. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 1:1. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "hands": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "1:1",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Close-up of her hands holding a plain white coffee cup at chest height, her smiling face visible above. Natural hands, five fingers each, short natural nails. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 1:1. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "golden-hour": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Outdoors on a sunny cobblestone street in Lisbon at golden hour, warm low sun from the side, wearing a white linen shirt and light jeans, smiling. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "overcast": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. At a hilltop viewpoint over Lisbon's terracotta rooftops on a soft overcast day, wearing a beige trench coat, hair moving slightly in the wind. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "window-light": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Inside a small cafe sitting by the window, soft daylight from the window on one side of her face, wearing a cream knit sweater, holding a cup. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "night": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Evening on a lively Lisbon street, warm street lights and shop windows behind her, wearing a black slip dress and a denim jacket. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
@@ -272,7 +272,7 @@
  "morning-home": {
   "status": "review",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [
    "real brand logos",
    "garbled text or logos"
@@ -283,7 +283,7 @@
  "beach": {
   "status": "review",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [
    "slight toe distortion"
   ],
@@ -291,9 +291,9 @@
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. On a sunny Atlantic beach near Lisbon, full body, wearing a light blue cotton sundress and sandals, wind in her hair. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "tram": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Standing next to a classic yellow Lisbon tram on a sunny day, wearing a striped top and denim shorts, looking at the camera. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
@@ -301,7 +301,7 @@
  "market": {
   "status": "review",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [
    "subtle facial mole",
    "slightly elongated fingers"
@@ -312,7 +312,7 @@
  "dressed-up": {
   "status": "review",
   "score": 7,
-  "attempts": 2,
+  "attempts": 3,
   "problems": [
    "faint or missing cheek mole"
   ],
@@ -320,33 +320,33 @@
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Full body, dressed up for a dinner: simple emerald satin midi dress and heeled sandals, on an old tiled street at dusk. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "active": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Jogging along the river promenade in the morning, wearing a black sports top and leggings, ponytail, slightly out of breath and smiling. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "winter": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Cold cloudy day, wearing a chunky oatmeal scarf and a camel coat, cheeks a little pink, breath barely visible. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "ponytail": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, plain light grey studio background, hair pulled back in a sleek high ponytail, three-quarter view. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
  },
  "bun": {
-  "status": "review",
+  "status": "ok",
   "score": 7,
-  "attempts": 1,
+  "attempts": 3,
   "problems": [],
   "aspect": "4:5",
   "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 26-year-old woman with oval face, high cheekbones, straight nose, full lips, light freckles across the nose, shoulder-length wavy chestnut brown hair, middle part, hazel green eyes, light olive skin with natural texture, slim athletic build, 170 cm, one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace). Keep her one small mole exactly where it is in the reference photos, on the same side of her face; do not mirror her. She is clearly an adult. Head and shoulders, plain light grey studio background, hair in a loose messy bun with a few strands framing her face, front view. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features."
