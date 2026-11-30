@@ -46,6 +46,11 @@ look:
   marks: one single small mole on the cheek under her right eye (the left side of the picture when she faces the camera; only one, no other moles on the face), thin gold chain necklace
   style: natural candid lifestyle photography, true-to-life colours, subtle film grain
 
+# Monthly spending per model (USD, calendar month). Runs stop before going over the max.
+budget:
+  monthly_target_usd: 12
+  monthly_max_usd: 50
+
 negative: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features
 
 # Posting rhythm, in Pacific time: feed 08:30 PT = 11:30 ET, reels 17:00 PT = 20:00 ET (US peak times)

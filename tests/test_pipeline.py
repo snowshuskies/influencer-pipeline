@@ -347,6 +347,21 @@ class BudgetTest(_Base):
                 self.assertTrue((root / "mara-portfolio.zip").exists())
 
 
+    def test_monthly_limit_stops_daily_run(self):
+        from pipeline import costs
+        costs.stage = "daily content"
+        try:
+            with mock.patch.dict(os.environ, {"RUN_BUDGET_USD": ""}), mock.patch.object(costs, "monthly", return_value=(0.15, 0.1)):
+                self.assertIsNone(costs.cap())
+                costs.image("2K")  # $0.101 logged this month
+                with self.assertRaises(costs.BudgetReached):
+                    gemini_image = __import__("pipeline.gemini", fromlist=["image"]).image
+                    gemini_image("x", size="2K")
+                self.assertAlmostEqual(costs.month_spent(), 0.101, places=3)
+        finally:
+            costs.stage = "other"
+
+
 class CheckModelTest(unittest.TestCase):
     def test_pick(self):
         from pipeline import gemini

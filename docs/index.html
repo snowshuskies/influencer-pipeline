@@ -298,12 +298,12 @@ nav.tabbar button.on{color:var(--accent);background:none}
     try {
       const t = await (await fetch(RAW + 'persona/' + id + '/costs.jsonl?v=' + Date.now().toString(36))).text();
       if (t.trim().startsWith('<') || t.indexOf('404') === 0) return null;
-      const by = {}; let total = 0;
-      t.split('\n').filter(x => x.trim()).forEach(x => { try { const r = JSON.parse(x); by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; } catch (e) {} });
-      return { total, by };
+      const by = {}, mon = new Date().toISOString().slice(0, 7); let total = 0, month = 0;
+      t.split('\n').filter(x => x.trim()).forEach(x => { try { const r = JSON.parse(x); by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; if ((r.at || '').indexOf(mon) === 0) month += r.usd; } catch (e) {} });
+      return { total, by, month };
     } catch (e) { return null; }
   }
-  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call while building her. Daily posting costs show in Google and Claude billing.</p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>This month</b> (target $12, stops at $50)</span><b style="color:' + (c.month > 50 * 0.8 ? 'var(--bad)' : c.month > 12 ? 'var(--warn, #b7791f)' : 'var(--accent)') + '">$' + c.month.toFixed(2) + '</b></div><div class="bar"><i style="width:' + Math.min(100, Math.round(c.month / 50 * 100)) + '%"></i></div><div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call she has used, building and daily posting. Runs stop before she passes her monthly limit.</p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
   async function faces(id) {
     try { const d = await ghList(boardPath(id) + '/candidates'); return Array.isArray(d) ? d.filter(f => /^face-\d+\.jpg$/.test(f.name)).sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5))) : []; } catch (e) { return []; }
   }

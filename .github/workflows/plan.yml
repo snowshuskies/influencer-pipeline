@@ -7,6 +7,7 @@ on:
       persona:
         description: "Model id (e.g. mara). Leave empty for every model."
         required: false
+permissions: { contents: write }
 concurrency: { group: plan, cancel-in-progress: false }
 jobs:
   run:
@@ -20,10 +21,17 @@ jobs:
       - run: python -m pipeline.run ${PERSONA:+--persona "$PERSONA"} plan
         env:
           PERSONA: ${{ inputs.persona }}
-          RUN_BUDGET_USD: ${{ vars.DAILY_BUDGET_USD }}  # per model per run; empty = $4 (pipeline/costs.py)
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      - name: Save what each model cost (monthly budget)
+        if: always()
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "pipeline-bot@users.noreply.github.com"
+          git add persona/*/costs.jsonl 2>/dev/null || true
+          git commit -m "Costs: weekly plan" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
