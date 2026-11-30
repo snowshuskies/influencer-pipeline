@@ -711,6 +711,9 @@ def probe():
     _clear()
     sc = bpy.context.scene
     sc.render.engine = _engine_id("eevee")
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
     sc.render.resolution_x = sc.render.resolution_y = 32
     sc.render.filepath = str(Path(tempfile.gettempdir()) / "reel-probe.png")
     bpy.ops.render.render(write_still=True)
