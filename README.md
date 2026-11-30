@@ -16,7 +16,7 @@ fashion and lifestyle with weekend travel). Every post carries Instagram's AI la
 | Laptop, 9:15 AM/PM | Reel Maker (`tools/reelmaker`, Blender) | Turns the stills of every other reel into a free photo reel (3D camera moves, captions, music), uploads it and attaches it to the post. Setup: `tools/reelmaker/README.txt` |
 | You | Model Hub (`docs/index.html`, iPhone home screen or Windows app) | Review posts, TikTok queue, manage several models, run workflows, stats and setup checklists |
 | Hourly | 3 - Post approved posts | Posts approved posts to Instagram when their time comes. With Autopilot on, posts that passed every check go without your tap (never sponsored or flagged ones) |
-| You | Approval page, TikTok tab | Download and post to TikTok yourself, with TikTok's AI label on |
+| You | Model Hub, TikTok tab | Each post goes to her TikTok drafts through TikTok's official API (or you download and post by hand); you switch on TikTok's AI label and tap Post |
 | Daily | 4 - Pull Instagram stats | Saves reach, likes, saves, shares, views; refreshes the Instagram token on Mondays |
 | Weekly | 1 - Plan next week | When fewer than 10 days are queued, Claude plans 7 more days using last month's stats |
 
@@ -36,5 +36,6 @@ Approval page > Settings: Pause all posting, Autopilot, check score needed.
 ## Things to know
 
 - Model names in `pipeline/config.py` were current in November 2026. If Google renames one, set the matching secret (for example `IMAGE_MODEL`) instead of editing code.
-- TikTok posting is manual on purpose: TikTok's developer rules don't allow in-house upload tools, and unaudited apps can only post privately.
+- TikTok: the pipeline sends posts to each model's TikTok **drafts** through the official Content Posting API, and you tap Post in the app. Fully automatic TikTok posting (Direct Post) needs TikTok's audit, and TikTok's rules exclude tools for your own accounts, so it stays off. See [docs/TIKTOK.md](docs/TIKTOK.md).
+- AI disclosure is low-key but always on: the platform's own AI label, and `#aigenerated` as the very last word of the caption. No banners or watermarks on the media.
 - Rules the code keeps: invented face only, AI label on every post, no real people or brand logos, no diet, medical or political content.
