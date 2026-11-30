@@ -12,12 +12,12 @@ against her board; a shot is retried until it passes, and the best try is kept e
 
 Everything goes to persona/<model id>/portfolio/ (same layout for every model):
   background.md, contact-sheet.jpg, portfolio.json, README.txt, pictures/<shot>.jpg
-and <model id>-portfolio.zip, a one-click download that unzips as "<First name>/..." so it drops straight
-into a folder like Instahoor/Portfolios/ on a computer.
+and <model id>-portfolio.zip: her full rebuild kit (see archive.py), one click to download, unzips as
+"<First name>/..." so it drops straight into a folder like Instahoor/Portfolios/ on a computer.
 """
 import io, json, zipfile
 from PIL import Image, ImageDraw
-from . import gemini, llm, persona
+from . import gemini, llm, persona, archive
 from .config import MAX_ATTEMPTS, ROOT
 
 PASS_SCORE = 8
@@ -183,15 +183,6 @@ def contact_sheet(entries, d, W=2400, thumb=280, m=20):
     (d / "contact-sheet.jpg").write_bytes(out.getvalue())
 
 
-def write_zip(d, pid, name):
-    z = d / f"{pid}-portfolio.zip"
-    with zipfile.ZipFile(z, "w", zipfile.ZIP_STORED) as zf:  # JPEGs don't shrink further
-        for f in sorted((d / "pictures").glob("*.jpg")):
-            zf.write(f, f"{name}/Pictures/{f.name}")
-        for n in ("background.md", "contact-sheet.jpg", "portfolio.json", "README.txt"):
-            if (d / n).exists():
-                zf.write(d / n, f"{name}/{n}")
-    return z
 
 
 BACKGROUND_SYSTEM = """You write the private background bible for a fictional AI-generated social media
@@ -217,6 +208,7 @@ def background(p, force=False, pid=None):
         return path
     text = llm.ask(BACKGROUND_SYSTEM, "Persona file:\n" + json.dumps(p, ensure_ascii=False, indent=1), max_tokens=6000)
     path.write_text(text.strip() + "\n")
+    archive.record("background", pid or persona.current(), file="background.md")
     return path
 
 
@@ -247,7 +239,8 @@ def build(only=None, redo=False, story=True, retell=False):
         f.write_bytes(img)
         ok = res["score"] >= PASS_SCORE and not res.get("problems")
         manifest[sid] = {"status": "ok" if ok else "review", "score": res["score"], "attempts": res["attempts"],
-                         "problems": res.get("problems", [])}
+                         "problems": res.get("problems", []), "aspect": aspect,
+                         "prompt": shot_prompt(p, shot, len(ref_imgs))}
         made += 1
         if not ok:
             review.append(sid)
@@ -264,5 +257,7 @@ def build(only=None, redo=False, story=True, retell=False):
         "as her character or element references. Expressions help talking and reaction clips; the 'life' shots show\n"
         "how she looks in real light. All images are AI-generated: keep the AI label on anything you post.\n"
         "portfolio.json lists each shot's face-match score; 'review' means look closely before using it.\n")
-    write_zip(d, pid, folder_name(p))
+    archive.record("portfolio", pid, made=made, total=len(entries), needs_review=review,
+                   remade=sorted(wanted) if wanted else ("all" if redo else "missing"))
+    archive.build(pid)
     return {"made": made, "total": len(entries), "needs_review": review, "folder": str(d)}

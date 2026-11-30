@@ -17,6 +17,10 @@ on:
         description: "Rewrite her background story"
         type: boolean
         default: false
+      kit_only:
+        description: "Only repack her rebuild kit zip (free, no AI)"
+        type: boolean
+        default: false
 permissions: { contents: write }
 concurrency: { group: "portfolio-${{ inputs.persona }}", cancel-in-progress: false }
 jobs:
@@ -28,12 +32,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python -m pipeline.run --persona "$PERSONA" portfolio --only "$ONLY" ${REDO:+--redo} ${RETELL:+--retell}
+      - run: |
+          if [ -n "$KIT" ]; then python -m pipeline.run --persona "$PERSONA" archive
+          else python -m pipeline.run --persona "$PERSONA" portfolio --only "$ONLY" ${REDO:+--redo} ${RETELL:+--retell}; fi
         env:
           PERSONA: ${{ inputs.persona }}
           ONLY: ${{ inputs.only }}
           REDO: ${{ inputs.redo && '1' || '' }}
           RETELL: ${{ inputs.retell && '1' || '' }}
+          KIT: ${{ inputs.kit_only && '1' || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: Save her portfolio to the repo (also when the run stopped part way)
@@ -44,7 +51,7 @@ jobs:
           git add persona
           git commit -m "Portfolio: ${{ inputs.persona }}" || echo "nothing new"
           git pull --rebase && git push
-      - name: Download link
+      - name: Download link (her full rebuild kit)
         if: always()
         uses: actions/upload-artifact@v4
         with:

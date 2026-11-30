@@ -115,6 +115,9 @@ class _Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.p3 = mock.patch.object(persona, "board_dir", return_value=__import__("pathlib").Path(self.tmp))
         self.p3.start()
+        from pipeline import archive
+        self.p4 = mock.patch.object(archive, "model_dir", side_effect=lambda pid=None: __import__("pathlib").Path(self.tmp))
+        self.p4.start()
 
     def tearDown(self):
         mock.patch.stopall(); shutil.rmtree(self.tmp)
@@ -303,7 +306,13 @@ class PortfolioTest(_Base):
                 self.assertTrue((root / "contact-sheet.jpg").exists())
                 names = zipfile.ZipFile(root / "mara-portfolio.zip").namelist()
                 self.assertIn("Mara/Pictures/front.jpg", names)
-                self.assertIn("Mara/background.md", names)
+                for n in ("Mara/Profile/background.md", "Mara/Profile/mara.yaml", "Mara/Creation/prompts.md",
+                          "Mara/Creation/creation-log.jsonl", "Mara/Character board/face.jpg", "Mara/Face options/face-1.jpg",
+                          "Mara/Portfolio/portfolio.json", "Mara/README.md", "Mara/Content/calendar.json"):
+                    self.assertIn(n, names)
+                log = (__import__("pathlib").Path(self.tmp) / "creation-log.jsonl").read_text()
+                self.assertIn('"step": "character board"', log)
+                self.assertIn("prompt", json.loads((root / "portfolio.json").read_text())["front"])
                 n = len(self.fake.calls)
                 portfolio.build()  # nothing missing: no new images
                 self.assertFalse(any("image" in u for _, u in self.fake.calls[n:]))
@@ -340,6 +349,8 @@ def test_board_touchup_saves_next_face(tmp_path, monkeypatch):
     seen = {}
     monkeypatch.setattr(persona, "board_dir", lambda: tmp_path)
     monkeypatch.setattr(gemini, "image", lambda prompt, refs=None, **kw: seen.update(prompt=prompt, refs=refs) or b"edited")
+    from pipeline import archive
+    monkeypatch.setattr(archive, "model_dir", lambda pid=None: tmp_path)
     path = board.touchup(3, "keep only one mole")
     assert path.name == "face-5.jpg" and path.read_bytes() == b"edited"
     assert seen["refs"] == [b"face3"] and "keep only one mole" in seen["prompt"]

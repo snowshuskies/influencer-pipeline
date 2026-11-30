@@ -2,6 +2,7 @@
 
   python -m pipeline.run [--persona ID] board [--pick N [--touchup "change"]]
   python -m pipeline.run [--persona ID] portfolio [--only front,laugh] [--redo] [--retell] [--estimate]
+  python -m pipeline.run [--persona ID] archive   (her rebuild kit zip; no AI calls)
   python -m pipeline.run [--persona ID] seed content/calendar.json --start 2026-12-01
   python -m pipeline.run [--persona ID] plan | generate | publish | stats
   python -m pipeline.run newmodel --id sofia --name "Sofia Ruiz" --brief "yoga and slow travel in Seville"
@@ -9,7 +10,7 @@
 Without --persona, plan/generate/publish/stats run for every model switched on in the hub.
 """
 import argparse, json, sys
-from . import steps, board, persona, store, portfolio
+from . import steps, board, persona, store, portfolio, archive
 
 LOOPED = ("plan", "generate", "publish", "stats")
 
@@ -28,6 +29,7 @@ def main(argv=None):
     pf = sub.add_parser("portfolio"); pf.add_argument("--only", default="")
     pf.add_argument("--redo", action="store_true"); pf.add_argument("--retell", action="store_true")
     pf.add_argument("--estimate", action="store_true")
+    sub.add_parser("archive")
     s = sub.add_parser("seed"); s.add_argument("path"); s.add_argument("--start", required=True)
     n = sub.add_parser("newmodel"); n.add_argument("--id", required=True); n.add_argument("--name", required=True)
     n.add_argument("--brief", required=True)
@@ -44,6 +46,8 @@ def main(argv=None):
     elif a.cmd == "portfolio":
         only = [x.strip() for x in a.only.replace(" ", ",").split(",") if x.strip()]
         out = portfolio.estimate(only) if a.estimate else portfolio.build(only=only, redo=a.redo, retell=a.retell)
+    elif a.cmd == "archive":
+        out = str(archive.build())
     elif a.cmd == "seed":
         out = f"{len(steps.seed(a.path, a.start))} posts added"
     elif a.cmd == "newmodel":

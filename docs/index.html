@@ -695,10 +695,10 @@ nav.tabbar button.on{color:var(--accent);background:none}
     if (!board) h += '<div class="banner warn">Build her character board first (Models > Add a model).</div>';
     h += '<div class="card"><h2>' + (pics.length ? pics.length + ' photos' : 'Not made yet') + '</h2>';
     if (pics.length) {
-      h += '<div class="row">' + (has(zip) ? '<a class="btn primary small" href="' + RAW + pfPath(id) + '/' + zip + '?v=' + v + '" download>Download all (zip)</a>' : '') +
+      h += '<div class="row">' + (has(zip) ? '<a class="btn primary small" href="' + RAW + pfPath(id) + '/' + zip + '?v=' + v + '" download>Download her full kit (zip)</a>' : '') +
         (has('background.md') ? '<a class="btn small" href="' + GH + '/blob/main/' + pfPath(id) + '/background.md" target="_blank" rel="noopener">Her background story</a>' : '') +
         (has('contact-sheet.jpg') ? '<a class="btn small" href="' + RAW + pfPath(id) + '/contact-sheet.jpg?v=' + v + '" target="_blank" rel="noopener">Contact sheet</a>' : '') + '</div>' +
-        '<p class="muted">The zip unzips as a folder named after her with Pictures inside, so it drops straight into C:\\Instahoor\\Portfolios.</p>';
+        '<p class="muted">The zip is everything needed to rebuild her: Profile, Creation (how she was made, every prompt), Face options, Character board, Pictures, Portfolio and Content folders. It unzips as a folder named after her, so it drops straight into C:\\Instahoor\\Portfolios.</p>';
     } else h += '<p class="muted">Claude writes her life story, then Gemini makes about 42 photos: head turns, profiles, back, full body, expressions, hands, and her in real light, outfits and places. Each photo is checked against her board and retried if it looks like someone else.</p>';
     h += '<div class="row"><button class="' + (pics.length ? '' : 'primary') + '" id="pfmake"' + (board ? '' : ' disabled') + '>' + (pics.length ? 'Make any missing photos' : 'Make her background and portfolio (about $5)') + '</button></div></div>';
     if (pics.length) {

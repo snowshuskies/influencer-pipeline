@@ -7,7 +7,7 @@
 """
 import io
 from PIL import Image, ImageDraw
-from . import gemini, persona, store
+from . import gemini, persona, store, archive
 
 ANGLES = [
     ("Left profile", "Generate a side profile image of this woman, facing left. Keep the exact same face, hair and plain white background."),
@@ -34,6 +34,7 @@ def candidates(n=4):
         path = d / f"face-{i}.jpg"
         path.write_bytes(img)
         paths.append(path)
+    archive.record("face options", files=[x.name for x in paths], prompt=base_prompt(p), aspect="1:1", size="1K")
     return paths
 
 
@@ -48,6 +49,7 @@ def touchup(pick, change):
         n += 1
     path = d / f"face-{n}.jpg"
     path.write_bytes(img)
+    archive.record("touch-up", source=f"face-{pick}.jpg", change=change, prompt=prompt, result=path.name)
     return path
 
 
@@ -81,6 +83,7 @@ def build(pick):
     data = compose(images, labels)
     path = persona.board_dir() / "board.jpg"
     path.write_bytes(data)
+    archive.record("character board", picked=f"face-{pick}.jpg", angles=[{"label": l, "prompt": t} for l, t in ANGLES])
     try:
         store.upload(f"{persona.load()['id']}/board.jpg", data, "image/jpeg")
     except SystemExit:

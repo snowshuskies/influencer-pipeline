@@ -201,7 +201,8 @@ def new_model(pid, name, brief):
                     + yaml.safe_dump(p, sort_keys=False, allow_unicode=True))
     try:
         # Her life story: cheap (one Claude call), so every new model gets one straight away.
-        from . import portfolio
+        from . import portfolio, archive
+        archive.record("new profile", pid, name=name, brief=brief, file=f"persona/{pid}.yaml")
         portfolio.background(persona.load(pid), pid=pid)
     except Exception as e:  # the profile still counts; the portfolio step writes the story later
         print(f"Background story skipped: {e}")
