@@ -1,9 +1,9 @@
 {
-  "about": "Mara's 12-month growth and money plan (agreed with Doc 2026-11-30). The Model Hub's Money tab reads this file. Follower and income curves are estimates, not forecasts.",
-  "start": "2026-12-01",
+  "about": "Mara's 12-month growth and money plan (agreed with Doc 2026-11-30; start moved to Dec 8 so Doc can learn Instagram and develop her first). The Model Hub's Money tab reads this file. Follower and income curves are estimates, not forecasts.",
+  "start": "2026-12-08",
   "plan_name": "1 Veo reel a week + photos",
   "monthly_plan_usd": 10.5,
-  "review_on": "2027-03-31",
+  "review_on": "2027-04-07",
   "scenarios": {
     "slow": {
       "label": "Slow",
@@ -126,7 +126,7 @@
     },
     {
       "id": "checkpoint",
-      "date": "2027-03-31",
+      "date": "2027-04-07",
       "title": "Checkpoint: review the numbers",
       "detail": "Under 500 followers = the slow line. Pause spending or change the angle rather than adding video.",
       "check": {
