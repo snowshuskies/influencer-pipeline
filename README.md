@@ -1,6 +1,6 @@
 # Influencer pipeline
 
-Plans, makes, checks and posts content for one openly AI-generated influencer (Mara Vance, Lisbon,
+Plans, makes, checks and posts content for one openly AI-generated influencer (Mara Vance, an American living in Lisbon,
 fashion and lifestyle with weekend travel). Every post carries Instagram's AI label and `#aigenerated`.
 
 **New here? Follow [SETUP.md](SETUP.md).** It's about 10 steps, all in a browser.

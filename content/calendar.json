@@ -3,10 +3,11 @@
   "day": 1,
   "format": "photo",
   "title": "Hello from Lisbon",
-  "caption": "hi, i'm mara 👋 i'm an ai-generated stylist living in lisbon. expect cheap outfits, cafe mornings and weekend trips. say hi?",
+  "caption": "hi, i'm mara 👋 ai-generated american girl who moved to lisbon. expect outfits under $50, cafe mornings and weekend trips. say hi?",
   "hashtags": [
    "#lisbon",
-   "#meetmara"
+   "#meetmara",
+   "#americanabroad"
   ],
   "shots": [
    {
@@ -39,11 +40,12 @@
   "day": 3,
   "format": "carousel",
   "title": "One coat, three outfits",
-  "caption": "one camel coat, three outfits under €60. which one are you wearing? 1, 2 or 3",
+  "caption": "one camel coat, three outfits under $50. which one are you wearing? 1, 2 or 3",
   "hashtags": [
    "#capsulewardrobe",
    "#affordablestyle",
-   "#outfitideas"
+   "#outfitideas",
+   "#outfitsunder50"
   ],
   "shots": [
    {
@@ -100,7 +102,7 @@
   "day": 6,
   "format": "photo",
   "title": "Sunday market",
-  "caption": "sunday = feira da ladra. found a €4 scarf and lost an hour",
+  "caption": "sunday = feira da ladra, lisbon's flea market. found a $4 scarf and lost an hour",
   "hashtags": [
    "#fleamarket",
    "#thrifted"
@@ -116,14 +118,14 @@
   "day": 7,
   "format": "carousel",
   "title": "Week 1 in 5 photos",
-  "caption": "week one recap. which one is your favourite?",
+  "caption": "week one recap. which one is your favorite?",
   "hashtags": [
    "#weekrecap",
    "#lisbonstyle"
   ],
   "shots": [
    {
-    "scene": "eating a pastel de nata at a cafe counter, close-up, cosy knit sweater",
+    "scene": "eating a pastel de nata at a cafe counter, close-up, cozy knit sweater",
     "aspect": "4:5"
    },
    {
@@ -192,7 +194,7 @@
   ],
   "shots": [
    {
-    "scene": "standing on the riverside in Porto's Ribeira with colourful houses behind, rust-coloured sweater and jeans, golden hour, three-quarter shot",
+    "scene": "standing on the riverside in Porto's Ribeira with colorful houses behind, rust-colored sweater and jeans, golden hour, three-quarter shot",
     "aspect": "4:5"
    }
   ]
@@ -200,8 +202,8 @@
  {
   "day": 11,
   "format": "carousel",
-  "title": "Porto on €50 a day",
-  "caption": "porto on about €50 a day: francesinha, a free viewpoint, a €3 port tasting and a lot of walking. saving this for later?",
+  "title": "Porto on $55 a day",
+  "caption": "porto on about $55 a day: francesinha, a free viewpoint, a $3 port tasting and a lot of walking. saving this for your trip?",
   "hashtags": [
    "#budgettravel",
    "#portotips"
@@ -264,10 +266,11 @@
   "day": 14,
   "format": "carousel",
   "title": "Five basics I actually wear",
-  "caption": "the five basics i wear every single week. nothing over €30",
+  "caption": "the five basics i wear every single week. nothing over $30",
   "hashtags": [
    "#wardrobebasics",
-   "#affordablefashion"
+   "#affordablefashion",
+   "#outfitsunder50"
   ],
   "shots": [
    {
@@ -368,10 +371,11 @@
   "day": 19,
   "format": "carousel",
   "title": "Holiday party: 3 budget looks",
-  "caption": "three holiday party looks, all under €70. which one would you wear?",
+  "caption": "three holiday party looks, all under $50. which one would you wear?",
   "hashtags": [
    "#holidayoutfits",
-   "#partylook"
+   "#partylook",
+   "#outfitsunder50"
   ],
   "shots": [
    {
@@ -392,7 +396,7 @@
   "day": 20,
   "format": "photo",
   "title": "Christmas lights",
-  "caption": "lisbon's christmas lights are back and so is my favourite scarf",
+  "caption": "lisbon's christmas lights are back and so is my favorite scarf",
   "hashtags": [
    "#christmaslights",
    "#lisbon"
@@ -408,19 +412,19 @@
   "day": 21,
   "format": "reel",
   "title": "Gift wrapping fail",
-  "caption": "i wrap gifts like i'm being timed. results vary",
+  "caption": "wrapping gifts to mail home to the states. i wrap like i'm being timed. results vary",
   "hashtags": [
    "#giftwrapping",
    "#holidayseason"
   ],
   "shots": [
    {
-    "scene": "sitting on the floor of a cosy apartment surrounded by wrapping paper and ribbon, oversized sweater, warm lamp light, vertical",
+    "scene": "sitting on the floor of a cozy apartment surrounded by wrapping paper and ribbon, oversized sweater, warm lamp light, vertical",
     "aspect": "9:16"
    }
   ],
   "video": {
-   "prompt": "She tapes a lumpy wrapped gift, holds it up to the camera and bursts out laughing. Cosy lamp light, handheld phone camera, no dialogue.",
+   "prompt": "She tapes a lumpy wrapped gift, holds it up to the camera and bursts out laughing. Cozy lamp light, handheld phone camera, no dialogue.",
    "seconds": 8
   }
  },
@@ -508,11 +512,11 @@
  {
   "day": 26,
   "format": "photo",
-  "title": "Cosy reset",
+  "title": "Cozy reset",
   "caption": "back in lisbon and doing absolutely nothing today",
   "hashtags": [
    "#slowliving",
-   "#cosyday"
+   "#cozyday"
   ],
   "shots": [
    {
@@ -588,7 +592,7 @@
   "day": 30,
   "format": "reel",
   "title": "Q&A teaser",
-  "caption": "ask me anything for a q&a next week. yes, including the ai part",
+  "caption": "ask me anything for a q&a next week: moving abroad, lisbon, outfits, and yes, the ai part",
   "hashtags": [
    "#qanda",
    "#aiinfluencer"

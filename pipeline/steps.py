@@ -54,7 +54,10 @@ def seed(path, start):
 PLAN_SYSTEM = """You plan one week of posts for a fictional, openly AI-generated influencer.
 Rules: stay in her voice; never pretend she is human; no real people, no real brand logos,
 no diet/medical/political content, no luxury flexing; every caption under 300 characters;
-mix formats: 5 photo or carousel posts and 3 reels per week; build on what performed best."""
+mix formats: 5 photo or carousel posts and 3 reels per week; build on what performed best.
+Audience and money: follow the persona's audience, currency and shopping fields. Captions in US English;
+any price is in US dollars ($), never euros; outfits are pieces a US shopper can buy online.
+Never name or tag brands or stores (brand deals are added by hand and labeled #ad)."""
 
 
 def plan(days=7):
