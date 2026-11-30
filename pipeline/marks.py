@@ -177,25 +177,48 @@ def apply(ref_rgb, ref_lm, img_rgb, img_lm=None, ref_marks=None):
         return img_rgb, {"applied": False, "reason": "face too small to matter"}
     ref_marks = mark_map(ref_rgb, ref_lm) if ref_marks is None else ref_marks
 
-    # 1. Remove invented spots (only clear, round ones; lines and hair are untouched).
-    found, _, lbl = spots(img_rgb, img_lm, thr=0.90)
-    hole = np.zeros(img_rgb.shape[:2], np.uint8)
-    for s in found:
-        hole[lbl == s["label"]] = 255
-    hole = cv2.dilate(hole, np.ones((3, 3), np.uint8), iterations=max(1, int(iod_i * 0.006)))
-    out = cv2.inpaint(img_rgb, hole, max(3, int(iod_i * 0.02)), cv2.INPAINT_TELEA) if found else img_rgb.copy()
-    out = out.astype(np.float32)
-
-    # 2. Put her established marks back, following the face (position, size, tilt), skipping hidden ones.
+    # Where each established mark lands on this photo (None when that part of the face is turned away).
     scale, rot = iod_i / iod_r, _roll(img_lm) - _roll(ref_lm)
-    placed = 0
+    targets = []
     for mk in ref_marks:
         a, b = ref_lm[mk["tri"], :2], img_lm[mk["tri"], :2]
         area_r = _cross(a[1] - a[0], a[2] - a[0]) / iod_r ** 2
         area_i = _cross(b[1] - b[0], b[2] - b[0]) / iod_i ** 2
-        if area_r == 0 or area_i / area_r < 0.45:  # turned away or squashed: that side isn't visible
+        visible = area_r != 0 and area_i / area_r >= 0.45  # turned away or squashed: that side isn't visible
+        targets.append((mk["w"][:, None] * b).sum(0) if visible else None)
+
+    # 1. Spots the AI drew. One that sits where an established mark belongs is that mark: keep it as drawn.
+    #    Others are removed only when small and on open skin, never next to hair (that left blurry patches).
+    found, _, lbl = spots(img_rgb, img_lm, thr=0.90)
+    lum = _lum(img_rgb)
+    skin = skin_mask(img_rgb.shape, img_lm, shrink=0.04)
+    skin_med = float(np.median(lum[skin > 0])) if (skin > 0).any() else 128.0
+    hair = cv2.dilate((lum < 0.6 * skin_med).astype(np.uint8), np.ones((3, 3), np.uint8),
+                      iterations=max(2, int(iod_i * 0.03)))
+    close_up = scale > 2.5  # extreme close-ups (eyes, jawline): the AI's own detail is better than a resized patch
+    matched, hole = set(), np.zeros(img_rgb.shape[:2], np.uint8)
+    removed = 0
+    for s in found:
+        near = [i for i, t in enumerate(targets) if t is not None and np.linalg.norm(t - s["xy"]) < 0.04 * iod_i]
+        if near:
+            matched.update(near)
             continue
-        p = (mk["w"][:, None] * b).sum(0)
+        x, y = (int(round(v)) for v in s["xy"])
+        if close_up or s["r"] > 0.03 * iod_i or skin[y, x] == 0 or hair[lbl == s["label"]].any():
+            continue
+        hole[lbl == s["label"]] = 255
+        removed += 1
+    out = img_rgb.copy()
+    if removed:
+        hole = cv2.dilate(hole, np.ones((3, 3), np.uint8), iterations=2)
+        out = cv2.inpaint(img_rgb, hole, 3, cv2.INPAINT_TELEA)
+    out = out.astype(np.float32)
+
+    # 2. Put her established marks that are missing back, following the face (position, size, tilt).
+    placed = 0
+    for i, (mk, p) in enumerate(zip(ref_marks, targets)):
+        if p is None or i in matched or close_up:
+            continue
         patch = mk["patch"]
         ph, pw = patch.shape[:2]
         sz = (max(3, int(round(pw * scale))), max(3, int(round(ph * scale))))
@@ -209,12 +232,12 @@ def apply(ref_rgb, ref_lm, img_rgb, img_lm=None, ref_marks=None):
         pr = 1 + (np.minimum(pr, 1.0) - 1) * alpha
         x0, y0 = int(round(p[0] - sz[0] / 2)), int(round(p[1] - sz[1] / 2))
         H, W = out.shape[:2]
-        if x0 < 0 or y0 < 0 or x0 + sz[0] > W or y0 + sz[1] > H:
+        if x0 < 0 or y0 < 0 or x0 + sz[0] > W or y0 + sz[1] > H or hair[int(p[1]), int(p[0])]:
             continue
         out[y0:y0 + sz[1], x0:x0 + sz[0]] *= pr
         placed += 1
-    return np.clip(out, 0, 255).astype(np.uint8), {"applied": True, "removed": len(found), "placed": placed,
-                                                   "marks": len(ref_marks)}
+    return np.clip(out, 0, 255).astype(np.uint8), {"applied": True, "removed": removed, "kept": len(matched),
+                                                   "placed": placed, "marks": len(ref_marks)}
 
 
 def _load(data):

@@ -3,6 +3,7 @@
   python -m pipeline.run [--persona ID] board [--pick N [--touchup "change"]]
   python -m pipeline.run [--persona ID] portfolio [--only front,laugh] [--redo] [--retell] [--estimate]
   python -m pipeline.run [--persona ID] marks     (lock her moles/freckles on existing photos; no AI calls)
+  python -m pipeline.run [--persona ID] cutouts   (photos with no background, for 3D tools; no AI calls)
   python -m pipeline.run [--persona ID] archive   (her rebuild kit zip; no AI calls)
   python -m pipeline.run [--persona ID] seed content/calendar.json --start 2026-12-01
   python -m pipeline.run [--persona ID] plan | generate | publish | stats
@@ -31,7 +32,8 @@ def main(argv=None):
     pf.add_argument("--redo", action="store_true"); pf.add_argument("--retell", action="store_true")
     pf.add_argument("--estimate", action="store_true")
     sub.add_parser("archive")
-    sub.add_parser("marks")  # re-apply the mark lock to her existing portfolio photos (free)
+    sub.add_parser("marks")
+    co = sub.add_parser("cutouts"); co.add_argument("--only", default=""); co.add_argument("--redo", action="store_true")  # re-apply the mark lock to her existing portfolio photos (free)
     s = sub.add_parser("seed"); s.add_argument("path"); s.add_argument("--start", required=True)
     n = sub.add_parser("newmodel"); n.add_argument("--id", required=True); n.add_argument("--name", required=True)
     n.add_argument("--brief", required=True)
@@ -52,6 +54,9 @@ def main(argv=None):
         out = portfolio.estimate(only) if a.estimate else portfolio.build(only=only, redo=a.redo, retell=a.retell)
         if isinstance(out, dict) and "made" in out:
             out["cost_so_far"] = costs.summary()
+    elif a.cmd == "cutouts":
+        from . import cutout
+        out = cutout.build(only={x.strip() for x in a.only.split(",") if x.strip()} or None, redo=a.redo)
     elif a.cmd == "marks":
         done = portfolio.relock()
         archive.build()

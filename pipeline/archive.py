@@ -77,6 +77,7 @@ All images are AI-generated; she is a fictional adult character. Keep the AI lab
 | Face options | Every face generated while choosing hers, including touch-ups |
 | Character board | `face.jpg`: the approved face every image starts from. `board.jpg`: the 6-view board |
 | Pictures | Her portfolio photos (every angle, expressions, light, outfits). Reference set for video tools |
+| Pictures/No background | The same photos as transparent PNG cutouts, for 3D model tools (copied by the laptop sync, not in this zip: too big; also in `persona/{pid}/portfolio/no-background/`) |
 | Portfolio | `contact-sheet.jpg` overview, `portfolio.json` score and prompt for each photo |
 | Content | Her content calendars |
 
