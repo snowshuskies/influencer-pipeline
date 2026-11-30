@@ -186,7 +186,12 @@ def new_model(pid, name, brief):
     taken = sorted({t for i in persona.all_ids() for t in persona.load(i).get("schedule", {}).get("feed_post_times", [])})
     user = (f"Example persona:\n{json.dumps(example, ensure_ascii=False)}\n\nNew model id: {pid}\nName: {name}\n"
             f"Description from the owner: {brief}\nPosting times already taken: {taken}")
-    p = llm.ask_json(NEW_MODEL_SYSTEM, user)
+    from . import costs
+    costs.model = pid  # what her profile costs belongs to her, not to the model the run started with
+    try:
+        p = llm.ask_json(NEW_MODEL_SYSTEM, user)
+    finally:
+        costs.model = None
     p["id"], p["name"] = pid, name
     p.pop("board_dir", None)
     if "#aigenerated" not in p.get("base_hashtags", []):
@@ -203,7 +208,11 @@ def new_model(pid, name, brief):
         # Her life story: cheap (one Claude call), so every new model gets one straight away.
         from . import portfolio, archive
         archive.record("new profile", pid, name=name, brief=brief, file=f"persona/{pid}.yaml")
-        portfolio.background(persona.load(pid), pid=pid)
+        costs.model = pid
+        try:
+            portfolio.background(persona.load(pid), pid=pid)
+        finally:
+            costs.model = None
     except Exception as e:  # the profile still counts; the portfolio step writes the story later
         print(f"Background story skipped: {e}")
     try:

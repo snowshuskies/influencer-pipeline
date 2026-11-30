@@ -312,6 +312,11 @@ class PortfolioTest(_Base):
                           "Mara/Creation/creation-log.jsonl", "Mara/Character board/face.jpg", "Mara/Face options/face-1.jpg",
                           "Mara/Portfolio/portfolio.json", "Mara/README.md", "Mara/Content/calendar.json"):
                     self.assertIn(n, names)
+                self.assertIn("Mara/Creation/COSTS.md", names)
+                from pipeline import costs
+                s = costs.summary()
+                self.assertEqual(s["by_stage"].get("other", 0) > 0, True)
+                self.assertGreater(s["total_usd"], 0.5)  # 1 face + 5 board views + 6 portfolio tries + checks
                 log = (__import__("pathlib").Path(self.tmp) / "creation-log.jsonl").read_text()
                 self.assertIn('"step": "character board"', log)
                 self.assertIn("prompt", json.loads((root / "portfolio.json").read_text())["front"])
