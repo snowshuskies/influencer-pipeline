@@ -72,7 +72,7 @@ All images are AI-generated; she is a fictional adult character. Keep the AI lab
 
 | Folder | What's in it |
 |---|---|
-| Profile | `{pid}.yaml`: her locked look, voice, bio, hashtags, schedule. `background.md`: her life story |
+| Profile | `{pid}.yaml`: her locked look, voice, bio, hashtags, schedule. `background.md`: her life story. `plan.json`: her growth and money plan |
 | Creation | `CREATION.md`: how she was made, step by step. `COSTS.md` + `costs.jsonl`: what every step cost. `creation-log.jsonl`: every step with exact prompts and settings. `prompts.md`: every prompt. `settings.md`: AI models used |
 | Face options | Every face generated while choosing hers, including touch-ups |
 | Character board | `face.jpg`: the approved face every image starts from. `board.jpg`: the 6-view board |
@@ -97,6 +97,7 @@ def build(pid=None):
     md, bd, pf = model_dir(pid), persona.board_dir(pid), portfolio.out_dir(pid)
     z = pf / f"{pid}-portfolio.zip"
     files = [(ROOT / "persona" / f"{pid}.yaml", f"Profile/{pid}.yaml"), (pf / "background.md", "Profile/background.md"),
+             (md / "plan.json", "Profile/plan.json"),
              (md / "CREATION.md", "Creation/CREATION.md"), (md / "creation-log.jsonl", "Creation/creation-log.jsonl"),
              (bd / "board.jpg", "Character board/board.jpg"), (bd / "face.jpg", "Character board/face.jpg"),
              (pf / "contact-sheet.jpg", "Portfolio/contact-sheet.jpg"), (pf / "portfolio.json", "Portfolio/portfolio.json")]

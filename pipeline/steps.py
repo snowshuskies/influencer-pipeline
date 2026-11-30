@@ -164,6 +164,13 @@ def stats():
             instagram.refresh_token()
         except Exception as e:
             print("token refresh failed:", e)
+    try:  # follower count for the hub's growth plan (Money tab); never breaks the stats run
+        n = instagram.followers()
+        if n is not None:
+            store.upsert("account_stats", [{"persona": persona.current(), "taken_on": now().date().isoformat(),
+                                             "followers": int(n)}])
+    except Exception as e:
+        print("follower count skipped:", e)
     since = (now() - dt.timedelta(days=30)).isoformat()
     rows = []
     for post in store.select("posts", _mine() + f"status=eq.published&scheduled_at=gte.{since}&ig_media_id=not.is.null"):

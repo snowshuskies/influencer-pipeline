@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Model Hub</title>
-<meta name="description" content="Control hub for the AI model pipeline: review posts, TikTok queue, models, automations, stats and setup. Works on iPhone and as a Windows app.">
+<meta name="description" content="Control hub for the AI model pipeline: review posts, TikTok queue, models, money (plan, costs, expense export), automations, stats and setup. Works on iPhone and as a Windows app.">
 <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -113,6 +113,8 @@ nav.tabbar svg,#side svg{width:24px;height:24px;stroke:currentColor;fill:none;st
 nav.tabbar button.on{color:var(--accent);background:none}
 .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
 #side{display:none}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (min-width:900px){
@@ -295,15 +297,12 @@ nav.tabbar button.on{color:var(--accent);background:none}
     try { const d = await ghList(pfPath(id) + '/pictures'); return Array.isArray(d) ? d.filter(f => /\.jpg$/.test(f.name)) : []; } catch (e) { return []; }
   }
   async function devCost(id) {
-    try {
-      const t = await (await fetch(RAW + 'persona/' + id + '/costs.jsonl?v=' + Date.now().toString(36))).text();
-      if (t.trim().startsWith('<') || t.indexOf('404') === 0) return null;
-      const by = {}, mon = new Date().toISOString().slice(0, 7); let total = 0, month = 0;
-      t.split('\n').filter(x => x.trim()).forEach(x => { try { const r = JSON.parse(x); by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; if ((r.at || '').indexOf(mon) === 0) month += r.usd; } catch (e) {} });
-      return { total, by, month };
-    } catch (e) { return null; }
+    const rows = await costRows(id); if (!rows.length) return null;
+    const b = await budgetFor(id), by = {}, mon = new Date().toISOString().slice(0, 7); let total = 0, month = 0;
+    rows.forEach(r => { by[r.stage || 'other'] = (by[r.stage || 'other'] || 0) + r.usd; total += r.usd; if ((r.at || '').indexOf(mon) === 0) month += r.usd; });
+    return { total, by, month, max: b.max, target: b.target };
   }
-  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>This month</b> (target $12, stops at $50)</span><b style="color:' + (c.month > 50 * 0.8 ? 'var(--bad)' : c.month > 12 ? 'var(--warn, #b7791f)' : 'var(--accent)') + '">$' + c.month.toFixed(2) + '</b></div><div class="bar"><i style="width:' + Math.min(100, Math.round(c.month / 50 * 100)) + '%"></i></div><div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call she has used, building and daily posting. Runs stop before she passes her monthly limit.</p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+  const costCard = c => '<div class="card"><h2>What she cost to make</h2>' + (c ? '<div class="kv"><span><b>This month</b> (target $' + c.target + ', stops at $' + c.max + ')</span><b style="color:' + (c.month > c.max * 0.8 ? 'var(--bad)' : c.month > c.target ? 'var(--warn, #b7791f)' : 'var(--accent)') + '">$' + c.month.toFixed(2) + '</b></div><div class="bar"><i style="width:' + Math.min(100, Math.round(c.month / c.max * 100)) + '%"></i></div><div class="kv"><span><b>Total so far</b></span><b>$' + c.total.toFixed(2) + '</b></div>' + Object.keys(c.by).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>$' + c.by[k].toFixed(2) + '</b></div>').join('') + '<p class="muted" style="margin:8px 0 0">Estimates at list prices for every AI call she has used, building and daily posting. Runs stop before she passes her monthly limit. <a href="#" data-go="money">Money tab</a></p>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
   async function faces(id) {
     try { const d = await ghList(boardPath(id) + '/candidates'); return Array.isArray(d) ? d.filter(f => /^face-\d+\.jpg$/.test(f.name)).sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5))) : []; } catch (e) { return []; }
   }
@@ -324,9 +323,10 @@ nav.tabbar button.on{color:var(--accent);background:none}
     tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4"/><path d="M14 3c.5 3 2.5 5 5 5"/>',
     models: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 14.5c3 0 6 2 6 5"/>',
     run: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
-    stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+    stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    money: '<circle cx="12" cy="12" r="9"/><path d="M15 9.3c-.5-.9-1.6-1.3-3-1.3-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.4M12 6v2M12 16v2"/>'
   };
-  const TABS = [['today', 'Today'], ['review', 'Review'], ['tiktok', 'TikTok'], ['models', 'Models'], ['run', 'Run']];
+  const TABS = [['today', 'Today'], ['review', 'Review'], ['tiktok', 'TikTok'], ['models', 'Models'], ['money', 'Money'], ['run', 'Run']];
   let badges = {};
   function renderNav() {
     $bar.innerHTML = TABS.map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="badge">' + badges[k] + '</span>' : '') + '</button>').join('');
@@ -348,7 +348,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     else go({ tab: b.dataset.tab });
   };
   $mbtn.onclick = () => pickModel();
-  $('refresh').onclick = () => { runsCache = null; Object.keys(ghCache).forEach(k => delete ghCache[k]); boot(); };
+  $('refresh').onclick = () => { runsCache = null; dropCache(); Object.keys(ghCache).forEach(k => delete ghCache[k]); boot(); };
   function pickModel() {
     $sub.innerHTML = '';
     $title.textContent = 'Switch model';
@@ -847,6 +847,297 @@ nav.tabbar button.on{color:var(--accent);background:none}
     catch (err) { toast(String(err.message).slice(0, 100)); b.disabled = false; }
   });
 
+  // ---------- Money: plan, costs, expenses and income ----------
+  // AI calls are logged by the pipeline in persona/<id>/costs.jsonl (estimates at list prices).
+  // Bills, subscriptions and income are entered here and kept in the ledger table.
+  // A ledger expense marked "real bill" replaces the estimates for that vendor and month.
+  const money = v => (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2);
+  const monthKey = d => String(d).slice(0, 7);
+  const monthName = k => new Date(k + '-15T12:00:00Z').toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  const today = () => new Date().toISOString().slice(0, 10);
+  const EXP_CATS = ['AI services', 'Software and subscriptions', 'Advertising', 'Equipment', 'Contract work', 'Fees and banking', 'Other expense'];
+  const REV_CATS = ['Affiliate commission', 'Sponsored post', 'Gifted product (value)', 'Platform payout', 'Other income'];
+  const VENDORS = ['Google (Gemini API)', 'Anthropic (Claude API)', 'Supabase', 'GitHub', 'Meta (Instagram)', 'Amazon Associates', 'LTK'];
+  const vendorOf = r => /claude/i.test(r.kind || '') || /claude/i.test(r.model || '') ? 'Anthropic (Claude API)' : 'Google (Gemini API)';
+  const vkey = v => /anthropic|claude/i.test(v) ? 'anthropic' : /google|gemini|veo/i.test(v) ? 'google' : String(v).toLowerCase().trim();
+  const mcache = {};
+  const cached = async (k, f, ms = 120000) => { if (mcache[k] && Date.now() - mcache[k].t < ms) return mcache[k].v; const v = await f(); mcache[k] = { t: Date.now(), v }; return v; };
+  const rawText = async path => { const r = await fetch(RAW + path + '?v=' + Date.now().toString(36)); return r.ok ? r.text() : null; };
+
+  async function costRows(id) {
+    return cached('cost-' + id, async () => {
+      try {
+        const t = await rawText('persona/' + id + '/costs.jsonl'); if (!t) return [];
+        return t.split('\n').filter(x => x.trim()).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(r => r && typeof r.usd === 'number').map(r => Object.assign(r, { persona: id }));
+      } catch (e) { return []; }
+    });
+  }
+  async function budgetFor(id) {
+    return cached('budget-' + id, async () => {
+      const t = await rawText('persona/' + id + '.yaml').catch(() => null) || '';
+      const g = re => { const m = t.match(re); return m ? +m[1] : null; };
+      return { max: g(/monthly_max_usd:\s*([\d.]+)/) || 50, target: g(/monthly_target_usd:\s*([\d.]+)/) || 12 };
+    }, 600000);
+  }
+  async function planFor(m) {
+    return cached('plan-' + m.id, async () => {
+      let t = await rawText('persona/' + m.id + '/plan.json').catch(() => null), templ = false;
+      if (!t || t.trim()[0] !== '{') { t = await rawText('persona/mara/plan.json').catch(() => null); templ = true; }
+      let p; try { p = JSON.parse(t); } catch (e) { return null; }
+      if (templ) { p.start = (m.created_at || new Date().toISOString()).slice(0, 10); p.templ = true; p.milestones.forEach(x => delete x.date); }
+      return p;
+    }, 600000);
+  }
+  let LEDGER_MISSING = false;
+  async function ledgerRows() {
+    return cached('ledger', async () => {
+      try { LEDGER_MISSING = false; return await api('/rest/v1/ledger?select=*&order=entry_date.desc,created_at.desc'); }
+      catch (e) { if (String(e.message) === 'Signed out') throw e; LEDGER_MISSING = true; return []; }
+    }, 30000);
+  }
+  async function followerRows(id) {
+    return cached('fol-' + id, async () => { try { return await api('/rest/v1/account_stats?select=taken_on,followers&persona=eq.' + encodeURIComponent(id) + '&order=taken_on'); } catch (e) { return []; } }, 60000);
+  }
+  const dropCache = () => Object.keys(mcache).forEach(k => delete mcache[k]);
+
+  // Every expense and income line for the chosen models, with estimates replaced by real bills.
+  async function moneyLines(ids, withShared) {
+    const [led, ...costs] = await Promise.all([ledgerRows(), ...ids.map(costRows)]);
+    const mine = led.filter(r => ids.includes(r.persona) || (withShared && !r.persona));
+    const bills = led.filter(r => r.kind === 'expense' && r.actual_bill);
+    const billed = (pid, mon, v) => bills.some(b => monthKey(b.entry_date) === mon && vkey(b.vendor) === v && (!b.persona || b.persona === pid));
+    const lines = [];
+    costs.flat().forEach(r => {
+      const vendor = vendorOf(r), d = (r.at || '').slice(0, 10);
+      if (!d || billed(r.persona, monthKey(d), vkey(vendor))) return;
+      lines.push({ date: d, type: 'expense', persona: r.persona, vendor, category: 'AI services', stage: r.stage || 'other', what: r.kind || 'AI call', amount: r.usd, source: 'estimate' });
+    });
+    mine.forEach(r => lines.push({ date: r.entry_date, type: r.kind, persona: r.persona || '', vendor: r.vendor, category: r.category, stage: r.kind === 'expense' ? 'bills and other' : '', what: r.description, amount: +r.amount_usd, source: r.actual_bill ? 'bill' : 'entered', id: r.id }));
+    return lines.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  }
+  const sumBy = (lines, f) => lines.reduce((t, l) => t + (f(l) ? l.amount : 0), 0);
+
+  function moneyView() {
+    $title.textContent = 'Money' + (cur() !== 'all' ? ' · ' + mname(cur()) : '');
+    const s = state.msub || 'plan';
+    subTabs([['plan', 'Plan'], ['costs', 'Costs'], ['ledger', 'Expenses and income']], s, 'msub');
+    loading();
+    ({ plan: planView, costs: costsView, ledger: ledgerView }[s] || planView)().catch(fail);
+  }
+  const dbBanner = () => LEDGER_MISSING ? '<div class="banner warn"><b>One-time database update needed.</b> Bills and income you enter are saved in two new tables. Open the <a href="' + SB + '/sql/new" target="_blank" rel="noopener">Supabase SQL editor</a>, paste the part of <a href="' + GH + '/blob/main/supabase/schema.sql" target="_blank" rel="noopener">schema.sql</a> under "Money and growth", and press Run. AI costs below work without it.</div>' : '';
+
+  // --- Plan ---
+  const DAY = 864e5, MONTH = 30.44 * DAY;
+  const planMonths = p => (Date.now() - new Date(p.start + 'T00:00:00Z')) / MONTH;  // months since start, fractional
+  const curveAt = (arr, mo) => { if (mo <= 0) return 0; const i = Math.min(arr.length, mo); const k = Math.floor(i); const a = k ? arr[k - 1] : 0, b = arr[Math.min(k, arr.length - 1)]; return k >= arr.length ? arr[arr.length - 1] : a + (b - a) * (i - k); };
+  const msDate = (p, x) => x.date && !p.templ ? x.date : x.month != null ? new Date(new Date(p.start + 'T00:00:00Z').getTime() + x.month * MONTH).toISOString().slice(0, 10) : null;
+  const shortDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+  async function planFacts(m) {
+    const [p, fol, lines, posts, published] = await Promise.all([planFor(m), followerRows(m.id), moneyLines([m.id], false),
+      count(mq(m.id) + 'status=eq.published&scheduled_at=gte.' + new Date(Date.now() - 30 * DAY).toISOString()), count(mq(m.id) + 'status=eq.published')]);
+    const spent = sumBy(lines, l => l.type === 'expense'), income = sumBy(lines, l => l.type === 'revenue');
+    const months = {}; lines.forEach(l => { const k = monthKey(l.date); months[k] = months[k] || { out: 0, in: 0 }; months[k][l.type === 'revenue' ? 'in' : 'out'] += l.amount; });
+    const now = fol.length ? fol[fol.length - 1] : null;
+    const f = { p, fol, now: now ? now.followers : null, spent, income, months, posts, published };
+    const done = x => {
+      const w = x.done_when;
+      if (w === 'first_post') return published > 0;
+      if (w === 'month_covered') return Object.values(months).some(v => v.in > 0 && v.out > 0 && v.in >= v.out);
+      if (w === 'paid_back') return income > 0 && income >= spent;
+      if (w && w.followers) return f.now != null && f.now >= w.followers;
+      if (w && w.posts_30_days) return posts >= w.posts_30_days;
+      if (w && w.revenue_usd) return income >= w.revenue_usd;
+      return false;
+    };
+    if (p) p.milestones.forEach(x => {
+      x.due = msDate(p, x);
+      if (x.check) { x.isDone = x.due && x.due <= today(); x.passed = x.isDone && f.now != null && f.now >= x.check.followers; }
+      else x.isDone = done(x);
+    });
+    if (p && f.now != null) {
+      const mo = planMonths(p), sc = p.scenarios;
+      const near = Object.keys(sc).map(k => [k, Math.abs(Math.log((f.now + 10) / (curveAt(sc[k].followers, mo) + 10)))]).sort((a, b) => a[1] - b[1])[0];
+      f.track = near && sc[near[0]].label;
+    }
+    return f;
+  }
+  function followerChart(f) {
+    const p = f.p, sc = p.scenarios, W = 640, H = 240, L = 46, R = 12, T = 12, B = 28;
+    const pts = f.fol.map(r => [(new Date(r.taken_on + 'T00:00:00Z') - new Date(p.start + 'T00:00:00Z')) / MONTH, r.followers]).filter(x => x[0] >= -0.5);
+    const ref = (sc.middle || sc[Object.keys(sc)[0]]).followers, horizon = Math.min(12, Math.max(4, Math.ceil(planMonths(p)) + 3));
+    const maxY = Math.max(ref[horizon - 1] * 1.3, ...pts.map(x => x[1] * 1.15));  // zoomed to the next few months; lines above run off the top
+    const x = mo => L + Math.max(0, Math.min(12, mo)) / 12 * (W - L - R), y = v => T + (H - T - B) * (1 - v / maxY);
+    const step = maxY > 8000 ? 4000 : maxY > 4000 ? 2000 : maxY > 1500 ? 500 : 250;
+    let g = '<clipPath id="fclip"><rect x="' + L + '" y="' + (T - 2) + '" width="' + (W - L - R + 2) + '" height="' + (H - T - B + 4) + '"/></clipPath>';
+    for (let v = 0; v <= maxY; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+    for (let i = 0; i <= 12; i += 2) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i ? 'm' + i : 'start') + '</text>';
+    Object.keys(sc).forEach(k => {
+      const a = [0, ...sc[k].followers], d = a.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+      const mid = k === 'middle';
+      g += '<path clip-path="url(#fclip)" d="' + d + '" fill="none" stroke="var(--muted)" stroke-width="' + (mid ? 2 : 1.3) + '" stroke-dasharray="' + (mid ? '' : '4 4') + '" opacity="' + (mid ? .9 : .6) + '"/>';
+    });
+    const rm = planMonths(p);
+    if (rm > 0 && rm < 12) g += '<line x1="' + x(rm) + '" x2="' + x(rm) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--accent)" stroke-dasharray="2 3"/><text x="' + x(rm) + '" y="' + (T + 10) + '" text-anchor="middle" fill="var(--accent)">today</text>';
+    if (pts.length) {
+      g += '<path d="' + pts.map((q, i) => (i ? 'L' : 'M') + x(q[0]).toFixed(1) + ',' + y(q[1]).toFixed(1)).join('') + '" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+      const l = pts[pts.length - 1]; g += '<circle cx="' + x(l[0]) + '" cy="' + y(l[1]) + '" r="5" fill="var(--accent)"/>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="Followers against the plan">' + g + '</svg>' +
+      '<p class="muted" style="margin:4px 0 0"><span style="color:var(--accent);font-weight:700">━</span> her followers · grey: the plan (solid = middle; dashed = slow below it, breakout above it). Zoomed to the next few months.</p>';
+  }
+  function milestoneList(f) {
+    const next = f.p.milestones.find(x => !x.isDone);
+    return '<ul class="list">' + f.p.milestones.map(x => {
+      const late = !x.isDone && x.due && x.due < today();
+      const st = x.check ? (x.isDone ? (x.passed ? 'good' : 'bad') : '') : x.isDone ? 'good' : late ? 'warn' : '';
+      const mark = x.check && x.isDone ? (x.passed ? 'Passed' : 'Below plan') : x.isDone ? 'Done' : late ? 'Behind' : x === next ? 'Next' : '';
+      return '<li style="align-items:flex-start"><span class="check' + (x.isDone && (!x.check || x.passed) ? ' done' : '') + '" style="margin-top:2px">' + (x.isDone && (!x.check || x.passed) ? '✓' : '') + '</span><div style="flex:1"><b>' + esc(x.title) + '</b>' +
+        (x.due ? '<div class="muted">' + (x.check ? 'On ' : 'Plan: by ') + shortDate(x.due) + '</div>' : '') + (x.detail ? '<div class="muted">' + esc(x.detail) + '</div>' : '') + '</div>' + (mark ? '<span class="chip ' + st + '">' + mark + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  async function planView() {
+    const list = cur() === 'all' ? MODELS : [model(cur())];
+    const facts = await Promise.all(list.map(planFacts));
+    let h = '';
+    if (cur() === 'all') {
+      h += '<div class="cols2">' + list.map((m, i) => {
+        const f = facts[i], p = f.p; if (!p) return '';
+        const mo = planMonths(p), next = p.milestones.find(x => !x.isDone);
+        return '<div class="card"><button class="mcard" data-mplan="' + esc(m.id) + '" style="border:0;padding:0;margin:0 0 8px">' + av(m) + '<span class="t"><b style="font-size:17px">' + esc(m.name) + '</b><span>' + (mo < 0 ? 'Starts ' + shortDate(p.start) : 'Month ' + Math.min(12, Math.floor(mo) + 1) + ' of 12') + '</span></span></button>' +
+          '<div class="kv"><span>Followers</span><b>' + (f.now == null ? '–' : fmt(f.now)) + (f.track ? ' <span class="chip">' + esc(f.track) + ' line</span>' : '') + '</b></div>' +
+          '<div class="kv"><span>Spent so far / income</span><b>' + money(f.spent) + ' / ' + money(f.income) + '</b></div>' +
+          (next ? '<div class="kv"><span>Next</span><b style="font-weight:600">' + esc(next.title) + '</b></div>' : '') + '</div>';
+      }).join('') + '</div>';
+    } else {
+      const m = list[0], f = facts[0], p = f.p;
+      if (!p) { $app.innerHTML = '<p class="empty">No plan found for her yet.</p>'; return; }
+      const mo = planMonths(p), sc = p.scenarios, check = p.milestones.find(x => x.check);
+      const exp = k => Math.round(curveAt(sc[k].followers, Math.max(0, mo)));
+      h += dbBanner();
+      if (p.templ) h += '<div class="banner warn">She uses the standard plan (same as Mara\'s), starting ' + shortDate(p.start) + '. Ask Claude to make her own if her goals differ.</div>';
+      h += '<div class="grid k4"><div class="tile"><b>' + (mo < 0 ? '0' : Math.min(12, Math.floor(mo) + 1)) + '<small style="font-size:14px;color:var(--muted)"> / 12</small></b><span>' + (mo < 0 ? 'Starts ' + shortDate(p.start) : 'Month of the plan') + '</span></div>' +
+        '<div class="tile"><b>' + (f.now == null ? '–' : fmt(f.now)) + '</b><span>Followers' + (f.track ? ', on the ' + esc(f.track.toLowerCase()) + ' line' : '') + '</span></div>' +
+        '<div class="tile"><b>' + fmt(exp('middle')) + '</b><span>Middle plan for today</span></div>' +
+        '<div class="tile' + (check && !check.isDone && check.due ? '' : '') + '"><b>' + (check && check.due ? Math.max(0, Math.ceil((new Date(check.due + 'T23:59:00Z') - Date.now()) / DAY)) : '–') + '</b><span>Days to checkpoint' + (check && check.due ? ' (' + shortDate(check.due) + ')' : '') + '</span></div></div>';
+      h += '<div class="cols2"><div><div class="card"><h2>Followers against the plan</h2>' + followerChart(f) +
+        '<div class="row" style="align-items:center"><input id="folin" type="number" inputmode="numeric" min="0" placeholder="Followers today" style="flex:1;min-width:140px"><button class="small primary" id="folsave">Save count</button></div>' +
+        '<p class="muted" style="margin:6px 0 0">Once her Instagram is connected, the daily stats run saves this by itself. Until then, type it in now and then.</p></div>' +
+        '<div class="card"><h2>Money against the plan</h2><div class="kv"><span>Spent on her so far</span><b>' + money(f.spent) + '</b></div><div class="kv"><span>Income so far</span><b>' + money(f.income) + '</b></div>' +
+        '<div class="kv"><span>Balance</span><b style="color:' + (f.income - f.spent >= 0 ? 'var(--accent)' : 'var(--bad)') + '">' + money(f.income - f.spent) + '</b></div>' +
+        '<div class="kv"><span>Plan</span><b style="font-weight:600">' + esc(p.plan_name || '') + (p.monthly_plan_usd ? ', about ' + money(p.monthly_plan_usd) + '/month' : '') + '</b></div>' +
+        '<div class="kv"><span>Middle case income by now</span><b>' + money(sc.middle.revenue_usd.slice(0, Math.max(0, Math.floor(mo))).reduce((a, b) => a + b, 0)) + '</b></div>' +
+        '<div class="row"><button class="small" data-msub="costs">Costs</button><button class="small" data-msub="ledger">Add income or a bill</button></div></div></div>' +
+        '<div><div class="card"><h2>Milestones</h2>' + milestoneList(f) + '</div><p class="muted">Growth and income lines are estimates from the money check on Nov 30, 2026, not data about her.</p></div></div>';
+    }
+    $app.innerHTML = h;
+    $app.querySelectorAll('[data-mplan]').forEach(b => b.onclick = () => go({ model: b.dataset.mplan, tab: 'money' }));
+    const fs = $('folsave'); if (fs) fs.onclick = async () => {
+      const n = parseInt($('folin').value, 10); if (!(n >= 0)) return toast('Type her follower count');
+      try { await api('/rest/v1/account_stats', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ persona: cur(), taken_on: today(), followers: n }) }); dropCache(); toast('Saved'); moneyView(); }
+      catch (e) { toast(/account_stats|schema cache|does not exist/.test(String(e.message)) ? 'Run the one-time database update first (see Expenses and income).' : 'Failed: ' + String(e.message).slice(0, 80)); }
+    };
+  }
+  $app.addEventListener('click', e => { const b = e.target.closest('[data-msub]'); if (b) { setState({ msub: b.dataset.msub }); moneyView(); window.scrollTo(0, 0); } });
+
+  // --- Costs ---
+  async function costsView() {
+    const ids = cur() === 'all' ? MODELS.map(m => m.id) : [cur()];
+    const [lines, budgets, postsThisMonth] = await Promise.all([moneyLines(ids, cur() === 'all'), Promise.all(ids.map(budgetFor)),
+      count(curQ() + 'status=eq.published&scheduled_at=gte.' + today().slice(0, 8) + '01')]);
+    const mon = today().slice(0, 7), exp = lines.filter(l => l.type === 'expense');
+    const target = budgets.reduce((t, b) => t + b.target, 0), max = budgets.reduce((t, b) => t + b.max, 0);
+    const month = sumBy(exp, l => l.date.startsWith(mon)), total = sumBy(exp, () => true), income = sumBy(lines, l => l.type === 'revenue');
+    const d = new Date(), dim = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), day = d.getUTCDate();
+    const proj = day >= 3 ? month / day * dim : null;
+    const color = month > max * 0.8 ? 'var(--bad)' : month > target ? 'var(--warn)' : 'var(--accent)';
+    const who = cur() === 'all' ? 'all models' : mname(cur());
+    let h = dbBanner();
+    h += '<div class="grid k4"><div class="tile"><b style="color:' + color + '">' + money(month) + '</b><span>This month, ' + esc(who) + '</span></div><div class="tile"><b>' + money(target) + '</b><span>Monthly target</span></div><div class="tile"><b>' + money(max) + '</b><span>Hard limit (runs stop)</span></div><div class="tile"><b>' + (proj == null ? '–' : money(proj)) + '</b><span>Month-end at this pace</span></div></div>';
+    h += '<div class="cols2"><div><div class="card"><h2>' + monthName(mon) + '</h2><div class="bar" style="position:relative;height:12px"><i style="width:' + Math.min(100, month / max * 100).toFixed(1) + '%;background:' + color + '"></i><span style="position:absolute;top:-3px;bottom:-3px;left:' + Math.min(100, target / max * 100).toFixed(1) + '%;width:2px;background:var(--ink)" title="Target"></span></div>' +
+      '<div class="muted" style="display:flex;justify-content:space-between"><span>$0</span><span>target ' + money(target) + '</span><span>limit ' + money(max) + '</span></div>' +
+      '<p style="margin:10px 0 0">' + (month > max * 0.8 ? '<b>Close to the hard limit.</b> Runs stop before going over it.' : month > target ? '<b>Over the target</b> this month, still under the hard limit.' : 'Under the target.') +
+      (proj != null && proj > target && month <= target ? ' At this pace she ends the month around ' + money(proj) + '.' : '') + '</p>' +
+      (postsThisMonth ? '<div class="kv"><span>Posts this month</span><b>' + postsThisMonth + ' · ' + money(month / postsThisMonth) + ' each</b></div>' : '') + '</div>';
+    const byStage = {}; exp.forEach(l => byStage[l.stage] = (byStage[l.stage] || 0) + l.amount);
+    const build = sumBy(exp, l => l.source === 'estimate' && l.stage !== 'daily content');
+    h += '<div class="card"><h2>Total so far</h2><div class="kv"><span><b>Everything spent</b></span><b>' + money(total) + '</b></div><div class="kv"><span>Building (profile, face, board, portfolio)</span><b>' + money(build) + '</b></div><div class="kv"><span>Daily content</span><b>' + money(byStage['daily content'] || 0) + '</b></div><div class="kv"><span>Bills and other expenses you entered</span><b>' + money(sumBy(exp, l => l.source !== 'estimate')) + '</b></div><div class="kv"><span>Income</span><b>' + money(income) + '</b></div><div class="kv"><span><b>Balance</b></span><b style="color:' + (income - total >= 0 ? 'var(--accent)' : 'var(--bad)') + '">' + money(income - total) + '</b></div></div>';
+    if (cur() === 'all' && MODELS.length > 1) h += '<div class="card"><h2>By model, this month</h2>' + MODELS.map((m, i) => { const v = sumBy(exp, l => l.persona === m.id && l.date.startsWith(mon)); return '<div class="kv"><span>' + esc(m.name) + ' (target ' + money(budgets[i].target) + ')</span><b style="color:' + (v > budgets[i].target ? 'var(--warn)' : 'inherit') + '">' + money(v) + '</b></div>'; }).join('') + '<div class="kv"><span>Shared (all models)</span><b>' + money(sumBy(exp, l => !l.persona && l.date.startsWith(mon))) + '</b></div></div>';
+    h += '</div><div>';
+    const months = {}; lines.forEach(l => { const k = monthKey(l.date); months[k] = months[k] || { out: 0, in: 0 }; months[k][l.type === 'revenue' ? 'in' : 'out'] += l.amount; });
+    h += '<div class="card"><h2>By month</h2><div class="kv muted"><span>Month</span><span>Spent · Income</span></div>' + Object.keys(months).sort().reverse().slice(0, 12).map(k => '<div class="kv"><span>' + monthName(k) + '</span><b>' + money(months[k].out) + ' · ' + money(months[k].in) + '</b></div>').join('') + (Object.keys(months).length ? '' : '<p class="muted">Nothing yet.</p>') + '</div>';
+    h += '<div class="card"><h2>By stage, all time</h2>' + Object.keys(byStage).sort((a, b) => byStage[b] - byStage[a]).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>' + money(byStage[k]) + '</b></div>').join('') + '</div>';
+    h += '<p class="muted">AI costs are estimates at list prices, logged by every run. Enter the real monthly bill from Google or Anthropic under Expenses and income and it replaces the estimates for that month. <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">Google usage</a> · <a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">Claude billing</a></p></div></div>';
+    $app.innerHTML = h;
+  }
+
+  // --- Expenses and income, CSV export ---
+  async function ledgerView() {
+    const led = await ledgerRows();
+    const scoped = cur() === 'all' ? led : led.filter(r => r.persona === cur() || !r.persona);
+    const kind = state.lkind || 'expense', y = new Date().getFullYear();
+    const opts = (list, sel) => list.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+    let h = dbBanner() + '<div class="cols2"><div><div class="card"><h2>Add an expense or income</h2>' +
+      '<div class="row" style="margin:0"><button class="small ' + (kind === 'expense' ? 'on' : '') + '" data-lkind="expense">Expense</button><button class="small ' + (kind === 'revenue' ? 'on' : '') + '" data-lkind="revenue">Income</button></div>' +
+      '<label for="ld">Date</label><input id="ld" type="date" value="' + today() + '">' +
+      '<label for="lp">Model</label><select id="lp"><option value="">Shared by all models</option>' + MODELS.map(m => '<option value="' + esc(m.id) + '"' + (m.id === cur() ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>' +
+      '<label for="lv">' + (kind === 'expense' ? 'Paid to' : 'Paid by') + '</label><input id="lv" list="vendors" autocomplete="off" placeholder="' + (kind === 'expense' ? 'Google (Gemini API)' : 'Amazon Associates') + '"><datalist id="vendors">' + VENDORS.map(v => '<option value="' + esc(v) + '">').join('') + '</datalist>' +
+      '<label for="lc">Category</label><select id="lc">' + opts(kind === 'expense' ? EXP_CATS : REV_CATS) + '</select>' +
+      '<label for="ldesc">What for</label><input id="ldesc" autocomplete="off" placeholder="' + (kind === 'expense' ? 'November API bill' : 'Affiliate payout, October') + '">' +
+      '<label for="la">Amount (USD)</label><input id="la" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">' +
+      (kind === 'expense' ? '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="lb" type="checkbox" style="width:auto;margin-top:4px"><span>This is the real monthly bill for this vendor. Use it instead of the pipeline\'s estimates for that month.</span></label>' : '<p class="muted">Free products count as income at their value for taxes. Ask a tax preparer if unsure.</p>') +
+      '<div class="row"><button class="primary" id="ladd">Save</button></div></div>';
+    h += '<div class="card"><h2>Export for bookkeeping</h2><p class="muted" style="margin-top:0">A CSV file for a spreadsheet, QuickBooks, Wave or your tax preparer: date, type, model, vendor, category, description, amount in USD and where each line came from. Covers ' + esc(cur() === 'all' ? 'every model and shared costs' : mname(cur()) + ' (plus shared costs)') + '.</p>' +
+      '<label for="xp">Period</label><select id="xp"><option value="' + y + '">' + y + '</option><option value="' + (y - 1) + '">' + (y - 1) + '</option><option value="all">All time</option><option value="custom">Pick dates</option></select>' +
+      '<div id="xcustom" style="display:none"><label for="xf">From</label><input id="xf" type="date" value="' + y + '-01-01"><label for="xt">To</label><input id="xt" type="date" value="' + today() + '"></div>' +
+      '<div class="row"><button class="primary" id="xcsv">Download CSV</button><button id="xsum">Totals by month and category</button></div>' +
+      '<p class="muted">AI calls are grouped into one line per day, model and vendor. Lines from the pipeline are estimates; enter real bills to replace them.</p></div></div>';
+    h += '<div><div class="card"><h2>Entered so far</h2>' + (scoped.length ? '<ul class="list">' + scoped.slice(0, 200).map(r => '<li><div style="flex:1;min-width:0"><b>' + esc(r.vendor || r.category) + '</b> <span class="muted">' + esc(r.description) + '</span><div class="muted">' + shortDate(r.entry_date) + ' · ' + esc(r.persona ? mname(r.persona) : 'Shared') + ' · ' + esc(r.category) + (r.actual_bill ? ' · real bill' : '') + '</div></div><b style="color:' + (r.kind === 'revenue' ? 'var(--accent)' : 'inherit') + '">' + (r.kind === 'revenue' ? '+' : '') + money(+r.amount_usd) + '</b><button class="small danger" data-ldel="' + esc(r.id) + '" aria-label="Delete">✕</button></li>').join('') + '</ul>' : '<p class="muted">Nothing entered yet. AI costs are tracked by themselves; add bills, subscriptions and income here.</p>') + '</div></div></div>';
+    $app.innerHTML = h;
+    $app.querySelectorAll('[data-lkind]').forEach(b => b.onclick = () => { setState({ lkind: b.dataset.lkind }); ledgerView(); });
+    $('xp').onchange = function () { $('xcustom').style.display = this.value === 'custom' ? 'block' : 'none'; };
+    $('ladd').onclick = async () => {
+      const amt = Math.round(parseFloat($('la').value) * 100) / 100, vendor = $('lv').value.trim();
+      if (!(amt > 0)) return toast('Type the amount');
+      if (!vendor) return toast(kind === 'expense' ? 'Who was paid?' : 'Who paid?');
+      const row = { entry_date: $('ld').value || today(), persona: $('lp').value || null, kind, vendor, category: $('lc').value, description: $('ldesc').value.trim(), amount_usd: amt, actual_bill: kind === 'expense' && $('lb').checked };
+      try { await api('/rest/v1/ledger', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }); dropCache(); toast('Saved'); ledgerView(); }
+      catch (e) { toast(/ledger|schema cache|does not exist/.test(String(e.message)) ? 'Run the one-time database update first (see the yellow box).' : 'Failed: ' + String(e.message).slice(0, 80)); }
+    };
+    $app.querySelectorAll('[data-ldel]').forEach(b => b.onclick = async () => {
+      if (!confirm('Delete this entry?')) return;
+      try { await api('/rest/v1/ledger?id=eq.' + encodeURIComponent(b.dataset.ldel), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); dropCache(); toast('Deleted'); ledgerView(); } catch (e) { toast('Failed'); }
+    });
+    const range = () => { const v = $('xp').value; return v === 'all' ? ['0000', '9999'] : v === 'custom' ? [$('xf').value || '0000', $('xt').value || '9999'] : [v + '-01-01', v + '-12-31']; };
+    const exportLines = async () => {
+      const [a, b] = range(), ids = cur() === 'all' ? MODELS.map(m => m.id) : [cur()];
+      const lines = (await moneyLines(ids, true)).filter(l => l.date >= a && l.date <= b);
+      const g = {}, out = [];  // one line per day, model, vendor and stage for AI estimates
+      lines.forEach(l => { if (l.source !== 'estimate') return out.push(l); const k = [l.date, l.persona, l.vendor, l.stage].join('|'); if (!g[k]) out.push(g[k] = Object.assign({}, l, { amount: 0, calls: 0, kinds: {} })); g[k].amount += l.amount; g[k].calls++; g[k].kinds[l.what] = 1; });
+      Object.values(g).forEach(l => l.what = 'AI ' + Object.keys(l.kinds).join(', ') + ' (' + l.stage + ')');
+      return { a, b, rows: out.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0) };
+    };
+    const cell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = rows => '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+    const SRC = { estimate: 'Pipeline log (estimate)', entered: 'Entered', bill: 'Entered (real bill)' };
+    const fileName = (kind, a, b) => 'instahoor-' + kind + '-' + (cur() === 'all' ? 'all-models' : cur()) + '-' + ($('xp').value === 'all' ? 'all-time' : a + '_to_' + b) + '.csv';
+    async function deliver(name, text) {
+      const file = new File([text], name, { type: 'text/csv' });
+      if (!wide() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    }
+    $('xcsv').onclick = async () => {
+      const { a, b, rows } = await exportLines(); if (!rows.length) return toast('Nothing in that period');
+      await deliver(fileName('expenses', a, b), csv([['Date', 'Type', 'Model', 'Vendor', 'Category', 'Description', 'Amount (USD)', 'Source', 'AI calls'],
+        ...rows.map(l => [l.date, l.type === 'revenue' ? 'Income' : 'Expense', l.persona ? mname(l.persona) : 'Shared', l.vendor, l.category, l.what, l.amount.toFixed(2), SRC[l.source], l.calls || ''])]));
+    };
+    $('xsum').onclick = async () => {
+      const { a, b, rows } = await exportLines(); if (!rows.length) return toast('Nothing in that period');
+      const t = {}; rows.forEach(l => { const k = [monthKey(l.date), l.type === 'revenue' ? 'Income' : 'Expense', l.category].join('|'); t[k] = (t[k] || 0) + l.amount; });
+      await deliver(fileName('totals', a, b), csv([['Month', 'Type', 'Category', 'Amount (USD)'], ...Object.keys(t).sort().map(k => [...k.split('|'), t[k].toFixed(2)])]));
+    };
+  }
+
   // ---------- Stats (all models) ----------
   async function statsView() {
     $title.textContent = 'Stats' + (cur() !== 'all' ? ' · ' + mname(cur()) : ''); $sub.innerHTML = '';
@@ -871,7 +1162,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     if (!auth) return signInView();
     $mbtn.style.display = '';
     renderNav();
-    ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView }[state.tab] || todayView)();
+    ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView, money: moneyView }[state.tab] || todayView)();
   }
   async function boot() {
     if (!auth) return signInView();
