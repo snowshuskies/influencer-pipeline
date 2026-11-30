@@ -10,9 +10,9 @@ fashion and lifestyle with weekend travel). Every post carries Instagram's AI la
 | When | GitHub workflow | What it does |
 |---|---|---|
 | Once | 0 - Character board | Invents 4 face options, then builds her 1920x1080 board from the one you pick |
-| Once | 1 - Background and portfolio | Claude writes her life story; Gemini makes ~42 reference photos (every angle, full body, expressions, light, outfits), each checked against the board. Saved to `persona/<id>/portfolio/` plus a one-click zip of her full rebuild kit (profile, story, creation log, every prompt, faces, board, photos). About $5.50; stops at $6 |
+| Once | 1 - Background and portfolio | Claude writes her life story; Gemini makes ~42 reference photos (every angle, full body, expressions, light, outfits), each checked against the board. Saved to `persona/<id>/portfolio/` plus a one-click zip of her full rebuild kit (profile, story, creation log, every prompt, faces, board, photos). About $3 (half-price batch); stops at $6 |
 | Once | Load the 30-day calendar | Puts the first 30 posts (`content/calendar.md`) into the queue |
-| Daily | 2 - Make images and videos | Makes images (Nano Banana) and reels (Veo) for the next 48 hours, checks each against the board, retries up to 3 times |
+| Daily | 2 - Make images and videos | Makes images (Nano Banana 2.1) and reels (Veo) for the next 48 hours, checks each against the board, retries up to 3 times |
 | You | Model Hub (`docs/index.html`, iPhone home screen or Windows app) | Review posts, TikTok queue, manage several models, run workflows, stats and setup checklists |
 | Hourly | 3 - Post approved posts | Posts approved posts to Instagram when their time comes. With Autopilot on, posts that passed every check go without your tap (never sponsored or flagged ones) |
 | You | Approval page, TikTok tab | Download and post to TikTok yourself, with TikTok's AI label on |

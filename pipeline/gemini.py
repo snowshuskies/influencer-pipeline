@@ -116,3 +116,82 @@ def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900):
     samples = op["response"]["generateVideoResponse"]["generatedSamples"]
     uri = samples[0]["video"]["uri"]
     return http.ok(http.request("GET", uri, headers=_key(), allow_redirects=True)).content
+
+
+def _image_request(prompt, refs, aspect, size):
+    return {"contents": [{"role": "user", "parts": [_img_part(r) for r in refs] + [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"],
+                                 "imageConfig": {"aspectRatio": aspect, "imageSize": size}}}
+
+
+def _find(obj, key):
+    """First value stored under `key` anywhere in a JSON tree (the batch API nests its results differently by version)."""
+    if isinstance(obj, dict):
+        if key in obj:
+            return obj[key]
+        obj = list(obj.values())
+    if isinstance(obj, list):
+        for v in obj:
+            hit = _find(v, key)
+            if hit is not None:
+                return hit
+    return None
+
+
+BATCH_CHUNK = 15  # requests per batch: each carries her two reference photos inline, and Google caps a batch at 20 MB
+
+
+def image_batch(jobs, size="2K", poll=30, wait_min=None):
+    """Half-price images. jobs = [(key, prompt, refs, aspect)]. Returns {key: JPEG bytes or an error string}.
+    Charges only for images that come back. Stops (BudgetReached) before submitting what the budget can't cover."""
+    from .config import BATCH_WAIT_MIN
+    wait_min = BATCH_WAIT_MIN if wait_min is None else wait_min
+    out, stop = {}, None
+    for i in range(0, len(jobs), BATCH_CHUNK):
+        chunk = jobs[i:i + BATCH_CHUNK]
+        while chunk:  # send only as many as the budget still covers
+            try:
+                costs.guard(len(chunk) * costs.image_price(size, batch=True))
+                break
+            except costs.BudgetReached as e:
+                stop, chunk = e, chunk[:-1]
+        if not chunk:
+            break
+        body = {"batch": {"display_name": f"images-{int(time.time())}",
+                          "input_config": {"requests": {"requests": [
+                              {"request": _image_request(pr, refs, asp, size), "metadata": {"key": key}}
+                              for key, pr, refs, asp in chunk]}}}}
+        op = http.ok(http.request("POST", f"{API}/models/{IMAGE_MODEL}:batchGenerateContent", headers=_key(), json=body)).json()
+        name = op.get("name") or _find(op, "name")
+        waited, state = 0, None
+        while True:
+            state = _find(op, "state") or ""
+            if op.get("done") or any(s in state for s in ("SUCCEEDED", "FAILED", "CANCELLED", "EXPIRED")):
+                break
+            if waited > wait_min * 60:
+                http.request("POST", f"{API}/{name}:cancel", headers=_key())
+                for key, *_ in chunk:
+                    out[key] = f"batch still waiting after {wait_min} min; cancelled (nothing charged), try again later"
+                break
+            time.sleep(poll); waited += poll
+            op = http.ok(http.request("GET", f"{API}/{name}", headers=_key())).json()
+        if any(k in out for k, *_ in chunk):
+            continue
+        results = _find(op, "inlinedResponses") or []
+        if isinstance(results, dict):
+            results = results.get("inlinedResponses", [])
+        for n, r in enumerate(results):
+            key = (r.get("metadata") or {}).get("key") or chunk[n][0]
+            blob = _find(r.get("response") or {}, "inlineData") or _find(r.get("response") or {}, "inline_data")
+            if blob:
+                costs.image(size, batch=True)
+                out[key] = to_jpeg(base64.b64decode(blob["data"]))
+            else:
+                out[key] = f"no image (often a safety block): {json.dumps(r.get('error') or r)[:200]}"
+        for key, *_ in chunk:
+            out.setdefault(key, f"batch ended as {state or 'unknown'} without this image")
+        if stop:
+            break
+    if stop and not out:
+        raise stop
+    return out

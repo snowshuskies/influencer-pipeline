@@ -80,7 +80,14 @@ class Fake:
             return Resp(url, body={"content": [{"type": "text", "text": json.dumps(plan)}]})
         if url.endswith("/models?pageSize=1000"):
             return Resp(url, body={"models": [{"name": "models/gemini-3.1-flash", "supportedGenerationMethods": ["generateContent"]}]})
-        if ":generateContent" in url and "image" in url.split("models/")[1].split(":")[0]:
+        if ":batchGenerateContent" in url:  # half-price batch: finishes at once in the fake
+            reqs = kw["json"]["batch"]["input_config"]["requests"]["requests"]
+            self.batches = getattr(self, "batches", 0) + 1
+            img = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": base64.b64encode(png()).decode()}}]}}]}
+            return Resp(url, body={"name": "batches/b1", "done": True, "metadata": {"state": "BATCH_STATE_SUCCEEDED"},
+                                   "response": {"inlinedResponses": {"inlinedResponses": [
+                                       {"response": img, "metadata": r["metadata"]} for r in reqs]}}})
+        if ":generateContent" in url and any(k in url.split("models/")[1].split(":")[0] for k in ("image", "banana")):
             return Resp(url, body={"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": base64.b64encode(png()).decode()}}]}}]})
         if ":generateContent" in url:  # quality check
             sc = self.check_scores.pop(0) if self.check_scores else 9
@@ -305,7 +312,7 @@ class PortfolioTest(_Base):
             shots = portfolio.SHOTS[:3]
             with mock.patch.object(portfolio, "SHOTS", shots):
                 self.assertEqual(portfolio.estimate()["shots"], 3)
-                self.fake.check_scores = [3, 9, 9, 3, 3, 3]  # shot 1 passes on try 2; shot 3 never passes
+                self.fake.check_scores = [3, 9, 3, 9, 3, 3]  # batch rounds: shot 1 passes in round 2; shot 3 never passes
                 out = portfolio.build()
                 self.assertEqual((out["made"], out["total"], out["needs_review"]), (3, 3, [shots[2][0]]))
                 self.assertTrue((root / "background.md").exists())
@@ -326,7 +333,7 @@ class PortfolioTest(_Base):
                 self.assertIn("prompt", json.loads((root / "portfolio.json").read_text())["front"])
                 n = len(self.fake.calls)
                 portfolio.build()  # nothing missing: no new images
-                self.assertFalse(any("image" in u for _, u in self.fake.calls[n:]))
+                self.assertFalse(any("image" in u or "banana" in u for _, u in self.fake.calls[n:]))
                 portfolio.build(only=["front"])
                 with self.assertRaises(SystemExit):
                     portfolio.build(only=["nope"])
@@ -339,13 +346,13 @@ class BudgetTest(_Base):
         with mock.patch.object(portfolio, "out_dir", side_effect=lambda pid=None: (root / "pictures").mkdir(parents=True, exist_ok=True) or root):
             board.candidates(1); board.build(1)
             costs.reset()
-            with mock.patch.dict(os.environ, {"RUN_BUDGET_USD": "0.35"}), mock.patch.object(portfolio, "SHOTS", portfolio.SHOTS[:5]):
+            with mock.patch.dict(os.environ, {"RUN_BUDGET_USD": "0.35"}), mock.patch.object(portfolio, "SHOTS", portfolio.SHOTS[:8]):
                 self.fake.check_scores = [9] * 10
                 with self.assertRaises(costs.BudgetReached):
                     portfolio.build(story=False)
                 self.assertLessEqual(costs.spent, 0.35)
                 saved = list((root / "pictures").glob("*.jpg"))
-                self.assertEqual(len(saved), 3)  # 3 x ($0.101 + check) fit in $0.35
+                self.assertEqual(len(saved), 6)  # 6 batch images at $0.0505 fit in $0.35; the rest wait for the next run
                 self.assertTrue((root / "mara-portfolio.zip").exists())
 
 

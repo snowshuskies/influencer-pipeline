@@ -18,10 +18,10 @@ and <model id>-portfolio.zip: her full rebuild kit (see archive.py), one click t
 import io, json, zipfile
 from PIL import Image, ImageDraw
 from . import gemini, llm, persona, archive, costs
-from .config import MAX_ATTEMPTS, ROOT
+from .config import MAX_ATTEMPTS, ROOT, IMAGE_BATCH
 
 PASS_SCORE = 7  # the Gemini face check rarely gives more than 7, even for clear matches (Mara's first run)
-PRICE_PER_IMAGE = 0.105  # USD per try: Gemini image at 2K ($0.101) plus its face check
+PRICE_PER_IMAGE = 0.101 * (0.5 if IMAGE_BATCH else 1) + 0.004  # USD per try: image at 2K (half price in batch) plus face check
 
 STUDIO = ("Plain light grey studio background, soft even light. She wears the same simple outfit in every "
           "studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, "
@@ -119,6 +119,9 @@ def shot_prompt(p, shot, n_refs):
               "Keep her one small mole exactly where it is in the reference photos, on the same side of her face; "
               "do not mirror her. She is clearly an adult. ")
     prompt += text + " "
+    if text.startswith("Head and shoulders"):  # Nano Banana 2.1 tends to pull back to waist-up or full body
+        prompt += ("Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just "
+                   "below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. ")
     if group != "life":
         if "studio background" not in text:
             prompt += STUDIO + " "
@@ -165,6 +168,54 @@ def make_shot(p, shot, ref_imgs):
     if best:
         best[1]["attempts"] = attempt  # tries paid for, not the try that was kept
     return best
+
+
+def _score(sid, face, img, ref_imgs):
+    try:
+        res = gemini.check(ref_imgs[-1], img)
+    except costs.BudgetReached:
+        res = {"score": 0, "problems": ["not checked: budget reached"]}
+    res.update(score=res.get("quality", 0) if not face else res["score"])
+    res["problems"] = [x for x in res.get("problems", []) if not any(w in x.lower() for w in EXPECTED.get(sid, ()))]
+    return res
+
+
+def make_shots_batch(p, shots, ref_imgs):
+    """Half-price route: every pending shot goes to Google in one batch; shots that fail the check go again
+    in the next round, up to MAX_ATTEMPTS rounds. Returns ({sid: (jpeg or None, result)}, stop message or None)."""
+    best, tries, pending, stopped = {}, {}, list(shots), None
+    for _ in range(MAX_ATTEMPTS):
+        if not pending:
+            break
+        jobs = [(s[0], shot_prompt(p, s, len(ref_imgs)), ref_imgs, s[3]) for s in pending]
+        try:
+            got = gemini.image_batch(jobs, size="2K")
+        except costs.BudgetReached as e:
+            stopped = str(e)
+            break
+        if len(got) < len(jobs):  # the budget covered only part of this round
+            stopped = (f"Budget reached: this run spent ${costs.spent:.2f} of its ${costs.cap() or 0:.2f} limit. "
+                       "Nothing more was spent. To continue, run it again with a higher budget.")
+            pending = [s for s in pending if s[0] in got]
+        nxt = []
+        for s in pending:
+            sid, face = s[0], s[4]
+            r = got.get(sid)
+            tries[sid] = tries.get(sid, 0) + 1
+            if not isinstance(r, bytes):
+                best.setdefault(sid, (None, {"score": 0, "problems": [str(r)[:200]]}))
+                nxt.append(s); continue
+            res = _score(sid, face, r, ref_imgs)
+            if best.get(sid, (None,))[0] is None or res["score"] > best[sid][1]["score"]:
+                best[sid] = (r, res)
+            if not (res["score"] >= PASS_SCORE and not res.get("problems")):
+                nxt.append(s)
+        pending = nxt
+        if stopped:
+            break
+    for sid, (_, res) in best.items():
+        res["attempts"] = tries.get(sid, 0)
+    return best, stopped
 
 
 def lock_marks(sid, img, pid=None):
@@ -269,17 +320,22 @@ def build(only=None, redo=False, story=True, retell=False):
     if unknown:
         raise SystemExit(f"Unknown shot ids: {', '.join(sorted(unknown))}. Known: {', '.join(s[0] for s in SHOTS)}")
     made, review, stopped = 0, [], None
-    for shot in SHOTS:
+    todo = [s for s in SHOTS if (s[0] in wanted if wanted else (redo or not (d / "pictures" / f"{s[0]}.jpg").exists()))]
+    batched = {}
+    if IMAGE_BATCH and todo:
+        batched, stopped = make_shots_batch(p, todo, ref_imgs)
+        todo = [s for s in todo if s[0] in batched]
+    for shot in todo:
         sid, group, label, aspect, face, _ = shot
         f = d / "pictures" / f"{sid}.jpg"
-        todo = sid in wanted if wanted else (redo or not f.exists())
-        if not todo:
-            continue
-        try:
-            img, res = make_shot(p, shot, ref_imgs)
-        except costs.BudgetReached as e:
-            stopped = str(e)
-            break
+        if IMAGE_BATCH:
+            img, res = batched[sid]
+        else:
+            try:
+                img, res = make_shot(p, shot, ref_imgs)
+            except costs.BudgetReached as e:
+                stopped = str(e)
+                break
         if img is None:
             review.append(sid)
             manifest[sid] = {"status": "failed", "problems": res.get("problems", [])}

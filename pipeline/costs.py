@@ -9,7 +9,11 @@ from collections import defaultdict
 from . import persona
 
 PRICES = {
-    "image": {"1K": 0.067, "2K": 0.101, "4K": 0.151},       # Gemini Flash Image, per image
+    # Per image, standard (instant) price. Batch is half. Nano Banana 2.1 has no published price yet
+    # (third-party lists say about half of this); until Google's bill confirms it, these are used as a ceiling
+    # so caps never undercount.
+    "image": {"1K": 0.067, "2K": 0.101, "4K": 0.151},
+    "batch_discount": 0.5,
     "gemini_text": {"in": 0.30, "out": 2.50},              # Gemini Flash, per million tokens (face check)
     "claude": {"in": 3.00, "out": 15.00},                  # Claude Sonnet, per million tokens
     "video_per_second": 0.15,                              # Veo fast, per second of video
@@ -97,8 +101,12 @@ def add(kind, usd, **detail):
         print(f"Cost log skipped: {e}")
 
 
-def image(size):
-    add("image", PRICES["image"].get(size, PRICES["image"]["2K"]), size=size)
+def image_price(size, batch=False):
+    return PRICES["image"].get(size, PRICES["image"]["2K"]) * (PRICES["batch_discount"] if batch else 1)
+
+
+def image(size, batch=False):
+    add("image", image_price(size, batch), size=size, **({"batch": True} if batch else {}))
 
 
 def tokens(kind, usage_in, usage_out, model_name):
