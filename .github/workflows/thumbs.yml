@@ -1,0 +1,30 @@
+name: Thumbnails for the hub's Photos page
+# Makes small previews in docs/thumbs so the Photos page loads fast on a slow connection.
+# Runs by itself after new photos land; free (no AI calls).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["persona/**.jpg", "persona/**.png"]
+  workflow_run:
+    workflows: ["0 - Character board", "1 - Background and portfolio"]
+    types: [completed]
+permissions: { contents: write }
+concurrency: { group: thumbs, cancel-in-progress: false }
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow
+      - run: python -m pipeline.thumbs
+      - name: Save previews to the repo
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "pipeline-bot@users.noreply.github.com"
+          git add docs/thumbs
+          git commit -m "Photo previews for the hub" || { echo "nothing new"; exit 0; }
+          git pull --rebase -q origin main && git push
