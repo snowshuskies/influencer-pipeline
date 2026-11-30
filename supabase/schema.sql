@@ -182,3 +182,15 @@ create policy approver_ledger on public.ledger for all to authenticated
 drop policy if exists approver_account_stats on public.account_stats;
 create policy approver_account_stats on public.account_stats for all to authenticated
   using (public.is_approver()) with check (public.is_approver());
+
+-- Laptop Reel Maker (tools/reelmaker): signs in with an approver's hub login and uploads
+-- the photo reels it makes to the public media bucket (upsert needs select, insert, update).
+drop policy if exists approver_media_select on storage.objects;
+create policy approver_media_select on storage.objects for select to authenticated
+  using (bucket_id = 'media' and public.is_approver());
+drop policy if exists approver_media_insert on storage.objects;
+create policy approver_media_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and public.is_approver());
+drop policy if exists approver_media_update on storage.objects;
+create policy approver_media_update on storage.objects for update to authenticated
+  using (bucket_id = 'media' and public.is_approver()) with check (bucket_id = 'media' and public.is_approver());

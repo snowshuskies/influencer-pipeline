@@ -55,6 +55,9 @@ PLAN_SYSTEM = """You plan one week of posts for a fictional, openly AI-generated
 Rules: stay in her voice; never pretend she is human; no real people, no real brand logos,
 no diet/medical/political content, no luxury flexing; every caption under 300 characters;
 mix formats: 5 photo or carousel posts and 3 reels per week; build on what performed best.
+Reels: at most 1 per week is a "veo" video reel (she moves or speaks, costs money). Every other reel is a
+"local" photo reel: 3 vertical stills of one moment (different framing or pose, same outfit and place) that
+her laptop animates for free with gentle camera moves, so nobody speaks in it.
 Audience and money: follow the persona's audience, currency and shopping fields. Captions in US English;
 any price is in US dollars ($), never euros; outfits are pieces a US shopper can buy online.
 Never name or tag brands or stores (brand deals are added by hand and labeled #ad)."""
@@ -74,7 +77,8 @@ def plan(days=7):
             f"Plan days {first_day} to {first_day + days - 1}. Return a JSON array of objects: "
             '{"day": int, "format": "photo"|"carousel"|"reel", "title": str, "caption": str, '
             '"hashtags": [3-6 strings], "shots": [{"scene": str, "aspect": "4:5"|"9:16"}] (1 for photo, 3-5 for carousel, '
-            '1 start frame for reel), "video": {"prompt": str, "seconds": 8} only for reels}. '
+            '3 stills for a local reel, 1 start frame for a veo reel), "video": {"engine": "local"} or '
+            '{"engine": "veo", "prompt": str, "seconds": 8} only for reels}. '
             "Scenes describe outfit, location, pose, expression, light and framing, never her face.")
     items = llm.ask_json(PLAN_SYSTEM, user)
     base = start - dt.timedelta(days=first_day - 1)  # so day N lands on the right date
@@ -94,7 +98,21 @@ def _one_image(p, shot, board_img, min_score):
         # so chasing min_score on a good image just triples the cost; a 7 goes to review instead.
         if (qa["score"] >= min_score or qa["score"] >= 6) and not qa.get("problems"):
             break
+    face = persona.board_dir() / "face.jpg"
+    if best and face.exists():  # her established moles and freckles, same spot every photo (free)
+        from . import marks
+        img, best[1]["marks"] = marks.fix(face.read_bytes(), best[0])
+        best = (img, best[1])
     return best
+
+
+def reel_engine(post):
+    """'veo' (paid video, made here) or 'local' (free photo reel made by the laptop Reel Maker)."""
+    return ((post.get("video") or {}).get("engine") or "local").lower()
+
+
+def has_video(post):
+    return any(u.lower().split("?")[0].endswith(".mp4") for u in post.get("media_urls") or [])
 
 
 def generate(hours_ahead=48, limit=10):
@@ -112,12 +130,14 @@ def generate(hours_ahead=48, limit=10):
                 img, qa = _one_image(p, shot, board_img, min_score)
                 qas.append(qa)
                 urls.append(store.upload(f"{p['id']}/{post['id']}/{i + 1}.jpg", img, "image/jpeg"))
-                if post["format"] == "reel" and i == 0:
+                if post["format"] == "reel" and i == 0 and reel_engine(post) == "veo":
                     vid = gemini.video(post["video"]["prompt"], img, post["video"].get("seconds", 8), "9:16")
                     urls.insert(0, store.upload(f"{p['id']}/{post['id']}/reel.mp4", vid, "video/mp4"))
             score = min(q["score"] for q in qas)
             problems = [x for q in qas for x in q.get("problems", [])]
             status = "ready" if score >= min_score and not problems else "qa_failed"
+            if post["format"] == "reel" and reel_engine(post) == "local" and status == "ready":
+                status = "generated"  # stills are fine; the laptop Reel Maker adds the video and sets it ready
             store.update("posts", {"id": post["id"]}, {"status": status, "media_urls": urls,
                          "qa": {"score": score, "problems": problems, "per_image": qas}, "error": None})
         except costs.BudgetReached:
@@ -146,6 +166,9 @@ def publish():
     results = []
     for post in due:
         if "instagram" not in post["platforms"]:
+            continue
+        if post["format"] == "reel" and not has_video(post):
+            store.update("posts", {"id": post["id"]}, {"error": "waiting for the laptop reel (run Make reels.bat)"})
             continue
         store.update("posts", {"id": post["id"]}, {"status": "publishing"})
         try:

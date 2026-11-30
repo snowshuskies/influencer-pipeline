@@ -18,10 +18,10 @@ and <model id>-portfolio.zip: her full rebuild kit (see archive.py), one click t
 import io, json, zipfile
 from PIL import Image, ImageDraw
 from . import gemini, llm, persona, archive, costs
-from .config import MAX_ATTEMPTS, ROOT
+from .config import MAX_ATTEMPTS, ROOT, IMAGE_BATCH
 
 PASS_SCORE = 7  # the Gemini face check rarely gives more than 7, even for clear matches (Mara's first run)
-PRICE_PER_IMAGE = 0.105  # USD per try: Gemini image at 2K ($0.101) plus its face check
+PRICE_PER_IMAGE = 0.101 * (0.5 if IMAGE_BATCH else 1) + 0.004  # USD per try: image at 2K (half price in batch) plus face check
 
 STUDIO = ("Plain light grey studio background, soft even light. She wears the same simple outfit in every "
           "studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, "
@@ -34,8 +34,8 @@ SHOTS = [
     ("front", "angles", "Front", "4:5", True, "Head and shoulders, facing the camera straight on, neutral relaxed expression."),
     ("three-quarter-left", "angles", "Three-quarter, turned left", "4:5", True, "Head and shoulders, head and body turned about 45 degrees to the left side of the picture, eyes looking where her nose points."),
     ("three-quarter-right", "angles", "Three-quarter, turned right", "4:5", True, "Head and shoulders, head and body turned about 45 degrees to the right side of the picture, eyes looking where her nose points."),
-    ("profile-left", "angles", "Profile, facing left", "4:5", True, "Head and shoulders, exact side profile facing the left edge of the picture."),
-    ("profile-right", "angles", "Profile, facing right", "4:5", True, "Head and shoulders, exact side profile facing the right edge of the picture."),
+    ("profile-left", "angles", "Profile, facing left", "4:5", True, "Head and shoulders, a true 90-degree side profile facing the left edge of the picture: only one eye visible, the ear nearest the camera visible with her hair tucked behind it, natural face proportions (not narrowed), camera at eye level, her head filling about a quarter of the frame width."),
+    ("profile-right", "angles", "Profile, facing right", "4:5", True, "Head and shoulders, a true 90-degree side profile facing the right edge of the picture: only one eye visible, the ear nearest the camera visible with her hair tucked behind it, natural face proportions (not narrowed), camera at eye level, her head filling about a quarter of the frame width."),
     ("back", "angles", "Back of head", "4:5", False, "Head and shoulders seen from directly behind, showing the back of her hair and shoulders. Face not visible."),
     ("over-shoulder", "angles", "Looking back over shoulder", "4:5", True, "Seen from behind and slightly to the side, she turns her head to look back over her shoulder at the camera."),
     ("chin-up", "angles", "Head tilted up", "4:5", True, "Head and shoulders, front view, chin raised, looking slightly upward above the camera."),
@@ -95,9 +95,9 @@ def folder_name(p):
     return p["name"].split()[0]
 
 
-def face_ref():
+def face_ref(pid=None):
     """Her approved front photo: face.jpg next to the board (saved when the board was built)."""
-    f = persona.board_dir() / "face.jpg"
+    f = persona.board_dir(pid) / "face.jpg"
     return f.read_bytes() if f.exists() else None
 
 
@@ -119,6 +119,9 @@ def shot_prompt(p, shot, n_refs):
               "Keep her one small mole exactly where it is in the reference photos, on the same side of her face; "
               "do not mirror her. She is clearly an adult. ")
     prompt += text + " "
+    if text.startswith("Head and shoulders"):  # Nano Banana 2.1 tends to pull back to waist-up or full body
+        prompt += ("Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just "
+                   "below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. ")
     if group != "life":
         if "studio background" not in text:
             prompt += STUDIO + " "
@@ -165,6 +168,84 @@ def make_shot(p, shot, ref_imgs):
     if best:
         best[1]["attempts"] = attempt  # tries paid for, not the try that was kept
     return best
+
+
+def _score(sid, face, img, ref_imgs):
+    try:
+        res = gemini.check(ref_imgs[-1], img)
+    except costs.BudgetReached:
+        res = {"score": 0, "problems": ["not checked: budget reached"]}
+    res.update(score=res.get("quality", 0) if not face else res["score"])
+    res["problems"] = [x for x in res.get("problems", []) if not any(w in x.lower() for w in EXPECTED.get(sid, ()))]
+    return res
+
+
+def make_shots_batch(p, shots, ref_imgs):
+    """Half-price route: every pending shot goes to Google in one batch; shots that fail the check go again
+    in the next round, up to MAX_ATTEMPTS rounds. Returns ({sid: (jpeg or None, result)}, stop message or None)."""
+    best, tries, pending, stopped = {}, {}, list(shots), None
+    for _ in range(MAX_ATTEMPTS):
+        if not pending:
+            break
+        jobs = [(s[0], shot_prompt(p, s, len(ref_imgs)), ref_imgs, s[3]) for s in pending]
+        try:
+            got = gemini.image_batch(jobs, size="2K")
+        except costs.BudgetReached as e:
+            stopped = str(e)
+            break
+        if len(got) < len(jobs):  # the budget covered only part of this round
+            stopped = (f"Budget reached: this run spent ${costs.spent:.2f} of its ${costs.cap() or 0:.2f} limit. "
+                       "Nothing more was spent. To continue, run it again with a higher budget.")
+            pending = [s for s in pending if s[0] in got]
+        nxt = []
+        for s in pending:
+            sid, face = s[0], s[4]
+            r = got.get(sid)
+            tries[sid] = tries.get(sid, 0) + 1
+            if not isinstance(r, bytes):
+                best.setdefault(sid, (None, {"score": 0, "problems": [str(r)[:200]]}))
+                nxt.append(s); continue
+            res = _score(sid, face, r, ref_imgs)
+            if best.get(sid, (None,))[0] is None or res["score"] > best[sid][1]["score"]:
+                best[sid] = (r, res)
+            if not (res["score"] >= PASS_SCORE and not res.get("problems")):
+                nxt.append(s)
+        pending = nxt
+        if stopped:
+            break
+    for sid, (_, res) in best.items():
+        res["attempts"] = tries.get(sid, 0)
+    return best, stopped
+
+
+def lock_marks(sid, img, pid=None):
+    """Put her established moles and freckles on a new photo (free, no AI). Keeps the untouched original in raw/."""
+    from . import marks
+    raw = out_dir(pid) / "raw"
+    raw.mkdir(exist_ok=True)
+    (raw / f"{sid}.jpg").write_bytes(img)
+    face = face_ref(pid)
+    return marks.fix(face, img) if face else (img, {"applied": False, "reason": "no approved face"})
+
+
+def relock(pid=None):
+    """Re-apply the mark lock to every face photo already made, starting from the raw originals. Free."""
+    d, done = out_dir(pid), {}
+    for sid, _, _, _, face, _ in SHOTS:
+        f, r = d / "pictures" / f"{sid}.jpg", d / "raw" / f"{sid}.jpg"
+        if not face or not f.exists():
+            continue
+        img, info = lock_marks(sid, r.read_bytes() if r.exists() else f.read_bytes(), pid)
+        f.write_bytes(img)
+        done[sid] = info
+    face = face_ref(pid)
+    if face:
+        from . import marks
+        pic = marks.map_image(face)
+        if pic:
+            (persona.board_dir(pid) / "mark-map.jpg").write_bytes(pic)
+    archive.record("marks locked", pid, photos=len(done), applied=sum(1 for i in done.values() if i.get("applied")))
+    return done
 
 
 def contact_sheet(entries, d, W=2400, thumb=280, m=20):
@@ -239,25 +320,32 @@ def build(only=None, redo=False, story=True, retell=False):
     if unknown:
         raise SystemExit(f"Unknown shot ids: {', '.join(sorted(unknown))}. Known: {', '.join(s[0] for s in SHOTS)}")
     made, review, stopped = 0, [], None
-    for shot in SHOTS:
+    todo = [s for s in SHOTS if (s[0] in wanted if wanted else (redo or not (d / "pictures" / f"{s[0]}.jpg").exists()))]
+    batched = {}
+    if IMAGE_BATCH and todo:
+        batched, stopped = make_shots_batch(p, todo, ref_imgs)
+        todo = [s for s in todo if s[0] in batched]
+    for shot in todo:
         sid, group, label, aspect, face, _ = shot
         f = d / "pictures" / f"{sid}.jpg"
-        todo = sid in wanted if wanted else (redo or not f.exists())
-        if not todo:
-            continue
-        try:
-            img, res = make_shot(p, shot, ref_imgs)
-        except costs.BudgetReached as e:
-            stopped = str(e)
-            break
+        if IMAGE_BATCH:
+            img, res = batched[sid]
+        else:
+            try:
+                img, res = make_shot(p, shot, ref_imgs)
+            except costs.BudgetReached as e:
+                stopped = str(e)
+                break
         if img is None:
             review.append(sid)
             manifest[sid] = {"status": "failed", "problems": res.get("problems", [])}
             continue
+        if face:
+            img, res["marks"] = lock_marks(sid, img)
         f.write_bytes(img)
         ok = res["score"] >= PASS_SCORE and not res.get("problems")
         manifest[sid] = {"status": "ok" if ok else "review", "score": res["score"], "attempts": res["attempts"],
-                         "problems": res.get("problems", []), "aspect": aspect,
+                         "problems": res.get("problems", []), "aspect": aspect, "marks": res.get("marks"),
                          "prompt": shot_prompt(p, shot, len(ref_imgs))}
         made += 1
         if not ok:

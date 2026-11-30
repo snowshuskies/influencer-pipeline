@@ -100,6 +100,7 @@ def build(pid=None):
              (md / "plan.json", "Profile/plan.json"),
              (md / "CREATION.md", "Creation/CREATION.md"), (md / "creation-log.jsonl", "Creation/creation-log.jsonl"),
              (bd / "board.jpg", "Character board/board.jpg"), (bd / "face.jpg", "Character board/face.jpg"),
+             (bd / "mark-map.jpg", "Character board/mark-map.jpg"),
              (pf / "contact-sheet.jpg", "Portfolio/contact-sheet.jpg"), (pf / "portfolio.json", "Portfolio/portfolio.json")]
     files += [(f, f"Face options/{f.name}") for f in sorted((bd / "candidates").glob("*.jpg"))]
     files += [(f, f"Pictures/{f.name}") for f in sorted((pf / "pictures").glob("*.jpg"))]

@@ -10,7 +10,7 @@ on:
         description: "Optional: remake only these shots, comma separated (e.g. back,laugh). Empty = make every missing shot."
         required: false
       redo:
-        description: "Remake every shot (about $5.50; still stops at the budget)"
+        description: "Remake every shot (about $3 with half-price batch; still stops at the budget)"
         type: boolean
         default: false
       retell:
@@ -20,6 +20,10 @@ on:
       budget:
         description: "Spending limit in USD for this run. It stops before going over. Empty = $6"
         required: false
+      marks_only:
+        description: "Only re-apply her fixed moles and freckles to the existing photos (free, no AI)"
+        type: boolean
+        default: false
       kit_only:
         description: "Only repack her rebuild kit zip (free, no AI)"
         type: boolean
@@ -35,9 +39,11 @@ jobs:
         with: { ref: "${{ github.ref_name }}" }   # newest commit, so a queued run sees photos the run before it saved
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: sudo apt-get install -y -qq libegl1 libgles2 >/dev/null  # face mapping for the mark lock
       - run: pip install -r requirements.txt
       - run: |
           if [ -n "$KIT" ]; then python -m pipeline.run --persona "$PERSONA" archive
+          elif [ -n "$MARKS" ]; then python -m pipeline.run --persona "$PERSONA" marks
           else python -m pipeline.run --persona "$PERSONA" portfolio --only "$ONLY" ${REDO:+--redo} ${RETELL:+--retell}; fi
         env:
           PERSONA: ${{ inputs.persona }}
@@ -45,6 +51,7 @@ jobs:
           REDO: ${{ inputs.redo && '1' || '' }}
           RETELL: ${{ inputs.retell && '1' || '' }}
           KIT: ${{ inputs.kit_only && '1' || '' }}
+          MARKS: ${{ inputs.marks_only && '1' || '' }}
           RUN_BUDGET_USD: ${{ inputs.budget }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
