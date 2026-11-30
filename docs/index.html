@@ -185,7 +185,14 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   if (location.hash.indexOf('access_token=') > -1) {
     const h = new URLSearchParams(location.hash.slice(1));
     auth = { access: h.get('access_token'), refresh: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000 };
-    save('pa-auth', auth); history.replaceState(null, '', location.pathname + location.search);
+    save('pa-auth', auth); if (h.get('type') === 'recovery') save('hub-recovery', 1);
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  let hashError = '';
+  if (location.hash.indexOf('error=') > -1) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    hashError = h.get('error_description') || h.get('error') || '';
+    history.replaceState(null, '', location.pathname + location.search);
   }
   function setSession(j) { auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }; save('pa-auth', auth); }
   function signOut() { auth = null; save('pa-auth', null); render(); }
@@ -374,9 +381,16 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
       '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
       '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Open this page in the browser on this device and tap the link in the email there instead. Or use a password (below).</p>' +
-      '<div class="card" style="margin-top:14px"><h2>Or sign in with a password</h2><p class="muted">Set the password once in the hub (Run tab > Account) while signed in.</p><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row"><button id="pwin">Sign in</button></div></div>' +
+      '<div class="card" style="margin-top:14px"><h2>Or sign in with a password</h2><p class="muted">Set the password once in the hub (Run tab > Account) while signed in.</p><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row"><button id="pwin">Sign in</button><button id="pwforgot">Forgot password?</button></div></div>' +
       '<details><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
+    if (hashError) { toast('That email link did not work: ' + hashError.replace(/\+/g, ' ') + '. Ask for a new one.'); hashError = ''; }
     const $e = $('e');
+    $('pwforgot').onclick = async () => {
+      const email = $e.value.trim(); if (!email) return toast('Type your email first');
+      const r = await fetch(cfg.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      if (r.ok) toast('Check your email for a reset link. Open it on this device.');
+      else toast(r.status === 429 ? 'Too many tries. Wait a minute.' : 'Could not send the email');
+    };
     $('send').onclick = async () => {
       const email = $e.value.trim(); if (!email) return toast('Type your email');
       const r = await fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
@@ -1164,8 +1178,26 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     renderNav();
     ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView, money: moneyView }[state.tab] || todayView)();
   }
+  function newPasswordView() {
+    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none';
+    $app.innerHTML = '<div class="card"><h2>Set a new password</h2><p class="muted">You opened a password reset link. Pick a new password (8 or more characters).</p>' +
+      '<label for="np">New password</label><input id="np" type="password" autocomplete="new-password">' +
+      '<label for="np2">Type it again</label><input id="np2" type="password" autocomplete="new-password">' +
+      '<div class="row"><button class="primary" id="npsave">Save password</button><button id="npskip">Skip</button></div></div>';
+    $('npskip').onclick = () => { save('hub-recovery', null); boot(); };
+    $('npsave').onclick = async () => {
+      const pw = $('np').value;
+      if (pw.length < 8) return toast('Use 8 or more characters.');
+      if (pw !== $('np2').value) return toast('The two passwords are different.');
+      try {
+        await api('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: pw }) });
+        save('hub-recovery', null); toast('Password saved.'); boot();
+      } catch (e) { toast('Could not save: ' + (e.message || e)); }
+    };
+  }
   async function boot() {
     if (!auth) return signInView();
+    if (load('hub-recovery')) return newPasswordView();
     loading();
     try { await loadModels(); } catch (e) { if (!auth) return signInView(); return fail(e); }
     render();
