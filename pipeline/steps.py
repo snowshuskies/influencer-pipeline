@@ -7,6 +7,19 @@ from .config import MAX_ATTEMPTS, ROOT
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
+def _mine():
+    """Query prefix so every step only touches the current model's posts."""
+    return f"persona=eq.{persona.current()}&"
+
+
+def _cfg(key, default):
+    """A model's own switch (personas table), falling back to the shared settings."""
+    row = store.model_row(persona.current())
+    if row and row.get(key) is not None:
+        return row[key]
+    return store.setting(key, default)
+
+
 def now():
     return dt.datetime.now(dt.timezone.utc)
 
@@ -46,13 +59,13 @@ mix formats: 5 photo or carousel posts and 3 reels per week; build on what perfo
 
 def plan(days=7):
     p = persona.load()
-    latest = store.select("posts", "select=day,scheduled_at&order=scheduled_at.desc&limit=1")
+    latest = store.select("posts", _mine() + "select=day,scheduled_at&order=scheduled_at.desc&limit=1")
     if latest and dt.datetime.fromisoformat(latest[0]["scheduled_at"]) > now() + dt.timedelta(days=10):
         return "more than 10 days already planned; skipping"
     start = (dt.datetime.fromisoformat(latest[0]["scheduled_at"]).date() + dt.timedelta(days=1)) if latest \
         else now().date() + dt.timedelta(days=1)
     first_day = (latest[0]["day"] or 0) + 1 if latest else 1
-    recent = store.select("posts", "select=title,format,caption,post_stats(reach,likes,saves,shares,views)"
+    recent = store.select("posts", _mine() + "select=title,format,caption,post_stats(reach,likes,saves,shares,views)"
                                    "&status=eq.published&order=scheduled_at.desc&limit=28")
     user = (f"Persona:\n{json.dumps(p, ensure_ascii=False)}\n\nLast posts with stats:\n{json.dumps(recent)}\n\n"
             f"Plan days {first_day} to {first_day + days - 1}. Return a JSON array of objects: "
@@ -82,9 +95,9 @@ def _one_image(p, shot, board_img, min_score):
 def generate(hours_ahead=48, limit=10):
     p = persona.load()
     board_img = board.load_board()
-    min_score = store.setting("min_qa_score", 8)
+    min_score = _cfg("min_qa_score", 8)
     until = (now() + dt.timedelta(hours=hours_ahead)).isoformat()
-    todo = store.select("posts", f"status=eq.planned&scheduled_at=lte.{until}&order=scheduled_at&limit={limit}")
+    todo = store.select("posts", _mine() + f"status=eq.planned&scheduled_at=lte.{until}&order=scheduled_at&limit={limit}")
     done = []
     for post in todo:
         store.update("posts", {"id": post["id"]}, {"status": "generating", "attempts": post["attempts"] + 1})
@@ -110,14 +123,15 @@ def generate(hours_ahead=48, limit=10):
 
 
 def publish():
-    if store.setting("paused", False):
+    # The shared "paused" setting pauses every model; each model can also be paused alone.
+    if store.setting("paused", False) or (store.model_row(persona.current()) or {}).get("paused"):
         return "paused"
     t = now().isoformat()
-    due = store.select("posts", f"status=eq.approved&scheduled_at=lte.{t}&order=scheduled_at")
-    if store.setting("autopilot", False):
+    due = store.select("posts", _mine() + f"status=eq.approved&scheduled_at=lte.{t}&order=scheduled_at")
+    if _cfg("autopilot", False):
         # Autopilot never auto-approves sponsored posts or anything the checker flagged.
-        min_score = store.setting("min_qa_score", 8)
-        for post in store.select("posts", f"status=eq.ready&sponsored=is.false&scheduled_at=lte.{t}"):
+        min_score = _cfg("min_qa_score", 8)
+        for post in store.select("posts", _mine() + f"status=eq.ready&sponsored=is.false&scheduled_at=lte.{t}"):
             qa = post.get("qa") or {}
             if qa.get("score", 0) >= min_score and not qa.get("problems"):
                 due.append(post)
@@ -144,9 +158,50 @@ def stats():
             print("token refresh failed:", e)
     since = (now() - dt.timedelta(days=30)).isoformat()
     rows = []
-    for post in store.select("posts", f"status=eq.published&scheduled_at=gte.{since}&ig_media_id=not.is.null"):
+    for post in store.select("posts", _mine() + f"status=eq.published&scheduled_at=gte.{since}&ig_media_id=not.is.null"):
         s = instagram.insights(post["ig_media_id"], post["format"])
         rows.append({"post_id": post["id"], "taken_at": now().date().isoformat(), **s})
     if rows:
         store.upsert("post_stats", rows)
     return rows
+
+
+NEW_MODEL_SYSTEM = """You design a fictional, openly AI-generated adult influencer (21 or older) for Instagram and TikTok.
+She is invented: never base her on, or name, a real person. Fashion, lifestyle, travel, fitness or food niches only;
+no adult content. Return one JSON object with exactly the same keys and structure as the example persona,
+with every value rewritten for the new model. Keep the disclosure lines (bio must say she is AI-generated,
+disclosure_tag "#aigenerated", base_hashtags start with "#aigenerated"). Keep never_talk_about and negative
+at least as strict as the example. Pick posting times that differ from the times already taken."""
+
+
+def new_model(pid, name, brief):
+    """Draft persona/<id>.yaml for a new model from a short description, and add her to the hub."""
+    import yaml
+    if not persona.ID_RE.match(pid or ""):
+        raise SystemExit(f"Bad model id {pid!r}: use lowercase letters, numbers, - or _ (e.g. sofia).")
+    path = ROOT / "persona" / f"{pid}.yaml"
+    if path.exists():
+        raise SystemExit(f"persona/{pid}.yaml already exists.")
+    example = persona.load(persona.all_ids()[0]) if persona.all_ids() else {}
+    taken = sorted({t for i in persona.all_ids() for t in persona.load(i).get("schedule", {}).get("feed_post_times", [])})
+    user = (f"Example persona:\n{json.dumps(example, ensure_ascii=False)}\n\nNew model id: {pid}\nName: {name}\n"
+            f"Description from the owner: {brief}\nPosting times already taken: {taken}")
+    p = llm.ask_json(NEW_MODEL_SYSTEM, user)
+    p["id"], p["name"] = pid, name
+    p.pop("board_dir", None)
+    if "#aigenerated" not in p.get("base_hashtags", []):
+        p["base_hashtags"] = ["#aigenerated"] + p.get("base_hashtags", [])
+    p["disclosure_tag"] = "#aigenerated"
+    if int(p.get("age", 0)) < 21:
+        p["age"] = 24
+    for key in ("look", "schedule", "bio", "voice", "negative"):
+        if key not in p:
+            raise SystemExit(f"The draft is missing '{key}'. Run the workflow again.")
+    path.write_text("# Drafted by the New model workflow. Edit freely before building her board.\n"
+                    + yaml.safe_dump(p, sort_keys=False, allow_unicode=True))
+    try:
+        # Off until her board is built and her Instagram is warmed up; switch her on in the hub.
+        store.upsert("personas", [{"id": pid, "name": name.split()[0], "active": False}])
+    except SystemExit:
+        pass  # no database yet; the file is enough
+    return path

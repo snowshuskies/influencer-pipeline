@@ -1,30 +1,60 @@
 """Command line entry point.
 
-  python -m pipeline.run board [--pick N [--touchup "change"]]
-  python -m pipeline.run seed content/calendar.json --start 2026-12-01
-  python -m pipeline.run plan | generate | publish | stats
+  python -m pipeline.run [--persona ID] board [--pick N [--touchup "change"]]
+  python -m pipeline.run [--persona ID] seed content/calendar.json --start 2026-12-01
+  python -m pipeline.run [--persona ID] plan | generate | publish | stats
+  python -m pipeline.run newmodel --id sofia --name "Sofia Ruiz" --brief "yoga and slow travel in Seville"
+
+Without --persona, plan/generate/publish/stats run for every model switched on in the hub.
 """
-import argparse, json
-from . import steps, board
+import argparse, json, sys
+from . import steps, board, persona, store
+
+LOOPED = ("plan", "generate", "publish", "stats")
+
+
+def models_to_run():
+    on = store.active_models()
+    ids = persona.all_ids()
+    return [i for i in on if i in ids] if on is not None else [persona.current()]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline")
+    ap.add_argument("--persona", help="model id (persona/<id>.yaml)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("board"); b.add_argument("--pick", type=int); b.add_argument("--touchup")
     s = sub.add_parser("seed"); s.add_argument("path"); s.add_argument("--start", required=True)
-    sub.add_parser("plan"); sub.add_parser("generate"); sub.add_parser("publish"); sub.add_parser("stats")
+    n = sub.add_parser("newmodel"); n.add_argument("--id", required=True); n.add_argument("--name", required=True)
+    n.add_argument("--brief", required=True)
+    for c in LOOPED:
+        sub.add_parser(c)
     a = ap.parse_args(argv)
+    if a.persona:
+        persona.use(a.persona)
+    failed = False
     if a.cmd == "board":
         if a.touchup and not a.pick:
             raise SystemExit("Touch-up needs a face number to edit.")
         out = board.touchup(a.pick, a.touchup) if a.touchup else board.build(a.pick) if a.pick else board.candidates()
     elif a.cmd == "seed":
-        out = steps.seed(a.path, a.start)
-        out = f"{len(out)} posts added"
-    else:
+        out = f"{len(steps.seed(a.path, a.start))} posts added"
+    elif a.cmd == "newmodel":
+        out = str(steps.new_model(a.id, a.name, a.brief))
+    elif a.persona:
         out = getattr(steps, a.cmd)()
+    else:
+        out = {}
+        for pid in models_to_run():
+            persona.use(pid)
+            try:
+                out[pid] = getattr(steps, a.cmd)()
+            except (Exception, SystemExit) as e:  # one model's problem never stops the others
+                out[pid] = f"FAILED: {e}"
+                failed = True
     print(out if isinstance(out, str) else json.dumps(out, default=str, indent=1)[:4000])
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
