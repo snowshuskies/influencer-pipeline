@@ -26,6 +26,7 @@ EVERY DAY: nothing to do
   for, uploads it and attaches it to the post. You then approve the post in the Model Hub as usual.
   A copy of each reel is kept in C:\Instahoor\Portfolios\<Model>\Reels.
   Want it now? Double-click "Make reels.bat".
+  Just checking speed and quality? Double-click "Test reel.bat" (3 of Mara's photos, nothing uploaded).
 
 MAKE A REEL FROM ANY PHOTOS
   Select 1 to 8 photos in File Explorer and drag them onto "Make reels.bat". Type the opening text

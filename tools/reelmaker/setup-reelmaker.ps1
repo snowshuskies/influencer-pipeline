@@ -5,7 +5,7 @@ function Step($n, $t) { Write-Host ""; Write-Host "Step $n of 6: $t" -Foreground
 function Fail($t) { Write-Host ""; Write-Host $t -ForegroundColor Red; Read-Host "Press Enter to close"; exit 1 }
 
 Step 1 'Getting the newest Reel Maker from GitHub'
-foreach ($f in 'reelmaker.py', 'common.ps1', 'make-reels.ps1', 'sign-in.ps1', 'setup-reelmaker.ps1', 'Make reels.bat', 'Sign in for reels.bat', 'Setup Reel Maker.bat', 'README.txt') {
+foreach ($f in 'reelmaker.py', 'common.ps1', 'make-reels.ps1', 'sign-in.ps1', 'setup-reelmaker.ps1', 'Make reels.bat', 'Sign in for reels.bat', 'Setup Reel Maker.bat', 'Test reel.bat', 'README.txt') {
   try {
     $u = "https://raw.githubusercontent.com/$Repo/main/tools/reelmaker/" + [uri]::EscapeDataString($f)
     Invoke-WebRequest -Uri $u -OutFile (Join-Path $Here "$f.new") -UseBasicParsing
