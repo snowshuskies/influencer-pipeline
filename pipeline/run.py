@@ -6,12 +6,13 @@
   python -m pipeline.run [--persona ID] archive   (her rebuild kit zip; no AI calls)
   python -m pipeline.run [--persona ID] seed content/calendar.json --start 2026-12-01
   python -m pipeline.run [--persona ID] plan | generate | publish | stats
+  python -m pipeline.run alerts     (phone alerts to the team; free, runs after each hourly post run)
   python -m pipeline.run newmodel --id sofia --name "Sofia Ruiz" --brief "yoga and slow travel in Seville"
 
 Without --persona, plan/generate/publish/stats run for every model switched on in the hub.
 """
 import argparse, json, sys
-from . import steps, board, persona, store, portfolio, archive, costs
+from . import steps, board, persona, store, portfolio, archive, costs, alerts
 
 LOOPED = ("plan", "generate", "publish", "stats")
 
@@ -31,6 +32,7 @@ def main(argv=None):
     pf.add_argument("--redo", action="store_true"); pf.add_argument("--retell", action="store_true")
     pf.add_argument("--estimate", action="store_true")
     sub.add_parser("archive")
+    sub.add_parser("alerts")
     sub.add_parser("marks")  # re-apply the mark lock to her existing portfolio photos (free)
     s = sub.add_parser("seed"); s.add_argument("path"); s.add_argument("--start", required=True)
     n = sub.add_parser("newmodel"); n.add_argument("--id", required=True); n.add_argument("--name", required=True)
@@ -57,6 +59,11 @@ def main(argv=None):
         archive.build()
         out = {"photos": len(done), "applied": sum(1 for i in done.values() if i.get("applied")),
                "details": done}
+    elif a.cmd == "alerts":
+        try:  # alerts never fail the posting job (e.g. before the Team database update)
+            out = alerts.run()
+        except Exception as e:
+            out = f"alerts skipped: {e}"[:300]
     elif a.cmd == "archive":
         out = str(archive.build())
     elif a.cmd == "seed":

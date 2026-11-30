@@ -185,12 +185,24 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   let state = Object.assign({ tab: 'today', model: 'all', page: null, sel: null }, load('hub-state2') || {});
   const setState = p => { Object.assign(state, p); save('hub-state2', state); };
   let MODELS = [], LEGACY = false, IG = {};
+  // Roles: owner = everything; manager = review, TikTok and the emergency pause. The database enforces it too.
+  let ROLE = 'owner', TEAM_MISSING = false;
+  const owner = () => ROLE === 'owner';
+  const QS = new URLSearchParams(location.search);
+  const JOIN = QS.has('join');
+  const GUIDE = PAGE + 'manager-guide.html';
+  const errText = e => { const t = String((e && e.message) || e); try { const j = JSON.parse(t); return j.message || t; } catch (x) { return t; } };
+  const device = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : /Windows/.test(navigator.userAgent) ? 'Windows' : /Mac/.test(navigator.userAgent) ? 'Mac' : 'Other') + ((matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? ' app' : ' browser');
+  async function logEvent(action, persona, item, result) { try { await api('/rest/v1/rpc/log_event', { method: 'POST', body: JSON.stringify({ p_action: action, p_persona: persona || null, p_item: item || '', p_result: result || '' }) }); } catch (e) {} }
+  const setBadge = n => { try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (e) {} };
 
   // ---------- Supabase ----------
   if (location.hash.indexOf('access_token=') > -1) {
     const h = new URLSearchParams(location.hash.slice(1));
     auth = { access: h.get('access_token'), refresh: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000 };
-    save('pa-auth', auth); if (h.get('type') === 'recovery') save('hub-recovery', 1);
+    save('pa-auth', auth); save('hub-log-signin', 1);
+    if (h.get('type') === 'recovery' || (load('hub-joining') && /signup|magiclink|invite/.test(h.get('type') || ''))) save('hub-recovery', 1);
+    save('hub-joining', null);
     history.replaceState(null, '', location.pathname + location.search);
   }
   let hashError = '';
@@ -237,6 +249,8 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   const curQ = () => mq(cur());
 
   async function loadModels() {
+    try { const r = await api('/rest/v1/rpc/my_role', { method: 'POST', body: '{}' }); ROLE = r || 'none'; TEAM_MISSING = false; }
+    catch (e) { if (String(e.message) === 'Signed out') throw e; ROLE = 'owner'; TEAM_MISSING = true; }  // before the team update only the owner exists
     try {
       MODELS = await api('/rest/v1/personas?select=*&order=created_at');
       LEGACY = false;
@@ -302,6 +316,8 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   async function dispatch(file, inputs) {
     await gh('/actions/workflows/' + file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
     runsCache = null;
+    const w = WORKFLOWS.find(x => x.file === file);
+    logEvent('Started a run', (inputs && inputs.persona) || null, w ? w.name : file, Object.keys(inputs || {}).filter(k => k !== 'persona').map(k => k + ': ' + inputs[k]).join(', '));
   }
   const boardPath = id => id === 'mara' ? 'persona/board' : 'persona/' + id + '/board';
   const ghCache = {};
@@ -346,18 +362,22 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     models: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 14.5c3 0 6 2 6 5"/>',
     run: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    team: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M12 12v0"/>',
     money: '<circle cx="12" cy="12" r="9"/><path d="M15 9.3c-.5-.9-1.6-1.3-3-1.3-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.4M12 6v2M12 16v2"/>'
   };
-  const TABS = [['today', 'Today'], ['review', 'Review'], ['tiktok', 'TikTok'], ['models', 'Models'], ['money', 'Money'], ['run', 'Run']];
+  const TABS_ALL = [['today', 'Today'], ['review', 'Review'], ['tiktok', 'TikTok'], ['models', 'Models'], ['money', 'Money'], ['run', 'Run']];
+  const MANAGER_TABS = ['today', 'review', 'tiktok', 'stats', 'team'];
+  const tabsFor = () => owner() ? TABS_ALL : TABS_ALL.filter(t => MANAGER_TABS.includes(t[0]));
+  const sideTabs = () => [...tabsFor(), ['stats', 'Stats'], ['team', owner() ? 'Team and activity' : 'My activity']];
   let badges = {};
   function renderNav() {
-    $bar.innerHTML = TABS.map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="badge">' + badges[k] + '</span>' : '') + '</button>').join('');
+    $bar.innerHTML = tabsFor().map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="badge">' + badges[k] + '</span>' : '') + '</button>').join('');
     $side.innerHTML = '<div class="brand"><i>M</i>Model Hub</div><div class="sl">Models</div>' +
       '<button data-model="all" class="' + (cur() === 'all' ? 'on' : '') + '"><span class="av s" style="background:var(--accent);color:var(--accent-ink)">All</span>All models' + (badges.review && cur() === 'all' ? '<span class="n">' + badges.review + '</span>' : '') + '</button>' +
       MODELS.map(m => '<button data-model="' + esc(m.id) + '" class="' + (cur() === m.id ? 'on' : '') + '">' + av(m, true) + esc(m.name) + (!m.active ? '<span class="n" style="background:var(--chip);color:var(--muted)">off</span>' : '') + '</button>').join('') +
-      '<button data-add="1" style="color:var(--accent);font-weight:600">+ Add model</button><hr>' +
-      [...TABS, ['stats', 'Stats']].map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k && !state.page ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="n">' + badges[k] + '</span>' : '') + '</button>').join('') +
-      '<div class="who"><span title="' + esc(who()) + '">Signed in as <b>' + esc(who()) + '</b></span><button data-out="1">Sign out</button></div>';
+      (owner() ? '<button data-add="1" style="color:var(--accent);font-weight:600">+ Add model</button>' : '') + '<hr>' +
+      sideTabs().map(([k, l]) => '<button data-tab="' + k + '" class="' + (state.tab === k && !state.page ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + l + (badges[k] ? '<span class="n">' + badges[k] + '</span>' : '') + '</button>').join('') +
+      '<div class="who"><span title="' + esc(who()) + '">Signed in as <b>' + esc(who()) + '</b>' + (owner() ? '' : ' (manager)') + '</span>' + (owner() ? '' : '<a href="' + GUIDE + '" target="_blank" rel="noopener" style="padding:0 8px">Manager guide</a>') + '<button data-out="1">Sign out</button></div>';
     $acct.style.display = ''; $acct.textContent = (who()[0] || '?').toUpperCase();
     const m = model(cur());
     $mbtn.innerHTML = m ? av(m, true) + esc(m.name) : 'All models';
@@ -376,9 +396,57 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   $acct.onclick = () => accountView();
   function accountView() {
     $sub.innerHTML = ''; $title.textContent = 'Account';
-    $app.innerHTML = '<div class="card"><h2>Signed in</h2><p>' + esc(who()) + '</p><p class="muted">Signing out removes your sign-in from this device only. Your GitHub token for one-tap buttons stays saved here.</p>' +
-      '<div class="row"><button class="danger" id="aout">Sign out</button><button id="apw">Change password</button><button id="aback">Back</button></div></div>';
-    $('aout').onclick = signOut; $('apw').onclick = () => go({ tab: 'run' }); $('aback').onclick = render;
+    $app.innerHTML = '<div class="card"><h2>Signed in</h2><p>' + esc(who()) + (owner() ? ' <span class="chip">Owner</span>' : ' <span class="chip">Manager</span>') + '</p><p class="muted">Signing out removes your sign-in from this device only.' + (owner() ? ' Your GitHub token for one-tap buttons stays saved here.' : '') + '</p>' +
+      '<div class="row"><button class="danger" id="aout">Sign out</button><button id="apw">Change password</button><button id="aback">Back</button></div></div>' +
+      '<div class="card"><h2>' + (owner() ? 'Team and activity' : 'Help and activity') + '</h2><p class="muted">' + (owner() ? 'Add your manager, see every choice made in the hub, and download it as a spreadsheet.' : 'Your daily checklist, and a list of every choice you made.') + '</p><div class="row"><button class="primary" data-go="team">' + (owner() ? 'Team and activity' : 'My activity') + '</button>' + (owner() ? '' : '<a class="btn" href="' + GUIDE + '" target="_blank" rel="noopener">Manager guide</a>') + '</div></div>' +
+      '<div class="card" id="alertsbox"></div>';
+    $('aout').onclick = signOut; $('aback').onclick = render;
+    $('apw').onclick = () => owner() ? go({ tab: 'run' }) : passwordBox();
+    alertsCard($('alertsbox'));
+  }
+  function passwordBox() {
+    $app.innerHTML = '<div class="card"><h2>Change password</h2><label for="cp">New password (8 or more characters)</label><input id="cp" type="password" autocomplete="new-password"><div class="row"><button class="primary" id="cpsave">Save password</button><button id="cpback">Back</button></div></div>';
+    $('cpback').onclick = accountView;
+    $('cpsave').onclick = async () => { const pw = $('cp').value; if (pw.length < 8) return toast('Use at least 8 characters'); try { await api('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: pw }) }); toast('Password saved'); accountView(); } catch (e) { toast('Could not save: ' + errText(e).slice(0, 80)); } };
+  }
+
+  // ---------- Phone alerts (web push, free) ----------
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  async function pushStatus() {
+    if (!pushSupported()) return 'unsupported';
+    try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); return sub ? 'on' : Notification.permission === 'denied' ? 'denied' : 'off'; } catch (e) { return 'off'; }
+  }
+  async function pushTurnOn() {
+    const perm = await Notification.requestPermission();  // first, while the tap still counts (iPhone needs that)
+    if (perm !== 'granted') { toast('Alerts not allowed. Turn them on in Settings > Notifications > Model Hub.'); return false; }
+    let key; try { key = await api('/rest/v1/rpc/push_public_key', { method: 'POST', body: '{}' }); } catch (e) { key = null; }
+    if (!key) { toast('Alerts get ready after the next hourly run. Try again in an hour.'); return false; }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) }), j = sub.toJSON();
+      await api('/rest/v1/rpc/save_push_device', { method: 'POST', body: JSON.stringify({ p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }) });
+      toast('Alerts on. You get one when something needs you (8 AM to 10 PM).'); return true;
+    } catch (e) { toast('Could not turn on alerts: ' + errText(e).slice(0, 80)); return false; }
+  }
+  async function pushTurnOff() {
+    try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await api('/rest/v1/rpc/remove_push_device', { method: 'POST', body: JSON.stringify({ p_endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe(); } toast('Alerts off for this device'); } catch (e) { toast('Failed'); }
+  }
+  async function alertsCard(el, compact) {
+    if (!el) return;
+    const st = await pushStatus();
+    if (compact && st === 'on') { el.remove(); return; }
+    let h = '<h2>Phone alerts</h2>';
+    if (st === 'on') h += '<p><span class="chip good">On for this device</span></p><p class="muted">You get an alert when posts need review, a post is due soon without a yes, or something failed. Only between 8 AM and 10 PM.</p><div class="row"><button class="small danger" id="pushoff">Turn off</button></div>';
+    else if (st === 'unsupported' && isIOS && !installed()) h += '<p class="muted">On iPhone, alerts work only in the installed app. In Safari tap <b>Share</b> > <b>Add to Home Screen</b>, open <b>Model Hub</b> from the new icon, sign in, then turn alerts on here.</p>';
+    else if (st === 'unsupported') h += '<p class="muted">This browser cannot show alerts. Use the installed app on your phone, or Edge or Chrome on a computer.</p>';
+    else if (st === 'denied') h += '<p class="muted">Alerts are blocked for this app. iPhone: <b>Settings</b> > <b>Notifications</b> > <b>Model Hub</b> > <b>Allow Notifications</b>. Then come back and tap the button.</p><div class="row"><button class="primary small" id="pushon">Turn on alerts</button></div>';
+    else h += '<p class="muted">Get a ping on this device when posts need review or something goes wrong, so you do not have to keep checking. Free.</p><div class="row"><button class="primary small" id="pushon">Turn on alerts</button></div>';
+    el.innerHTML = h;
+    const on = $('pushon'); if (on) on.onclick = async () => { on.disabled = true; await pushTurnOn(); alertsCard(el, compact); };
+    const off = $('pushoff'); if (off) off.onclick = async () => { await pushTurnOff(); alertsCard(el, compact); };
   }
   $('refresh').onclick = () => { runsCache = null; dropCache(); Object.keys(ghCache).forEach(k => delete ghCache[k]); boot(); };
   function pickModel() {
@@ -400,14 +468,25 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   function signInView() {
     $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none'; $acct.style.display = 'none';
     const sentTo = load('hub-sent-to');
-    $app.innerHTML = '<div class="card"><h2>Sign in</h2><p class="muted">Use the email you added as an approver. We email you a code.</p>' +
+    const joinCard = JOIN ? '<div class="card" style="border-color:var(--accent)"><h2>Welcome to the Model Hub</h2><p class="muted" style="margin-top:0">First time here? Set up your login in 4 steps:</p><ol style="margin:0 0 6px;padding-left:22px"><li>Type the email the owner added for you.</li><li>Tap <b>Send me a sign-in link</b>.</li><li>Open that email <b>on this phone</b> and tap the link in it.</li><li>The hub opens. Choose your password.</li></ol>' +
+      '<label for="je">Your email</label><input id="je" type="email" autocomplete="email" inputmode="email"><div class="row"><button class="primary" id="jsend">Send me a sign-in link</button></div><p class="muted">Already set a password? Sign in below. <a href="' + GUIDE + '" target="_blank" rel="noopener">Manager guide</a></p></div>' : '';
+    const hide = JOIN ? ' style="display:none"' : '';
+    $app.innerHTML = joinCard + '<div class="card"><h2>' + (JOIN ? 'Already set your password?' : 'Sign in') + '</h2><p class="muted"' + hide + '>Use the email you added as an approver. We email you a code.</p>' +
       '<label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email" value="' + esc(sentTo || load('hub-last-email') || '') + '">' +
-      '<div class="row"><button class="primary" id="send">Email me a code</button></div>' +
-      '<div id="codebox" style="display:' + (sentTo ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
+      '<div class="row"' + hide + '><button class="primary" id="send">Email me a code</button></div>' +
+      '<div id="codebox" style="display:' + (sentTo && !JOIN ? 'block' : 'none') + '"><label for="c">Code from the email</label><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">' +
       '<div class="row"><button class="primary" id="verify">Sign in</button></div></div>' +
-      '<p class="muted" style="margin-top:14px">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Open this page in the browser on this device and tap the link in the email there instead. Or use a password (below).</p>' +
-      '<div class="card" style="margin-top:14px"><h2>Or sign in with a password</h2><p class="muted">Set the password once in the hub (Run tab > Account) while signed in.</p><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row"><button id="pwin">Sign in</button><button id="pwforgot">Forgot password?</button></div></div>' +
-      '<details><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
+      '<p class="muted" style="margin-top:14px' + (JOIN ? ';display:none' : '') + '">In the installed app, type the code: tapping the email link opens the browser instead. No code in the email? Open this page in the browser on this device and tap the link in the email there instead. Or use a password (below).</p>' +
+      '<div class="card" style="margin-top:14px' + (JOIN ? ';border:0;padding:0' : '') + '">' + (JOIN ? '' : '<h2>Or sign in with a password</h2><p class="muted">Set the password once in the hub (Run tab > Account) while signed in.</p>') + '<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row"><button id="pwin">Sign in</button><button id="pwforgot">Forgot password?</button></div></div>' +
+      '<details' + hide + '><summary class="muted">Advanced</summary><label for="u">Supabase project URL</label><input id="u" value="' + esc(cfg.url) + '"><label for="k">Publishable key</label><input id="k" value="' + esc(cfg.key) + '"><div class="row"><button id="savecfg">Save</button><button id="resetcfg">Reset</button></div></details></div>';
+    const js = $('jsend'); if (js) js.onclick = async () => {
+      const email = $('je').value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Type your email');
+      js.disabled = true;
+      const r = await fetch(cfg.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
+      js.disabled = false;
+      if (r.ok) { save('hub-joining', 1); save('hub-last-email', email); toast('Sent. Open the email on this phone and tap the link.'); }
+      else toast(r.status === 429 ? 'Too many emails. Wait an hour and try again.' : 'Could not send the email');
+    };
     if (hashError) { toast('That email link did not work: ' + hashError.replace(/\+/g, ' ') + '. Ask for a new one.'); hashError = ''; }
     const $e = $('e');
     $('pwforgot').onclick = async () => {
@@ -427,7 +506,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       if (!email || !password) return toast('Type your email and password');
       const r = await fetch(cfg.url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
       if (!r.ok) return toast('Email or password not right');
-      setSession(await r.json()); save('hub-sent-to', email); toast('Signed in'); boot();
+      setSession(await r.json()); save('hub-sent-to', email); save('hub-log-signin', 1); toast('Signed in'); boot();
     };
     $('verify').onclick = async () => {
       const email = $e.value.trim(), code = $('c').value.replace(/\D/g, '');
@@ -435,7 +514,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       const v = type => fetch(cfg.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type, email, token: code }) });
       let r = await v('email'); if (!r.ok) r = await v('signup');
       if (!r.ok) return toast('That code did not work. Ask for a new one.');
-      setSession(await r.json()); save('hub-sent-to', null); toast('Signed in'); boot();
+      setSession(await r.json()); save('hub-sent-to', null); save('hub-log-signin', 1); toast('Signed in'); boot();
     };
     $('savecfg').onclick = () => { cfg = { url: $('u').value.trim().replace(/\/$/, ''), key: $('k').value.trim() }; save('pa-config', cfg); toast('Saved'); };
     $('resetcfg').onclick = () => { save('pa-config', null); cfg = Object.assign({}, DEFAULTS); signInView(); };
@@ -463,27 +542,36 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       const list = cur() === 'all' ? MODELS : [model(cur())];
       const [sums, gp, runs] = await Promise.all([Promise.all(list.map(modelSummary)), globalPaused(), recentRuns().catch(() => [])]);
       const tot = k => sums.reduce((t, s) => t + s[k], 0);
-      badges = { review: tot('review'), tiktok: tot('tiktok') }; renderNav();
+      badges = { review: tot('review'), tiktok: tot('tiktok') }; renderNav(); setBadge(tot('review'));
       let h = '';
-      if (gp) h += '<div class="banner warn"><b>Everything is paused.</b> Nothing posts for any model. <a href="#" data-go="run">Change</a></div>';
+      if (TEAM_MISSING) h += '<div class="banner warn"><b>One-time database update for the team.</b> Paste the part of <a href="' + GH + '/blob/main/supabase/schema.sql" target="_blank" rel="noopener">schema.sql</a> under "Team" into the <a href="' + SB + '/sql/new" target="_blank" rel="noopener">Supabase SQL editor</a> and press Run.</div>';
+      if (gp) h += '<div class="banner warn"><b>Everything is paused.</b> Nothing posts for any model. ' + (owner() ? '<a href="#" data-go="run">Change</a>' : 'The owner turns it back on.') + '</div>';
+      if (!owner()) list.forEach(m => { if (m.paused && m.active) h += '<div class="banner warn"><b>' + esc(m.name) + ': posting is paused.</b> The owner turns it back on.</div>'; });
       list.forEach((m, i) => { if (sums[i].failed) h += '<div class="banner bad"><b>' + esc(m.name) + ': ' + sums[i].failed + ' post' + (sums[i].failed > 1 ? 's' : '') + ' failed.</b> ' + (IG[m.id] === false || (!IG[m.id] && m.id !== 'mara') ? 'Her Instagram login may be missing or expired. ' : '') + '<a href="#" data-go="review:failed:' + esc(m.id) + '">See why</a></div>'; });
       const lr = latestByFile(runs), bad = WORKFLOWS.filter(w => lr[w.file] && lr[w.file].status === 'completed' && lr[w.file].conclusion === 'failure');
-      if (bad.length) h += '<div class="banner bad"><b>An automation failed:</b> ' + bad.map(w => esc(w.name)).join(', ') + '. <a href="#" data-go="run">Open Run</a></div>';
+      if (bad.length && owner()) h += '<div class="banner bad"><b>An automation failed:</b> ' + bad.map(w => esc(w.name)).join(', ') + '. <a href="#" data-go="run">Open Run</a></div>';
       h += '<div class="card"><div class="label" style="margin:0 0 8px">Needs you</div>' +
         '<div class="wf" style="padding:4px 0"><span><b>' + tot('review') + ' post' + (tot('review') === 1 ? '' : 's') + '</b> to review</span><button class="' + (tot('review') ? 'primary' : '') + ' small" data-go="review">' + (tot('review') ? 'Start' : 'Open') + '</button></div>' +
         '<div class="wf" style="padding:4px 0"><span><b>' + tot('tiktok') + ' post' + (tot('tiktok') === 1 ? '' : 's') + '</b> to put on TikTok</span><button class="small" data-go="tiktok">Open</button></div></div>';
       if (cur() === 'all') {
-        h += '<div class="label">Models</div><div class="cols2">' + MODELS.map((m, i) => '<button class="mcard" data-go="model:' + esc(m.id) + '">' + av(m) + '<span class="t"><b>' + esc(m.name) + '</b><span>' + esc(modelLine(m, sums[i])) + '</span></span>' +
+        h += '<div class="label">Models</div><div class="cols2">' + MODELS.map((m, i) => '<button class="mcard" data-go="' + (owner() ? 'model:' : 'review:review:') + esc(m.id) + '">' + av(m) + '<span class="t"><b>' + esc(m.name) + '</b><span>' + esc(modelLine(m, sums[i])) + '</span></span>' +
           (sums[i].review ? '<span class="chip warn">' + sums[i].review + ' to review</span>' : !m.active ? '<span class="chip">Setup</span>' : '') + '</button>').join('') +
-          '<button class="mcard" data-go="add" style="border-style:dashed;justify-content:center;color:var(--accent);font-weight:600">+ Add a model</button></div>';
+          (owner() ? '<button class="mcard" data-go="add" style="border-style:dashed;justify-content:center;color:var(--accent);font-weight:600">+ Add a model</button>' : '') + '</div>';
       } else {
         const m = model(cur()), s = sums[0];
         h += '<div class="card"><h2>Next post</h2>' + (s.next ? '<p style="margin:0"><b>' + esc(s.next.title || s.next.format) + '</b><br><span class="muted">' + esc(when(s.next.scheduled_at)) + ' · ' + esc(statusText(s.next.status)) + '</span></p>' : '<p class="muted" style="margin:0">Nothing queued yet. Run <b>Plan next week</b> for her in the Run tab.</p>') + '</div>' +
-          '<div class="card"><h2>' + esc(m.name) + '</h2><div class="kv"><span>Model</span><b>' + (m.active ? 'On' : 'Off') + '</b></div><div class="kv"><span>Posting</span><b>' + (m.paused ? 'Paused' : 'On') + '</b></div><div class="kv"><span>Autopilot</span><b>' + (m.autopilot ? 'On' : 'Off: you approve each post') + '</b></div><div class="kv"><span>Queued posts</span><b>' + s.queued + '</b></div><div class="row"><button data-go="model:' + esc(m.id) + '">Settings, stats and setup</button></div></div>';
+          '<div class="card"><h2>' + esc(m.name) + '</h2><div class="kv"><span>Model</span><b>' + (m.active ? 'On' : 'Off') + '</b></div><div class="kv"><span>Posting</span><b>' + (m.paused ? 'Paused' : 'On') + '</b></div><div class="kv"><span>Autopilot</span><b>' + (m.autopilot ? 'On' : 'Off: you approve each post') + '</b></div><div class="kv"><span>Queued posts</span><b>' + s.queued + '</b></div>' + (owner() ? '<div class="row"><button data-go="model:' + esc(m.id) + '">Settings, stats and setup</button></div>' : '') + '</div>';
       }
+      if (!owner()) h += '<div class="card"><h2>Something looks wrong?</h2><p class="muted" style="margin-top:0">A warning from Instagram, a strange post, a login problem: pause first, then tell the owner. Only the owner can turn posting back on.</p><div class="row"><button class="danger" id="mpause"' + (gp ? ' disabled' : '') + '>' + (gp ? 'Everything is paused' : 'Pause all posting') + '</button><a class="btn" href="' + GUIDE + '" target="_blank" rel="noopener">Manager guide</a></div></div>';
+      h += '<div class="card" id="alertsnudge"></div>';
       h += '<div class="wide-only" id="kanban"></div>';
       h += '<p class="muted" style="text-align:center">Keep accounts safe: one or two posts a day each, AI label on, log in to Instagram only from your own phone.</p>';
       $app.innerHTML = h;
+      alertsCard($('alertsnudge'), true);
+      const mp = $('mpause'); if (mp) mp.onclick = async () => {
+        if (!confirm('Pause posting for every model? Nothing will post until the owner turns it back on.')) return;
+        try { await api('/rest/v1/rpc/pause_posting', { method: 'POST', body: JSON.stringify({ p_persona: null }) }); toast('Everything paused. Tell the owner why.'); render(); } catch (e) { toast('Failed: ' + errText(e).slice(0, 80)); }
+      };
       if (wide()) kanban();
     } catch (e) { fail(e); }
   }
@@ -547,7 +635,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (mode === 'review' || mode === 'approved' || mode === 'failed') {
       h += '<label>Caption</label><textarea data-f="caption">' + esc(p.caption) + '</textarea><p class="muted">' + esc((p.hashtags || []).join(' ')) + '</p>';
       if (mode === 'review' && p.format === 'reel' && p.video && p.video.made_on === 'laptop') h += '<div class="row"><button data-a="remake">New reel versions (free)</button></div>';
-      if (mode === 'review') h += '<button class="primary block" data-a="approve">Approve</button><div class="row" style="flex-wrap:nowrap"><button data-a="redo" style="flex:1;border-radius:14px">New images</button><button class="danger" data-a="reject" style="flex:1;border-radius:14px">Reject</button></div>' + (wide() ? '<p class="keys">Keys: A approve · N new images · R reject · J / K next and previous</p>' : '');
+      if (mode === 'review') h += (p.sponsored && !owner() ? '<p class="banner warn" style="margin:8px 0">Sponsored post: the owner approves these. Leave it for the owner, or reject it if something is clearly wrong.</p><button class="block" disabled>Approve (owner only)</button>' : '<button class="primary block" data-a="approve">Approve</button>') + '<div class="row" style="flex-wrap:nowrap"><button data-a="redo" style="flex:1;border-radius:14px">New images</button><button class="danger" data-a="reject" style="flex:1;border-radius:14px">Reject</button></div>' + (wide() ? '<p class="keys">Keys: A approve · N new images · R reject · J / K next and previous</p>' : '');
       else h += '<div class="row"><button data-a="savecap">Save caption</button><button data-a="unapprove">Back to review</button>' + (p.status === 'failed' ? '<button class="primary" data-a="retry">Try posting again</button>' : '') + '</div>';
     } else if (mode === 'making') {
       h += '<p class="muted">' + esc((p.caption || '').slice(0, 160)) + '</p>';
@@ -566,7 +654,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     try {
       rows = await api('/rest/v1/posts?' + curQ() + query);
       cache = {}; rows.forEach(r => cache[r.id] = r);
-      if (mode === 'review') { badges.review = rows.length; renderNav(); }
+      if (mode === 'review') { badges.review = rows.length; renderNav(); setBadge(rows.length); }
       if (mode === 'tiktok') { badges.tiktok = rows.length; renderNav(); }
       if (!rows.length) { $app.innerHTML = '<p class="empty">' + empty + '</p>'; return; }
       if (mode === 'review' && wide()) {
@@ -596,7 +684,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       toast(msg);
       if (wide() && state.tab === 'review') { const i = rows.findIndex(r => r.id === id); const nx = rows[i + 1] || rows[i - 1]; state.sel = nx ? nx.id : null; }
       render();
-    } catch (e) { toast('Failed: ' + String(e.message).slice(0, 80)); }
+    } catch (e) { toast('Not saved: ' + errText(e).slice(0, 100)); }
   }
   function act(a, id, arg) {
     const c = document.querySelector('.card[data-id="' + id + '"]'), ta = c && c.querySelector('textarea'), cap = ta ? ta.value : (cache[id] || {}).caption;
@@ -625,7 +713,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     const i = rows.findIndex(r => r.id === state.sel), k = e.key.toLowerCase();
     if (k === 'j' || k === 'arrowdown') { const n = rows[i + 1]; if (n) { state.sel = n.id; render(); } }
     else if (k === 'k' || k === 'arrowup') { const n = rows[i - 1]; if (n) { state.sel = n.id; render(); } }
-    else if (k === 'a') act('approve', state.sel);
+    else if (k === 'a') { if (cache[state.sel] && cache[state.sel].sponsored && !owner()) return toast('Sponsored: the owner approves this one'); act('approve', state.sel); }
     else if (k === 'n') act('redo', state.sel);
     else if (k === 'r') act('reject', state.sel);
     else return;
@@ -1212,13 +1300,82 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
 
   function render() {
     if (!auth) return signInView();
+    if (ROLE === 'none') return notOnTeamView();
     $mbtn.style.display = '';
+    if (!owner() && !MANAGER_TABS.includes(state.tab)) setState({ tab: 'today', page: null });
     renderNav();
-    ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView, money: moneyView }[state.tab] || todayView)();
+    ({ today: todayView, review: reviewView, tiktok: tiktokView, models: modelsView, run: runView, stats: statsView, money: moneyView, team: teamView }[state.tab] || todayView)();
+  }
+  function notOnTeamView() {
+    $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none'; $acct.style.display = 'none';
+    $app.innerHTML = '<div class="card"><h2>Almost there</h2><p>You are signed in as <b>' + esc(who()) + '</b>, but this email is not on the team yet.</p><p class="muted">Ask the owner to add exactly this email in the hub (Team and activity > Add a person). Then tap Try again.</p><div class="row"><button class="primary" id="nt">Try again</button><button id="nto">Sign out</button></div></div>';
+    $('nt').onclick = boot; $('nto').onclick = signOut;
+  }
+
+  // ---------- Team and activity ----------
+  async function teamView() {
+    $title.textContent = owner() ? 'Team and activity' : 'My activity'; $sub.innerHTML = '';
+    loading();
+    try {
+      let h = '';
+      if (TEAM_MISSING) { $app.innerHTML = '<div class="banner warn"><b>One-time database update needed.</b> Open the <a href="' + SB + '/sql/new" target="_blank" rel="noopener">Supabase SQL editor</a>, paste the part of <a href="' + GH + '/blob/main/supabase/schema.sql" target="_blank" rel="noopener">schema.sql</a> under "Team", and press Run.</div>'; return; }
+      const team = owner() ? await api('/rest/v1/approvers?select=email,role,name,added_at&order=added_at') : [];
+      const nm = e => { const t = team.find(x => x.email === String(e).toLowerCase()); return e === 'automatic' ? 'Automatic' : t && t.name ? t.name : e; };
+      if (owner()) {
+        const link = PAGE + '?join';
+        h += '<div class="cols2"><div><div class="card"><h2>Team</h2><ul class="list">' + team.map(t => '<li><div style="flex:1;min-width:0"><b>' + esc(t.name || t.email) + '</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">' + esc(t.email) + '</div></div><span class="chip' + (t.role === 'owner' ? ' good' : '') + '">' + (t.role === 'owner' ? 'Owner' : 'Manager') + '</span>' +
+          (t.email !== String(who()).toLowerCase() ? '<button class="small danger" data-tdel="' + esc(t.email) + '">Remove</button>' : '') + '</li>').join('') + '</ul>' +
+          '<p class="muted"><b>Manager</b> can review, approve and reject posts, pick reel versions, do the TikTok posting and pause posting in an emergency. He cannot change switches, money, settings, Instagram logins or the team, turn posting back on, or approve sponsored posts.</p></div>' +
+          '<div class="card"><h2>Add a person</h2><label for="tn">Name</label><input id="tn" autocomplete="off" placeholder="Sam"><label for="te">Email (the one he will sign in with)</label><input id="te" type="email" inputmode="email" autocomplete="off" placeholder="sam@example.com">' +
+          '<label for="tr">Role</label><select id="tr"><option value="manager" selected>Manager: reviews and approves</option><option value="owner">Owner: everything</option></select><div class="row"><button class="primary" id="tadd">Add to team</button></div></div>' +
+          '<div class="card"><h2>His link</h2><p class="muted" style="margin-top:0">Send him this link and the guide. He opens the link on his phone, types his email, and sets his own password. Nobody else can sign in with his email.</p><p><code>' + esc(link) + '</code></p><div class="row"><button class="small primary" id="tcopy">Copy invite message</button><a class="btn small" href="' + GUIDE + '" target="_blank" rel="noopener">Manager guide</a></div></div></div><div>';
+      }
+      const per = state.aper || '7', whoF = owner() ? (state.awho || '') : '';
+      h += '<div class="card"><div class="wf"><h2>' + (owner() ? 'Activity' : 'Your activity') + '</h2><button class="small" id="acsv">Download CSV</button></div><p class="muted" style="margin-top:0">' + (owner() ? 'Every choice made in the hub: who, what, when, which post, and what happened. Nobody can edit or delete it.' : 'Every choice you made in the hub. The owner sees this too.') + '</p>' +
+        '<div class="row" style="margin:0 0 8px"><select id="aper" style="flex:1;min-width:120px"><option value="1"' + (per === '1' ? ' selected' : '') + '>Today</option><option value="7"' + (per === '7' ? ' selected' : '') + '>Last 7 days</option><option value="30"' + (per === '30' ? ' selected' : '') + '>Last 30 days</option><option value="all"' + (per === 'all' ? ' selected' : '') + '>All time</option></select>' +
+        (owner() ? '<select id="awho" style="flex:1;min-width:120px"><option value="">Everyone</option>' + team.map(t => '<option value="' + esc(t.email) + '"' + (whoF === t.email ? ' selected' : '') + '>' + esc(t.name || t.email) + '</option>').join('') + '<option value="automatic"' + (whoF === 'automatic' ? ' selected' : '') + '>Automatic (pipeline)</option></select>' : '') + '</div><div id="alist"><p class="muted">Loading…</p></div></div>';
+      if (owner()) h += '</div></div>';
+      $app.innerHTML = h;
+      const q = () => { const p = $('aper').value, w = owner() ? $('awho').value : ''; return 'select=*&order=at.desc' + (p !== 'all' ? '&at=gte.' + new Date(Date.now() - (+p) * 864e5).toISOString() : '') + (w ? '&actor=eq.' + encodeURIComponent(w) : ''); };
+      const show = async () => {
+        const rows = await api('/rest/v1/activity_log?' + q() + '&limit=200');
+        $('alist').innerHTML = rows.length ? '<ul class="list">' + rows.map(r => '<li style="align-items:flex-start"><span class="dot ' + (/failed/i.test(r.action) ? 'bad' : /Approved|Posted/.test(r.action) ? 'good' : /Reject|Paus|Removed/.test(r.action + r.result) ? 'warn' : '') + '" style="margin-top:7px"></span><div style="flex:1;min-width:0"><b>' + esc(r.action) + '</b>' + (r.item ? ' · ' + esc(r.item) : '') +
+          '<div class="muted">' + esc(when(r.at)) + ' · ' + esc(nm(r.actor)) + (r.persona ? ' · ' + esc(mname(r.persona)) : '') + '</div>' + (r.result ? '<div class="muted" style="overflow-wrap:anywhere">' + (/^https?:\/\//.test(r.result) ? '<a href="' + esc(r.result) + '" target="_blank" rel="noopener">Open post</a>' : esc(r.result)) + '</div>' : '') + '</div></li>').join('') + '</ul>' + (rows.length === 200 ? '<p class="muted">Showing the latest 200. The CSV has all of them.</p>' : '') : '<p class="muted">Nothing in this period.</p>';
+      };
+      $('aper').onchange = () => { setState({ aper: $('aper').value }); show().catch(fail); };
+      if (owner()) $('awho').onchange = () => { setState({ awho: $('awho').value }); show().catch(fail); };
+      show().catch(e => { $('alist').innerHTML = '<p class="muted">Could not load: ' + esc(errText(e).slice(0, 120)) + '</p>'; });
+      $('acsv').onclick = async () => {
+        let all = [], page = 0; for (;;) { const r = await api('/rest/v1/activity_log?' + q(), { headers: { Range: (page * 1000) + '-' + (page * 1000 + 999) } }); all = all.concat(r); if (r.length < 1000 || page++ > 20) break; }
+        if (!all.length) return toast('Nothing in that period');
+        const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+        const lines = [['Date and time', 'Who', 'Email', 'Role', 'Action', 'Model', 'Item', 'Result', 'Details']].concat(all.map(r => [new Date(r.at).toLocaleString(), nm(r.actor), r.actor, r.role, r.action, r.persona ? mname(r.persona) : '', r.item, r.result, r.detail && Object.keys(r.detail).length ? JSON.stringify(r.detail) : '']));
+        const text = '\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n') + '\r\n', name = 'hub-activity-' + today() + '.csv';
+        const file = new File([text], name, { type: 'text/csv' });
+        if (!wide() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+        const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      };
+      if (!owner()) return;
+      $('tadd').onclick = async () => {
+        const email = $('te').value.trim().toLowerCase(), name = $('tn').value.trim(), role = $('tr').value;
+        if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Type his email');
+        if (role === 'owner' && !confirm('Make ' + email + ' an owner? Owners can do everything, including spending and removing you.')) return;
+        try { await api('/rest/v1/approvers', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ email, name, role }) }); toast('Added. Now send him the link.'); teamView(); }
+        catch (e) { toast(/duplicate|already exists/.test(errText(e)) ? 'That email is already on the team' : 'Failed: ' + errText(e).slice(0, 80)); }
+      };
+      $app.querySelectorAll('[data-tdel]').forEach(b => b.onclick = async () => {
+        if (!confirm('Remove ' + b.dataset.tdel + '? He can no longer see or do anything in the hub, and his alerts stop.')) return;
+        try { await api('/rest/v1/approvers?email=eq.' + encodeURIComponent(b.dataset.tdel), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Removed'); teamView(); } catch (e) { toast('Failed: ' + errText(e).slice(0, 80)); }
+      });
+      $('tcopy').onclick = () => {
+        const m = team.find(t => t.role === 'manager') || {}, t = 'Hi' + (m.name ? ' ' + m.name : '') + ', here is your Model Hub login.\n\n1. On your iPhone, open this link in Safari: ' + link + '\n2. Type your email' + (m.email ? ' (' + m.email + ')' : '') + ' and tap "Send me a sign-in link".\n3. Open the email on your phone, tap the link, and choose a password.\n4. In Safari tap Share > Add to Home Screen.\n\nYour daily checklist: ' + GUIDE;
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Invite copied. Paste it in a text to him.'), () => prompt('Copy this', t));
+      };
+    } catch (e) { fail(e); }
   }
   function newPasswordView() {
     $bar.innerHTML = ''; $side.innerHTML = ''; $sub.innerHTML = ''; $title.textContent = 'Model Hub'; $mbtn.style.display = 'none'; $acct.style.display = 'none';
-    $app.innerHTML = '<div class="card"><h2>Set a new password</h2><p class="muted">You opened a password reset link. Pick a new password (8 or more characters).</p>' +
+    $app.innerHTML = '<div class="card"><h2>Choose your password</h2><p class="muted">Pick a password (8 or more characters). You use it with your email to sign in, also in the app on your Home Screen.</p>' +
       '<label for="np">New password</label><input id="np" type="password" autocomplete="new-password">' +
       '<label for="np2">Type it again</label><input id="np2" type="password" autocomplete="new-password">' +
       '<div class="row"><button class="primary" id="npsave">Save password</button><button id="npskip">Skip</button></div></div>';
@@ -1238,6 +1395,8 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (load('hub-recovery')) return newPasswordView();
     loading();
     try { await Promise.all([loadModels(), loadEmail()]); } catch (e) { if (!auth) return signInView(); return fail(e); }
+    if (load('hub-log-signin')) { save('hub-log-signin', null); if (ROLE !== 'none') logEvent('Signed in', null, device()); }
+    if (QS.get('tab')) { setState({ tab: QS.get('tab'), page: null, rsub: QS.get('tab') === 'review' ? 'review' : state.rsub }); history.replaceState(null, '', location.pathname); }
     render();
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
