@@ -139,9 +139,15 @@ def mark_map(ref_rgb, ref_lm, min_depth=0.10):
     k = max(5, min(int(iod * 0.12) | 1, 255))
     rgb_ratio = np.clip((ref_rgb.astype(np.float32) + 1) / (np.dstack([cv2.medianBlur(ref_rgb[..., c].copy(), k)
                                                                        for c in range(3)]).astype(np.float32) + 1), 0.2, 1.5)
+    # Only true skin marks: not hair at the hairline (strands look like dark blobs there), not lash or
+    # eye-corner shadows, and nothing bigger than a mole. Each of these turned into a smear when copied.
+    edge = cv2.distanceTransform((skin_mask(ref_rgb.shape, ref_lm) > 0).astype(np.uint8), cv2.DIST_L2, 5)
+    eyes = ref_lm[LEFT_EYE + RIGHT_EYE, :2]
     marks = []
     for s in found:
-        if s["depth"] < min_depth:
+        x, y = (int(round(v)) for v in s["xy"])
+        if (s["depth"] < min_depth or s["r"] > 0.04 * iod or edge[y, x] < 0.03 * iod
+                or np.min(np.linalg.norm(eyes - s["xy"], axis=1)) < 0.12 * iod):
             continue
         t, w = _anchor(ref_lm, s["xy"], tris)
         if t is None:

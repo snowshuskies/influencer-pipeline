@@ -40,6 +40,8 @@ def image_prompt(p, scene, aspect="4:5"):
     """Nano Banana style prompt: the character board is attached as reference image 1."""
     return (f"Create a realistic photo of the woman in reference image 1 (same face, hair and features: "
             f"{identity(p)}). Scene: {scene}. Style: {p['look']['style']}. Aspect ratio {aspect}. "
+            "In public places (streets, cafes, markets, beaches, transit) include a few strangers in the background, "
+            "small and softly out of focus, never looking at the camera, so the scene feels real; she stays the only subject. "
             f"Avoid: {p['negative']}.")
 
 
