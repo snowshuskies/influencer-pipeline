@@ -146,3 +146,16 @@ revoke all on function public.ig_logins() from public, anon;
 grant execute on function public.set_ig_login(text, text, text) to authenticated;
 grant execute on function public.ig_logins() to authenticated;
 create index if not exists posts_persona_idx on public.posts (persona, status, scheduled_at);
+
+-- ---------------------------------------------------------------------------
+-- Laptop Reel Maker (tools/reelmaker): signs in with an approver's hub login and uploads
+-- the photo reels it makes to the public media bucket (upsert needs select, insert, update).
+drop policy if exists approver_media_select on storage.objects;
+create policy approver_media_select on storage.objects for select to authenticated
+  using (bucket_id = 'media' and public.is_approver());
+drop policy if exists approver_media_insert on storage.objects;
+create policy approver_media_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and public.is_approver());
+drop policy if exists approver_media_update on storage.objects;
+create policy approver_media_update on storage.objects for update to authenticated
+  using (bucket_id = 'media' and public.is_approver()) with check (bucket_id = 'media' and public.is_approver());

@@ -1,0 +1,6 @@
+models/
+pylibs/
+settings.json
+login.json
+*.log
+last-song.txt
