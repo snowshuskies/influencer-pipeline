@@ -5,6 +5,7 @@ from .config import get, CLAUDE_MODEL
 
 
 def ask(system, user, max_tokens=8000):
+    costs.guard(max_tokens * costs.PRICES["claude"]["out"] / 1e6 + 0.02)  # worst case for this reply
     r = http.ok(http.request("POST", "https://api.anthropic.com/v1/messages", headers={
         "x-api-key": get("ANTHROPIC_API_KEY", required=True),
         "anthropic-version": "2023-06-01", "content-type": "application/json"},

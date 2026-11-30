@@ -62,6 +62,7 @@ def main(argv=None):
         out = {}
         for pid in models_to_run():
             persona.use(pid)
+            costs.reset()  # each model gets its own daily budget
             try:
                 out[pid] = getattr(steps, a.cmd)()
             except (Exception, SystemExit) as e:  # one model's problem never stops the others

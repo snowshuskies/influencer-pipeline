@@ -20,6 +20,7 @@ jobs:
       - run: python -m pipeline.run ${PERSONA:+--persona "$PERSONA"} generate
         env:
           PERSONA: ${{ inputs.persona }}
+          RUN_BUDGET_USD: ${{ vars.DAILY_BUDGET_USD }}  # per model per run; empty = $4 (pipeline/costs.py)
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

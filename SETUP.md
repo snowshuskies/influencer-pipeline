@@ -34,7 +34,7 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 1. Repo > **Actions** > **0 - Character board** > **Run workflow** (leave the box empty).
 2. When it finishes, open `persona/board/candidates/` in the repo and look at the 4 faces.
 3. Run the workflow again and type the number of the face you like. It builds her full board at `persona/board/board.jpg`.
-4. Model Hub > Models > her > **Her background and portfolio** > **Make her background and portfolio** (or Actions > **1 - Background and portfolio**). About $5 in Gemini, 20 to 40 minutes. Download the zip from the same page and unzip it into `C:\Instahoor\Portfolios`.
+4. Model Hub > Models > her > **Her background and portfolio** > **Make her background and portfolio** (or Actions > **1 - Background and portfolio**). About $5.50 in Gemini (the run stops at $6 unless you set a budget), 20 to 40 minutes. Download the zip from the same page and unzip it into `C:\Instahoor\Portfolios`.
 4. If you don't like any of them, just run step 1 again.
 
 ## 7. Approval page (5 min)

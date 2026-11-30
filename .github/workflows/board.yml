@@ -12,6 +12,9 @@ on:
       touchup:
         description: "Optional small fix to the face above, e.g. 'keep only one small mole under the left eye'. Saves an edited copy as a new face number to review; then run again with that number and this box empty."
         required: false
+      budget:
+        description: "Spending limit in USD for this run. It stops before going over. Empty = $1.50"
+        required: false
 permissions: { contents: write }
 jobs:
   board:
@@ -31,6 +34,7 @@ jobs:
           PERSONA: ${{ inputs.persona }}
           PICK: ${{ inputs.pick }}
           TOUCHUP: ${{ inputs.touchup }}
+          RUN_BUDGET_USD: ${{ inputs.budget }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

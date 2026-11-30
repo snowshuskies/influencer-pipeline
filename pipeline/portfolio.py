@@ -17,7 +17,7 @@ and <model id>-portfolio.zip: her full rebuild kit (see archive.py), one click t
 """
 import io, json, zipfile
 from PIL import Image, ImageDraw
-from . import gemini, llm, persona, archive
+from . import gemini, llm, persona, archive, costs
 from .config import MAX_ATTEMPTS, ROOT
 
 PASS_SCORE = 7  # the Gemini face check rarely gives more than 7, even for clear matches (Mara's first run)
@@ -129,8 +129,9 @@ def shot_prompt(p, shot, n_refs):
 
 def estimate(ids=None):
     n = len(ids) if ids else len(SHOTS)
-    typical, worst = n * 1.3 * PRICE_PER_IMAGE, n * MAX_ATTEMPTS * PRICE_PER_IMAGE
-    return {"shots": n, "typical_usd": round(typical, 2), "worst_case_usd": round(worst, 2)}
+    typical, worst = n * 1.2 * PRICE_PER_IMAGE, n * MAX_ATTEMPTS * PRICE_PER_IMAGE
+    return {"shots": n, "typical_usd": round(typical, 2), "worst_case_usd": round(worst, 2),
+            "run_stops_at_usd": costs.cap()}
 
 
 def make_shot(p, shot, ref_imgs):
@@ -140,10 +141,18 @@ def make_shot(p, shot, ref_imgs):
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             img = gemini.image(shot_prompt(p, shot, len(ref_imgs)), refs=ref_imgs, aspect=aspect, size="2K")
+        except costs.BudgetReached:
+            if best and best[0] is not None:
+                best[1]["attempts"] = attempt - 1
+                return best  # keep the try already paid for; the next shot stops the run
+            raise
         except RuntimeError as e:  # usually a safety block; try again
             best = best or (None, {"score": 0, "problems": [str(e)[:200]], "attempts": attempt})
             continue
-        res = gemini.check(ref_imgs[-1], img)
+        try:
+            res = gemini.check(ref_imgs[-1], img)
+        except costs.BudgetReached:
+            res = {"score": 0, "problems": ["not checked: budget reached"]}
         # The back views can't show her face, so only picture quality counts there.
         score = res.get("quality", 0) if not face else res["score"]
         res.update(score=score)
@@ -229,14 +238,18 @@ def build(only=None, redo=False, story=True, retell=False):
     unknown = wanted - {s[0] for s in SHOTS}
     if unknown:
         raise SystemExit(f"Unknown shot ids: {', '.join(sorted(unknown))}. Known: {', '.join(s[0] for s in SHOTS)}")
-    made, review = 0, []
+    made, review, stopped = 0, [], None
     for shot in SHOTS:
         sid, group, label, aspect, face, _ = shot
         f = d / "pictures" / f"{sid}.jpg"
         todo = sid in wanted if wanted else (redo or not f.exists())
         if not todo:
             continue
-        img, res = make_shot(p, shot, ref_imgs)
+        try:
+            img, res = make_shot(p, shot, ref_imgs)
+        except costs.BudgetReached as e:
+            stopped = str(e)
+            break
         if img is None:
             review.append(sid)
             manifest[sid] = {"status": "failed", "problems": res.get("problems", [])}
@@ -265,4 +278,7 @@ def build(only=None, redo=False, story=True, retell=False):
     archive.record("portfolio", pid, made=made, total=len(entries), needs_review=review,
                    remade=sorted(wanted) if wanted else ("all" if redo else "missing"))
     archive.build(pid)
-    return {"made": made, "total": len(entries), "needs_review": review, "folder": str(d)}
+    out = {"made": made, "total": len(entries), "needs_review": review, "folder": str(d)}
+    if stopped:  # progress is saved; tell the workflow to show the run as stopped
+        raise costs.BudgetReached(f"{stopped} Saved {made} new photo(s); {len(SHOTS) - len(entries)} still missing.")
+    return out

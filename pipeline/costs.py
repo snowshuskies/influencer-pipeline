@@ -4,7 +4,7 @@
 Prices are list prices in USD and only estimates: Google and Anthropic billing pages are the truth.
 Change them here if prices move.
 """
-import datetime as dt, json
+import datetime as dt, json, os
 from collections import defaultdict
 from . import persona
 
@@ -18,6 +18,37 @@ PRICES = {
 stage = "other"   # set by the command that is running (profile, face and board, portfolio, daily content)
 model = None      # set when the cost belongs to a model other than the current one (new model drafts)
 
+# Hard spending caps, in USD per run (per model for daily runs). A run stops before the call that would go
+# over and spends nothing more; it needs a new run with a higher "budget" (Doc's OK) to continue.
+# The workflow's "budget" box (env RUN_BUDGET_USD) overrides these.
+CAPS = {"profile": 0.50, "face and board": 1.50, "portfolio": 6.00, "daily content": 4.00, "setup": 0.50, "other": 1.00}
+spent = 0.0       # spent so far in this run (for this model)
+
+
+class BudgetReached(SystemExit):
+    pass
+
+
+def cap():
+    v = os.environ.get("RUN_BUDGET_USD", "").strip().lstrip("$")
+    try:
+        return float(v) if v else CAPS.get(stage, CAPS["other"])
+    except ValueError:
+        return CAPS.get(stage, CAPS["other"])
+
+
+def guard(next_usd):
+    """Call before every paid request. Stops the run instead of going over the cap."""
+    if spent + next_usd > cap() + 1e-9:
+        raise BudgetReached(f"Budget reached: this run spent ${spent:.2f} of its ${cap():.2f} limit, and the next step "
+                            f"would cost about ${next_usd:.2f}. Nothing more was spent. To continue, run it again "
+                            "with a higher budget.")
+
+
+def reset():
+    global spent
+    spent = 0.0
+
 
 def _path(pid):
     from .archive import model_dir
@@ -26,6 +57,8 @@ def _path(pid):
 
 def add(kind, usd, **detail):
     """Log one paid call. Never breaks a run."""
+    global spent
+    spent += usd
     try:
         pid = model or persona.current()
         line = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "stage": stage,

@@ -26,6 +26,7 @@ def to_jpeg(data, max_side=2048):
 
 def image(prompt, refs=(), aspect="4:5", size="2K"):
     """Returns JPEG bytes. refs = list of image bytes (character board first)."""
+    costs.guard(costs.PRICES["image"].get(size, 0.151))
     parts = [_img_part(r) for r in refs] + [{"text": prompt}]
     body = {"contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseModalities": ["IMAGE"],
@@ -83,6 +84,7 @@ def check_model():
 
 
 def check(board, candidate):
+    costs.guard(0.005)
     body = {"contents": [{"role": "user", "parts": [_img_part(board), _img_part(candidate), {"text": CHECK_PROMPT}]}],
             "generationConfig": {"responseMimeType": "application/json"}}
     r = http.ok(http.request("POST", f"{API}/models/{check_model()}:generateContent", headers=_key(), json=body))
@@ -96,6 +98,7 @@ def check(board, candidate):
 
 def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900):
     """Image-to-video with Veo: the first frame is an approved still of her, which keeps her face."""
+    costs.guard(seconds * costs.PRICES["video_per_second"])
     body = {"instances": [{"prompt": prompt,
                            "image": {"bytesBase64Encoded": base64.b64encode(start_frame).decode(),
                                      "mimeType": "image/jpeg"}}],
