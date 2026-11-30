@@ -3,3 +3,255 @@
 {"at": "2026-11-29T22:37:00+00:00", "stage": "face and board", "kind": "image", "usd": 0.335, "size": "1K", "count": 5, "note": "board angles", "estimate": true}
 {"at": "2026-11-30T06:25:57+00:00", "stage": "portfolio", "kind": "claude", "usd": 0.06, "note": "background story", "estimate": true}
 {"at": "2026-11-30T06:26:10+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K", "count": 1, "note": "first portfolio photo; run stopped on the face-check model error", "estimate": true}
+{"at": "2026-11-30T06:29:58+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:30:12+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.002, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 514}
+{"at": "2026-11-30T06:30:25+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:30:37+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0015, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 315}
+{"at": "2026-11-30T06:30:53+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:31:08+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00206, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 541}
+{"at": "2026-11-30T06:31:21+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:31:34+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00197, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 505}
+{"at": "2026-11-30T06:31:47+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:32:04+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00204, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 533}
+{"at": "2026-11-30T06:32:18+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:32:30+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00203, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 529}
+{"at": "2026-11-30T06:32:43+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:32:54+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00158, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 347}
+{"at": "2026-11-30T06:33:08+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:33:19+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00177, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 424}
+{"at": "2026-11-30T06:33:34+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:33:45+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00152, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 322}
+{"at": "2026-11-30T06:34:01+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:34:17+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00255, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 735}
+{"at": "2026-11-30T06:34:36+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:34:51+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00225, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 616}
+{"at": "2026-11-30T06:35:04+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:35:17+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00189, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 472}
+{"at": "2026-11-30T06:35:31+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:35:42+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00159, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 351}
+{"at": "2026-11-30T06:35:56+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:36:10+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00184, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 450}
+{"at": "2026-11-30T06:36:25+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:36:38+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00173, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 407}
+{"at": "2026-11-30T06:36:52+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:37:05+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00171, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 399}
+{"at": "2026-11-30T06:37:18+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:37:29+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00145, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 296}
+{"at": "2026-11-30T06:37:42+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:37:53+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00145, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 294}
+{"at": "2026-11-30T06:38:06+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:38:22+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00259, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 750}
+{"at": "2026-11-30T06:38:35+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:38:48+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00205, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 537}
+{"at": "2026-11-30T06:39:01+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:39:22+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00338, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 1066}
+{"at": "2026-11-30T06:39:35+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:39:46+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00174, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 412}
+{"at": "2026-11-30T06:39:57+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:40:12+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00206, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 540}
+{"at": "2026-11-30T06:40:25+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:40:36+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00159, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 351}
+{"at": "2026-11-30T06:40:49+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:41:00+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0018, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 434}
+{"at": "2026-11-30T06:41:13+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:41:23+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00157, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 342}
+{"at": "2026-11-30T06:41:37+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:41:50+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00184, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 451}
+{"at": "2026-11-30T06:42:03+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:42:18+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00211, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 561}
+{"at": "2026-11-30T06:42:32+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:42:44+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00182, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 442}
+{"at": "2026-11-30T06:43:01+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:43:13+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00171, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 400}
+{"at": "2026-11-30T06:43:27+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:43:37+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00135, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 256}
+{"at": "2026-11-30T06:43:51+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:44:02+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00188, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 468}
+{"at": "2026-11-30T06:44:16+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:44:28+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00188, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 467}
+{"at": "2026-11-30T06:44:42+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:44:54+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00175, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 417}
+{"at": "2026-11-30T06:45:06+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:45:19+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00198, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 510}
+{"at": "2026-11-30T06:45:32+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:45:43+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00152, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 327}
+{"at": "2026-11-30T06:45:57+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:46:07+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00147, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 305}
+{"at": "2026-11-30T06:46:24+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:46:36+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00165, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 378}
+{"at": "2026-11-30T06:46:49+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:47:06+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00169, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 394}
+{"at": "2026-11-30T06:47:19+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:47:33+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00189, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 474}
+{"at": "2026-11-30T06:47:49+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:47:59+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00144, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 293}
+{"at": "2026-11-30T06:48:17+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:48:28+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00165, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 376}
+{"at": "2026-11-30T06:48:42+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:48:56+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00136, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 262}
+{"at": "2026-11-30T06:49:12+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:49:25+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00201, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 522}
+{"at": "2026-11-30T06:49:38+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:49:50+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00175, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 418}
+{"at": "2026-11-30T06:50:06+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:50:18+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00179, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 432}
+{"at": "2026-11-30T06:50:31+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:50:43+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00155, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 337}
+{"at": "2026-11-30T06:50:56+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:51:10+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00186, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 461}
+{"at": "2026-11-30T06:51:23+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:51:35+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00199, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 511}
+{"at": "2026-11-30T06:51:52+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:52:05+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00176, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 419}
+{"at": "2026-11-30T06:52:19+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:52:35+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00255, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 737}
+{"at": "2026-11-30T06:52:49+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:53:00+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00177, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 422}
+{"at": "2026-11-30T06:53:18+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:53:29+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0016, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 357}
+{"at": "2026-11-30T06:53:43+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:53:55+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00161, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 360}
+{"at": "2026-11-30T06:54:08+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:54:20+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00139, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 270}
+{"at": "2026-11-30T06:54:33+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:54:45+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00184, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 452}
+{"at": "2026-11-30T06:54:58+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:55:10+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00154, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 333}
+{"at": "2026-11-30T06:55:24+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:55:37+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00162, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 362}
+{"at": "2026-11-30T06:55:51+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:56:03+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00218, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 586}
+{"at": "2026-11-30T06:56:16+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:56:27+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0015, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 317}
+{"at": "2026-11-30T06:56:40+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:56:52+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00171, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 400}
+{"at": "2026-11-30T06:57:06+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:57:19+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00192, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 482}
+{"at": "2026-11-30T06:57:31+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:57:44+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00179, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 432}
+{"at": "2026-11-30T06:57:57+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:58:10+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00163, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 366}
+{"at": "2026-11-30T06:58:23+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:58:35+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00177, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 422}
+{"at": "2026-11-30T06:58:49+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:59:04+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00207, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 542}
+{"at": "2026-11-30T06:59:17+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:59:31+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00219, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 593}
+{"at": "2026-11-30T06:59:45+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T06:59:56+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00172, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 402}
+{"at": "2026-11-30T07:00:09+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:00:22+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00193, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 489}
+{"at": "2026-11-30T07:00:39+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:00:52+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0022, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 594}
+{"at": "2026-11-30T07:01:06+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:01:16+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00127, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 223}
+{"at": "2026-11-30T07:01:29+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:01:43+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00188, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 466}
+{"at": "2026-11-30T07:01:57+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:02:08+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00158, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 349}
+{"at": "2026-11-30T07:02:22+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:02:41+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00171, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 399}
+{"at": "2026-11-30T07:02:53+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:03:05+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00192, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 485}
+{"at": "2026-11-30T07:03:18+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:03:32+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00213, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 567}
+{"at": "2026-11-30T07:03:44+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:03:59+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00153, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 328}
+{"at": "2026-11-30T07:04:16+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:04:30+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00183, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 449}
+{"at": "2026-11-30T07:04:45+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:04:57+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00167, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 388}
+{"at": "2026-11-30T07:05:10+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:05:23+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00159, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 353}
+{"at": "2026-11-30T07:05:37+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:05:50+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00191, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 484}
+{"at": "2026-11-30T07:06:03+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:06:15+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00177, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 427}
+{"at": "2026-11-30T07:06:28+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:06:39+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00149, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 315}
+{"at": "2026-11-30T07:06:52+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:07:09+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00251, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 723}
+{"at": "2026-11-30T07:07:22+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:07:36+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00168, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 392}
+{"at": "2026-11-30T07:07:50+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:08:04+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00196, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 503}
+{"at": "2026-11-30T07:08:17+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:08:28+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00158, "model": "gemini-3.8-flash", "tokens_in": 2347, "tokens_out": 352}
+{"at": "2026-11-30T07:08:43+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:08:55+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00177, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 422}
+{"at": "2026-11-30T07:09:08+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:09:22+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00178, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 427}
+{"at": "2026-11-30T07:09:37+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:09:51+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00241, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 680}
+{"at": "2026-11-30T07:10:03+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:10:12+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00154, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 332}
+{"at": "2026-11-30T07:10:25+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:10:36+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00158, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 348}
+{"at": "2026-11-30T07:10:50+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:11:02+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00163, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 366}
+{"at": "2026-11-30T07:11:15+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:11:29+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00231, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 640}
+{"at": "2026-11-30T07:11:42+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:11:56+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00227, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 622}
+{"at": "2026-11-30T07:12:09+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:12:23+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00234, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 650}
+{"at": "2026-11-30T07:12:37+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:12:50+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00185, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 454}
+{"at": "2026-11-30T07:13:03+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:13:17+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00181, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 439}
+{"at": "2026-11-30T07:13:30+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:13:43+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00212, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 564}
+{"at": "2026-11-30T07:13:58+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:14:11+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00242, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 682}
+{"at": "2026-11-30T07:14:26+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:14:39+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00166, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 378}
+{"at": "2026-11-30T07:14:52+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:15:04+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00177, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 422}
+{"at": "2026-11-30T07:15:17+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:15:33+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00188, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 471}
+{"at": "2026-11-30T07:15:48+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:15:59+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00169, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 395}
+{"at": "2026-11-30T07:16:15+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:16:28+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00213, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 569}
+{"at": "2026-11-30T07:16:42+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:17:00+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00184, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 451}
+{"at": "2026-11-30T07:17:14+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:17:28+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00186, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 461}
+{"at": "2026-11-30T07:17:43+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:17:55+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00214, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 572}
+{"at": "2026-11-30T07:18:08+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:18:22+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00223, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 609}
+{"at": "2026-11-30T07:18:36+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:18:47+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0018, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 435}
+{"at": "2026-11-30T07:19:01+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:19:15+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00175, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 415}
+{"at": "2026-11-30T07:19:30+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:19:44+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00183, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 450}
+{"at": "2026-11-30T07:19:59+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:20:10+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00181, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 442}
+{"at": "2026-11-30T07:20:25+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:20:40+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00188, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 468}
+{"at": "2026-11-30T07:20:55+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:21:07+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00154, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 333}
+{"at": "2026-11-30T07:21:21+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:21:36+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00189, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 470}
+{"at": "2026-11-30T07:21:51+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:22:07+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00175, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 416}
+{"at": "2026-11-30T07:22:22+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:22:35+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.0016, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 355}
+{"at": "2026-11-30T07:22:48+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:23:01+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00187, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 465}
+{"at": "2026-11-30T07:23:15+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:23:28+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00224, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 613}
+{"at": "2026-11-30T07:23:42+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:23:55+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00183, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 447}
+{"at": "2026-11-30T07:24:10+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:24:25+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00196, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 499}
+{"at": "2026-11-30T07:24:39+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:24:51+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00168, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 387}
+{"at": "2026-11-30T07:25:04+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:25:15+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00157, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 344}
+{"at": "2026-11-30T07:25:33+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:25:45+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00183, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 447}
+{"at": "2026-11-30T07:25:58+00:00", "stage": "portfolio", "kind": "image", "usd": 0.101, "size": "2K"}
+{"at": "2026-11-30T07:26:10+00:00", "stage": "portfolio", "kind": "face check", "usd": 0.00158, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 349}
