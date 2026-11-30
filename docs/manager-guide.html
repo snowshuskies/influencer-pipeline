@@ -1,0 +1,186 @@
+<!doctype html>
+<!-- Built from guide/page.html (the same page is published as a Claude artifact). Edit that file, then rebuild this one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manager Daily Checklist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a laminated job card for one person, read on a phone
+   IDEA the printed checklist taped next to the till: numbered steps, a tick box each, the screen beside it
+   PICTURE the hub itself: three phone screens of the daily round, then one screen beside each step
+   COLOUR white ground, ink, the hub's green #2f6f5e leading, warm amber for warnings, red for the brake
+   TYPE Inter 800 for the title and step numbers, Inter 400/600 for text
+   LAYOUT laptop: title and the 4-step summary left, three phones right; phone: title, phones in a swipe row, steps stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#1b1d1b,#eef0ec);--muted:light-dark(#5c605c,#a7ada6);--line:light-dark(#e2e4df,#2c302c);--g:light-dark(#2f6f5e,#6cc3a6);--gs:light-dark(#e3f0ea,#1c3730);--w:light-dark(#8a5a00,#e2b04d);--ws:light-dark(#fdf0d2,#3a2e12);--r:light-dark(#b3412f,#f08a76);--rs:light-dark(#fbeae6,#3a1f19);--panel:light-dark(#f5f6f3,#1a1d1a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--gs)}
+.hero{display:grid;gap:28px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+.lead{font-size:18px;margin:0 0 18px;max-width:34em}
+.round{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.round li{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.round b.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--g);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800}
+.phones{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.phone{flex:none;width:min(62vw,230px);scroll-snap-align:start;margin:0}
+.phone img,.shot img{width:100%;display:block;border-radius:22px;border:6px solid var(--ink);background:#fff}
+.phone figcaption,.shot figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 22px}
+.step{display:grid;gap:22px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.step h3{font-size:21px;margin:0 0 8px;display:flex;gap:12px;align-items:center}
+.step h3 .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--g);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.step ol,.step ul{margin:8px 0;padding-left:22px}
+.step li{margin:5px 0}
+.shot{margin:0;max-width:260px;justify-self:center}
+.tick{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.box{border-radius:16px;padding:14px 16px;background:var(--panel);border:1px solid var(--line)}
+.box.ok{background:var(--gs);border-color:var(--g)}
+.box.no{background:var(--rs);border-color:var(--r)}
+.box.warn{background:var(--ws);border-color:var(--w)}
+.box h4{margin:0 0 6px;font-size:16px}
+.box ul{margin:0;padding-left:20px}
+.cols{display:grid;gap:14px}
+.brake{background:var(--rs)}
+.btnlike{display:inline-block;border:1.5px solid var(--r);color:var(--r);border-radius:999px;padding:2px 12px;font-weight:600;white-space:nowrap}
+.gbtn{display:inline-block;background:var(--g);color:var(--bg);border-radius:999px;padding:2px 12px;font-weight:600;white-space:nowrap}
+.note{font-size:14px;color:var(--muted)}
+a{color:var(--g)}
+code{background:var(--panel);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+@media(min-width:900px){
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.phones{overflow:visible;justify-content:flex-end}
+.phone{width:31%}
+.step{grid-template-columns:minmax(0,1fr) 240px;gap:40px}
+.cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(min-width:600px) and (max-width:899px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap hero">
+    <div>
+      <h1>Your daily round in the Model Hub</h1>
+      <p class="lead">About 10 minutes each morning, plus a quick look whenever your phone pings. Four steps:</p>
+      <ol class="round">
+        <li><b class="n">1</b><span>Open <b>Model Hub</b> and look at <b>Needs you</b>.</span></li>
+        <li><b class="n">2</b><span><b>Review</b>: approve the good posts, reject the bad ones.</span></li>
+        <li><b class="n">3</b><span><b>TikTok</b>: post the ready ones by hand.</span></li>
+        <li><b class="n">4</b><span>Anything odd? <b>Pause all posting</b>, then text the owner.</span></li>
+      </ol>
+    </div>
+    <div class="phones" aria-label="The three screens you use every day">
+      <figure class="phone"><img src="guide/today.jpg" alt="Today screen with posts to review"><figcaption>Today</figcaption></figure>
+      <figure class="phone"><img src="guide/review.jpg" alt="Review screen with a post and Approve button"><figcaption>Review</figcaption></figure>
+      <figure class="phone"><img src="guide/tiktok.jpg" alt="TikTok screen with download buttons"><figcaption>TikTok</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap">
+  <h2>Every day</h2>
+  <p class="sub">Do it in the morning. Posts go out by themselves at their set time, but only once someone has approved them.</p>
+
+  <div class="step"><div>
+    <h3><span class="n">1</span>Open the hub</h3>
+    <p>Tap the <b>Model Hub</b> icon on your Home Screen. The <b>Today</b> screen shows what needs you:</p>
+    <ul><li><b>Posts to review</b>: tap <span class="gbtn">Start</span>.</li><li><b>Posts to put on TikTok</b>: you do these in step 3.</li><li>A red box means something failed. Tap <b>See why</b>, then tell the owner.</li></ul>
+    <p>The red number on the <b>Review</b> tab is how many posts are waiting.</p>
+  </div><figure class="shot"><img src="guide/today.jpg" alt="Today screen"><figcaption>Today</figcaption></figure></div>
+
+  <div class="step"><div>
+    <h3><span class="n">2</span>Review each post</h3>
+    <ol>
+      <li>Swipe through the photos. Read the caption.</li>
+      <li>Fix a typo or a clumsy line right in the caption box.</li>
+      <li>Then tap one button:
+        <ul>
+          <li><span class="gbtn">Approve</span> if it looks right. It posts at the time shown.</li>
+          <li><b>New images</b> if the caption is fine but the photos are not. New ones come with the next daily run. Each redo costs a few cents, so use it only when needed.</li>
+          <li><b style="color:var(--r)">Reject</b> if the whole idea is wrong. It never posts.</li>
+        </ul></li>
+      <li><b>Reels</b> come in 3 versions. Play each, tap <b>Use version …</b> on the best, then approve.</li>
+    </ol>
+    <div class="tick">
+      <div class="box ok"><h4>Approve when</h4><ul><li>She looks like herself: same face, hair, mole under her right eye, freckles.</li><li>Hands, teeth and text in the photo look normal.</li><li>The caption sounds like her and has no mistakes.</li></ul></div>
+      <div class="box no"><h4>Reject or redo when</h4><ul><li>Extra fingers, melted objects, garbled signs.</li><li>She looks like a different person.</li><li>Anything you would not show your boss: too revealing, rude, political, medical claims.</li></ul></div>
+    </div>
+  </div><figure class="shot"><img src="guide/review.jpg" alt="Review screen"><figcaption>Review</figcaption></figure></div>
+
+  <div class="step"><div>
+    <h3><span class="n">!</span>Sponsored posts wait for the owner</h3>
+    <p>A post marked <b style="color:var(--w)">Sponsored</b> has a grey <b>Approve (owner only)</b> button. Leave it; the owner approves those. Reject it only if something is clearly wrong.</p>
+    <p class="note">Posts marked <b>Face match</b> in yellow were flagged by the automatic check. Look extra closely.</p>
+  </div><figure class="shot"><img src="guide/sponsored.jpg" alt="Sponsored post with owner-only approve"><figcaption>Sponsored post</figcaption></figure></div>
+
+  <div class="step"><div>
+    <h3><span class="n">3</span>Post on TikTok</h3>
+    <ol>
+      <li>Open the <b>TikTok</b> tab.</li>
+      <li>Tap <b>Download</b> for each photo or video, then <b>Copy caption</b>.</li>
+      <li>In the TikTok app, switch to <b>her</b> account (Profile, tap the name at the top).</li>
+      <li>Post it, paste the caption, and under <b>More options</b> switch on <b>AI-generated content</b>. Always.</li>
+      <li>Back in the hub, tap <span class="gbtn">Posted on TikTok</span>.</li>
+    </ol>
+  </div><figure class="shot"><img src="guide/tiktok.jpg" alt="TikTok screen"><figcaption>TikTok</figcaption></figure></div>
+</div></section>
+
+<section class="band brake"><div class="wrap">
+  <div class="step" style="border-top:0"><div>
+    <h3><span class="n" style="background:var(--r)">4</span>If something looks wrong, pause first</h3>
+    <p>Examples: Instagram shows a warning or asks her to verify, a post went out that should not have, comments say something is off, or you just have a bad feeling.</p>
+    <ol><li>On <b>Today</b>, tap <span class="btnlike">Pause all posting</span> and confirm.</li><li>Text the owner what you saw.</li></ol>
+    <p>Pausing is always safe: nothing is lost, posts just wait. Only the owner can turn posting back on.</p>
+  </div><figure class="shot"><img src="guide/paused.jpg" alt="Today screen after pausing"><figcaption>After pausing</figcaption></figure></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Keep her account safe</h2>
+  <p class="sub">An Instagram ban means starting over from zero. These rules matter more than any single post.</p>
+  <div class="cols">
+    <div class="box ok"><h4>Do</h4><ul><li>Approve one or two posts a day per model, no more.</li><li>Keep the <b>AI-generated</b> label on, on every platform.</li><li>Use the hub for posting. It handles Instagram for you.</li></ul></div>
+    <div class="box no"><h4>Never</h4><ul><li>Log in to her Instagram on your own phone or a computer.</li><li>Use a VPN, buy followers or likes, or use follow and unfollow tricks.</li><li>Have the models like or follow each other in bulk.</li></ul></div>
+    <div class="box warn"><h4>The owner does</h4><ul><li>Turning posting back on, switches and Autopilot.</li><li>Anything that costs money, logins and settings.</li><li>Approving sponsored posts, adding or removing people.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>One-time setup (5 minutes)</h2>
+  <p class="sub">The owner adds your email first and sends you the link.</p>
+  <div class="step" style="border-top:0"><div>
+    <ol>
+      <li>On your iPhone, open the link in <b>Safari</b>: <code>snowshuskies.github.io/influencer-pipeline/?join</code></li>
+      <li>Type your email and tap <span class="gbtn">Send me a sign-in link</span>.</li>
+      <li>Open that email <b>on the same phone</b> and tap the link. The hub opens.</li>
+      <li>Choose a password (8 or more characters) and tap <b>Save password</b>.</li>
+      <li>In Safari tap <b>Share</b> (square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open <b>Model Hub</b> from the new icon and sign in with your email and password.</li>
+      <li>Tap the round letter at the top right, then <span class="gbtn">Turn on alerts</span>, then <b>Allow</b>.</li>
+    </ol>
+    <p>Alerts come only between 8 AM and 10 PM: when new posts need review, when a post is due within 3 hours without a yes, when a post fails, and once a day for TikTok.</p>
+    <p>Forgot your password? On the sign-in screen tap <b>Forgot password?</b> and follow the email.</p>
+  </div><figure class="shot"><img src="guide/join.jpg" alt="Welcome screen for first sign-in"><figcaption>First sign-in</figcaption></figure></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="step" style="border-top:0"><div>
+    <h2>Everything you do is recorded</h2>
+    <p>Every tap that changes something (approve, reject, caption edits, reel picks, TikTok, pause, sign-in) is saved with your name and the time, together with what happened next, such as "Posted to Instagram". You and the owner can both see it: round letter at the top right, then <b>My activity</b>. Nobody can edit or delete it.</p>
+    <p class="note">The screens on this page show sample posts and a sample email.</p>
+  </div><figure class="shot"><img src="guide/activity.jpg" alt="My activity list"><figcaption>My activity</figcaption></figure></div>
+</div></section>
+</main>
+</body>
+</html>

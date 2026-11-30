@@ -34,6 +34,12 @@ def update(table, match, fields):
                                 headers=_h({"Prefer": "return=representation"}), json=fields)).json()
 
 
+def delete(table, match):
+    """Delete matching rows. Values must already be URL-safe (quote them if they hold / : ? & etc.)."""
+    q = _q("&".join(f"{k}=eq.{v}" for k, v in match.items()))
+    http.ok(http.request("DELETE", f"{_base()}/rest/v1/{table}?{q}", headers=_h({"Prefer": "return=minimal"})))
+
+
 def upsert(table, rows):
     return http.ok(http.request("POST", f"{_base()}/rest/v1/{table}", json=rows,
                                 headers=_h({"Prefer": "resolution=merge-duplicates,return=representation"}))).json()
