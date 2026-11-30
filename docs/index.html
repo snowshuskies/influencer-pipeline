@@ -250,6 +250,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     { file: 'plan.yml', name: 'Plan next week', when: 'Mondays, automatic', help: 'Adds 7 more days when fewer than 10 are queued. A new model starts here.', persona: true },
     { file: 'seed.yml', name: 'Load the 30-day calendar', when: 'Mara only, once', help: 'Puts Mara\'s first 30 posts into the queue.', persona: true, inputs: [{ id: 'start', label: 'First posting day', type: 'date', required: true }] },
     { file: 'board.yml', name: 'Character board', when: 'Once per model', help: 'Makes face options, then her full board. Use the Models tab for this; it walks you through it.', persona: true, inputs: [{ id: 'pick', label: 'Face number (empty = 4 new options)' }, { id: 'touchup', label: 'Small fix (optional)' }] },
+    { file: 'portfolio.yml', name: 'Background and portfolio', when: 'Once per model, after her board', help: 'Writes her life story and makes about 42 photos of her: every angle, expressions, light and outfits. About $5, up to $12. Use her Portfolio page for this.', persona: true },
     { file: 'new-model.yml', name: 'New model', when: 'When you add a model', help: 'Drafts a new model\'s profile. Use Models > Add model for this.' }
   ];
   async function gh(path, opts = {}) {
@@ -288,6 +289,10 @@ nav.tabbar button.on{color:var(--accent);background:none}
   async function hasBoard(id) {
     const k = 'hub-board-' + id; if (load(k)) return true;
     try { const d = await ghList(boardPath(id)); const ok = Array.isArray(d) && d.some(f => f.name === 'board.jpg'); if (ok) save(k, true); return ok; } catch (e) { return false; }
+  }
+  const pfPath = id => 'persona/' + id + '/portfolio';
+  async function portfolioFiles(id) {
+    try { const d = await ghList(pfPath(id) + '/pictures'); return Array.isArray(d) ? d.filter(f => /\.jpg$/.test(f.name)) : []; } catch (e) { return []; }
   }
   async function faces(id) {
     try { const d = await ghList(boardPath(id) + '/candidates'); return Array.isArray(d) ? d.filter(f => /^face-\d+\.jpg$/.test(f.name)).sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5))) : []; } catch (e) { return []; }
@@ -453,6 +458,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     else if (a === 'review' && b) go({ tab: 'review', rsub: b, model: c || cur() });
     else if (a === 'posts') go({ tab: 'review', rsub: 'posted' });
     else if (a === 'setup') go({ tab: 'models', page: 'model:' + b, model: b });
+    else if (a === 'portfolio') go({ tab: 'models', page: 'portfolio:' + b, model: b });
     else go({ tab: a });
   });
   $app.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) go({ model: b.dataset.pick, tab: state.tab }); });
@@ -568,6 +574,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
   async function modelsView() {
     if (state.page === 'add') return addModelView();
     if (state.page && state.page.indexOf('model:') === 0) return modelView(state.page.slice(6));
+    if (state.page && state.page.indexOf('portfolio:') === 0) return portfolioView(state.page.slice(10));
     $title.textContent = 'Models'; $sub.innerHTML = '';
     loading();
     try {
@@ -603,6 +610,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     const S = [
       { id: 'profile', title: 'Her profile', auto: c => c.info.exists, steps: isMara ? ['Mara\'s profile is in the repo.'] : ['Made by the Add a model wizard. You can edit it on GitHub before building her face.'], links: [['See profile', GH + '/blob/main/persona/' + m.id + '.yaml']] },
       { id: 'board', title: 'Her face (character board)', auto: c => c.board, steps: ['Pick a face from 4 options, optionally ask for a small fix, then build her board. Her look is then locked.'], go: isMara ? null : 'wiz:' + m.id },
+      { id: 'portfolio', title: 'Her background and photo portfolio', auto: c => c.portfolio > 0, steps: ['Claude writes her life story (hometown, family, routine, likes, storylines) so every caption stays consistent.', 'Gemini makes about 42 photos of her: every angle, full body, expressions, light, outfits and places. They are the reference set for videos later. About $5, up to $12.', 'Open her Portfolio page to start it, see the photos, remake any that look off, and download them all in one zip.'], go: 'portfolio:' + m.id },
       { id: 'ig_account', title: 'Instagram account (warm it up by hand)', steps: [
         'In the Instagram app on your phone: <b>Profile</b> > your name at the top > <b>Add Instagram account</b> > <b>Create new account</b>. Use a new email and phone number for her.',
         'Use her bio from her profile (it says she is AI-generated).',
@@ -623,8 +631,8 @@ nav.tabbar button.on{color:var(--accent);background:none}
   }
   async function setupCtx(m) {
     const q = mq(m.id);
-    const [info, board, posts, published, approvedEver] = await Promise.all([personaInfo(m.id), hasBoard(m.id), count(q + 'id=not.is.null'), count(q + 'status=eq.published'), count(q + 'approved_at=not.is.null')]);
-    return { info, board, posts, published, approvedEver, manual: m.setup_done || {} };
+    const [info, board, posts, published, approvedEver, pf] = await Promise.all([personaInfo(m.id), hasBoard(m.id), count(q + 'id=not.is.null'), count(q + 'status=eq.published'), count(q + 'approved_at=not.is.null'), portfolioFiles(m.id)]);
+    return { info, board, posts, published, approvedEver, portfolio: pf.length, manual: m.setup_done || {} };
   }
   const isDone = (st, c) => (st.auto && st.auto(c)) || !!c.manual[st.id];
   async function modelView(id) {
@@ -658,7 +666,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
           (st.go ? '<button class="small" data-go="' + st.go + '">Go there</button>' : '') +
           (!st.auto ? '<button class="small ' + (d ? '' : 'primary') + '" data-mark="' + st.id + '">' + (d ? 'Not done yet' : 'Mark done') + '</button>' : '') + '</div></details>';
       });
-      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li></ul></div></div></div>';
+      h += '</div><div class="card"><h2>Files</h2><ul class="list"><li><a href="' + GH + '/blob/main/persona/' + esc(id) + '.yaml" target="_blank" rel="noopener">Her profile</a></li><li><a href="' + GH + '/blob/main/' + boardPath(id) + '/board.jpg" target="_blank" rel="noopener">Her character board</a></li><li><a href="#" data-go="portfolio:' + esc(id) + '">Her background and portfolio</a></li></ul></div></div></div>';
       $app.innerHTML = h;
       $('minq').onchange = async function () { try { await updateModel(id, { min_qa_score: Math.max(1, Math.min(10, +this.value || 8)) }); toast('Saved'); } catch (e) { toast('Failed'); } };
       $('saveig').onclick = async () => {
@@ -675,6 +683,43 @@ nav.tabbar button.on{color:var(--accent);background:none}
     } catch (e) { fail(e); }
   }
 
+  // ---------- Background and portfolio ----------
+  async function portfolioView(id) {
+    const m = model(id) || { id, name: (load('hub-new-model') || {}).name || id };
+    $title.textContent = m.name + ' · Portfolio'; $sub.innerHTML = '';
+    loading();
+    const [pics, board, root] = await Promise.all([portfolioFiles(id), hasBoard(id), ghList(pfPath(id))]);
+    const has = n => Array.isArray(root) && root.some(f => f.name === n);
+    const zip = id + '-portfolio.zip', v = Date.now().toString(36).slice(-5);
+    let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="model:' + esc(id) + '">Back to ' + esc(m.name) + '</button></div>';
+    if (!board) h += '<div class="banner warn">Build her character board first (Models > Add a model).</div>';
+    h += '<div class="card"><h2>' + (pics.length ? pics.length + ' photos' : 'Not made yet') + '</h2>';
+    if (pics.length) {
+      h += '<div class="row">' + (has(zip) ? '<a class="btn primary small" href="' + RAW + pfPath(id) + '/' + zip + '?v=' + v + '" download>Download her full kit (zip)</a>' : '') +
+        (has('background.md') ? '<a class="btn small" href="' + GH + '/blob/main/' + pfPath(id) + '/background.md" target="_blank" rel="noopener">Her background story</a>' : '') +
+        (has('contact-sheet.jpg') ? '<a class="btn small" href="' + RAW + pfPath(id) + '/contact-sheet.jpg?v=' + v + '" target="_blank" rel="noopener">Contact sheet</a>' : '') + '</div>' +
+        '<p class="muted">The zip is everything needed to rebuild her: Profile, Creation (how she was made, every prompt), Face options, Character board, Pictures, Portfolio and Content folders. It unzips as a folder named after her, so it drops straight into C:\\Instahoor\\Portfolios.</p>';
+    } else h += '<p class="muted">Claude writes her life story, then Gemini makes about 42 photos: head turns, profiles, back, full body, expressions, hands, and her in real light, outfits and places. Each photo is checked against her board and retried if it looks like someone else.</p>';
+    h += '<div class="row"><button class="' + (pics.length ? '' : 'primary') + '" id="pfmake"' + (board ? '' : ' disabled') + '>' + (pics.length ? 'Make any missing photos' : 'Make her background and portfolio (about $5)') + '</button></div></div>';
+    if (pics.length) {
+      h += '<div class="card"><h2>Photos</h2><p class="muted">Tap the ones that look off, then remake just those (about $0.10 each).</p><div class="faces">' +
+        pics.map(f => { const n = f.name.slice(0, -4); return '<figure><a href="' + RAW + pfPath(id) + '/pictures/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" target="_blank" rel="noopener"><img src="' + RAW + pfPath(id) + '/pictures/' + esc(f.name) + '?v=' + esc(f.sha.slice(0, 7)) + '" alt="' + esc(n) + '" loading="lazy"></a><label style="margin:0;display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-shot="' + esc(n) + '" style="width:auto">' + esc(n.replace(/-/g, ' ')) + '</label></figure>'; }).join('') +
+        '</div><div class="row"><button id="pfredo">Remake the ticked photos</button></div></div>';
+    }
+    $app.innerHTML = h;
+    const run = async (inputs, msg) => {
+      inputs.persona = id;
+      if (!ghToken) { window.open(GH + '/actions/workflows/portfolio.yml', '_blank'); toast('In GitHub tap Run workflow and fill in: ' + Object.entries(inputs).map(([k, x]) => k + ' = ' + x).join(', ')); return; }
+      try { await dispatch('portfolio.yml', inputs); toast(msg); } catch (e) { toast(String(e.message).slice(0, 100)); }
+    };
+    $('pfmake').onclick = () => { if (pics.length || confirm('Make her background story and about 42 photos? About $5 in Gemini, $12 at most.')) run({}, 'Started. Takes 20 to 40 minutes; tap Refresh later.'); };
+    const rd = $('pfredo'); if (rd) rd.onclick = () => {
+      const t = [...$app.querySelectorAll('[data-shot]:checked')].map(c => c.dataset.shot);
+      if (!t.length) return toast('Tick the photos to remake');
+      run({ only: t.join(',') }, 'Remaking ' + t.length + ' photo' + (t.length > 1 ? 's' : '') + '. Tap Refresh in a few minutes.');
+    };
+  }
+
   // ---------- Add a model (wizard) ----------
   async function addModelView() {
     $title.textContent = 'Add a model'; $sub.innerHTML = '';
@@ -685,11 +730,11 @@ nav.tabbar button.on{color:var(--accent);background:none}
     if (pid) {
       info = await personaInfo(pid).catch(() => ({ exists: false }));
       if (!info.exists) { try { await gh('/contents/persona/' + pid + '.yaml'); info = { exists: true }; save('hub-pinfo-' + pid, null); } catch (e) {} }
-      if (info.exists) { stage = 2; fl = await faces(pid); board = await hasBoard(pid); if (board) stage = 3; }
+      if (info.exists) { stage = 2; fl = await faces(pid); board = await hasBoard(pid); if (board) stage = 3; if (board && (await portfolioFiles(pid)).length) stage = 4; }
     }
-    const steps = ['Who she is', 'Pick her face', 'Instagram and warm-up'];
+    const steps = ['Who she is', 'Pick her face', 'Background and portfolio', 'Instagram and warm-up'];
     let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="models">All models</button>' + (pid ? '<button class="small danger" id="restart">Start over</button>' : '') + '</div>';
-    h += '<div class="card"><div class="wf"><h2>Step ' + stage + ' of 3 · ' + steps[stage - 1] + '</h2></div><div class="bar"><i style="width:' + Math.round((stage - 1) / 3 * 100 + 10) + '%"></i></div>' +
+    h += '<div class="card"><div class="wf"><h2>Step ' + stage + ' of 4 · ' + steps[stage - 1] + '</h2></div><div class="bar"><i style="width:' + Math.round((stage - 1) / 4 * 100 + 10) + '%"></i></div>' +
       '<p class="muted" style="margin:6px 0 0">' + steps.map((s, i) => (i + 1 < stage ? '✓ ' : '') + s).join(' · ') + '</p></div>';
     if (!ghToken) h += '<div class="banner warn">Tip: set up <a href="#" data-go="run">one-tap buttons</a> (Run tab, bottom) so this wizard can start each step for you. Without it, each button opens GitHub with the values to copy.</div>';
     if (stage === 1) {
@@ -704,8 +749,10 @@ nav.tabbar button.on{color:var(--accent);background:none}
         '<label for="fixn">Small fix to face number</label><input id="fixn" inputmode="numeric" style="max-width:120px"><label for="fix">Fix</label><input id="fix" placeholder="slightly shorter hair, keep everything else">' +
         '<div class="row"><button id="dofix">Apply fix</button><button id="more">Make 4 more</button></div>'
         : '<p class="muted">Her profile is ready (<a href="' + GH + '/blob/main/persona/' + esc(pid) + '.yaml" target="_blank" rel="noopener">read or edit it</a>). Next, make 4 face options. Takes 2 to 3 minutes, then tap Refresh.</p><div class="row"><button class="primary" id="more">Make 4 face options</button></div>') + '</div>';
+    } else if (stage === 3) {
+      h += '<div class="card"><h2>Her background and portfolio</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">Her board is ready.</a> Next, Claude writes her life story and Gemini makes about 42 photos of her from every angle, with expressions, light and outfits. These are the reference set for videos later.</p><p class="muted">About $5 in Gemini, $12 at most. Takes 20 to 40 minutes; you can close this and come back.</p><div class="row"><button class="primary" data-go="portfolio:' + esc(pid) + '">Open her portfolio page</button></div></div>';
     } else {
-      h += '<div class="card"><h2>Her board is ready</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">See her character board</a></p><p>The rest is by hand, on purpose, to keep her account safe: create her Instagram and TikTok, warm them up for 7 to 14 days, then connect Instagram and switch her on. Her setup checklist walks you through each screen.</p><div class="row"><button class="primary" data-go="model:' + esc(pid) + '">Open her setup checklist</button><button id="finish">Done with the wizard</button></div></div>';
+      h += '<div class="card"><h2>Her board and portfolio are ready</h2><p><a href="' + GH + '/blob/main/' + boardPath(pid) + '/board.jpg" target="_blank" rel="noopener">See her character board</a></p><p>The rest is by hand, on purpose, to keep her account safe: create her Instagram and TikTok, warm them up for 7 to 14 days, then connect Instagram and switch her on. Her setup checklist walks you through each screen.</p><div class="row"><button class="primary" data-go="model:' + esc(pid) + '">Open her setup checklist</button><button id="finish">Done with the wizard</button></div></div>';
     }
     $app.innerHTML = h;
     const run = async (file, inputs, msg) => {
@@ -739,7 +786,7 @@ nav.tabbar button.on{color:var(--accent);background:none}
     const lr = latestByFile(runs), gp = await globalPaused();
     const who = cur() === 'all' ? 'every model that is on' : mname(cur());
     let h = '<div class="cols2"><div><div class="card"><p class="muted" style="margin:0">Runs below are for <b>' + esc(who) + '</b>. ' + (ghToken ? 'Run now starts it right here.' : 'Each button opens GitHub: tap <b>Run workflow</b>' + (cur() !== 'all' ? ', type <code>' + esc(cur()) + '</code> in the model box,' : '') + ' then the green <b>Run workflow</b>.') + '</p></div>';
-    WORKFLOWS.filter(w => w.file !== 'new-model.yml' && w.file !== 'board.yml' && !(w.file === 'seed.yml' && cur() !== 'mara')).forEach(w => {
+    WORKFLOWS.filter(w => w.file !== 'new-model.yml' && w.file !== 'board.yml' && w.file !== 'portfolio.yml' && !(w.file === 'seed.yml' && cur() !== 'mara')).forEach(w => {
       const r = lr[w.file];
       h += '<div class="card" data-wf="' + w.file + '"><div class="wf"><h2>' + esc(w.name) + '</h2>' + runChip(r) + '</div><p class="muted" style="margin:0">' + esc(w.when) + (r ? ' · last run ' + ago(r.created_at) : '') + '</p><p style="margin:8px 0 0">' + esc(w.help) + '</p>';
       if (ghToken && w.inputs) h += w.inputs.map(i => '<label>' + esc(i.label) + '</label><input data-in="' + i.id + '" type="' + (i.type || 'text') + '"' + (i.type === 'date' ? ' value="' + new Date(Date.now() + 864e5).toISOString().slice(0, 10) + '"' : '') + '>').join('');

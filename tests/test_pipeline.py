@@ -115,6 +115,9 @@ class _Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.p3 = mock.patch.object(persona, "board_dir", return_value=__import__("pathlib").Path(self.tmp))
         self.p3.start()
+        from pipeline import archive
+        self.p4 = mock.patch.object(archive, "model_dir", side_effect=lambda pid=None: __import__("pathlib").Path(self.tmp))
+        self.p4.start()
 
     def tearDown(self):
         mock.patch.stopall(); shutil.rmtree(self.tmp)
@@ -277,10 +280,45 @@ class MultiModelTest(_Base):
             self.assertNotIn("board_dir", p)
             self.assertIn("#aigenerated", p["base_hashtags"])
             self.assertTrue(any(r["id"] == "sofia" and r["active"] is False for r in self.fake.tables["personas"]))
+            self.assertTrue((ROOT / "persona" / "sofia" / "portfolio" / "background.md").exists())
             with self.assertRaises(SystemExit):
                 steps.new_model("sofia", "Again", "x")
         finally:
             out.unlink(missing_ok=True)
+            shutil.rmtree(ROOT / "persona" / "sofia", ignore_errors=True)
+
+
+class PortfolioTest(_Base):
+    def test_portfolio(self):
+        from pipeline import portfolio
+        import zipfile
+        root = __import__("pathlib").Path(self.tmp) / "model"
+        with mock.patch.object(portfolio, "out_dir", side_effect=lambda pid=None: (root / "pictures").mkdir(parents=True, exist_ok=True) or root):
+            board.candidates(1); board.build(1)
+            self.assertTrue((__import__("pathlib").Path(self.tmp) / "face.jpg").exists())
+            shots = portfolio.SHOTS[:3]
+            with mock.patch.object(portfolio, "SHOTS", shots):
+                self.assertEqual(portfolio.estimate()["shots"], 3)
+                self.fake.check_scores = [3, 9, 9, 3, 3, 3]  # shot 1 passes on try 2; shot 3 never passes
+                out = portfolio.build()
+                self.assertEqual((out["made"], out["total"], out["needs_review"]), (3, 3, [shots[2][0]]))
+                self.assertTrue((root / "background.md").exists())
+                self.assertTrue((root / "contact-sheet.jpg").exists())
+                names = zipfile.ZipFile(root / "mara-portfolio.zip").namelist()
+                self.assertIn("Mara/Pictures/front.jpg", names)
+                for n in ("Mara/Profile/background.md", "Mara/Profile/mara.yaml", "Mara/Creation/prompts.md",
+                          "Mara/Creation/creation-log.jsonl", "Mara/Character board/face.jpg", "Mara/Face options/face-1.jpg",
+                          "Mara/Portfolio/portfolio.json", "Mara/README.md", "Mara/Content/calendar.json"):
+                    self.assertIn(n, names)
+                log = (__import__("pathlib").Path(self.tmp) / "creation-log.jsonl").read_text()
+                self.assertIn('"step": "character board"', log)
+                self.assertIn("prompt", json.loads((root / "portfolio.json").read_text())["front"])
+                n = len(self.fake.calls)
+                portfolio.build()  # nothing missing: no new images
+                self.assertFalse(any("image" in u for _, u in self.fake.calls[n:]))
+                portfolio.build(only=["front"])
+                with self.assertRaises(SystemExit):
+                    portfolio.build(only=["nope"])
 
 
 if __name__ == "__main__":
@@ -311,6 +349,8 @@ def test_board_touchup_saves_next_face(tmp_path, monkeypatch):
     seen = {}
     monkeypatch.setattr(persona, "board_dir", lambda: tmp_path)
     monkeypatch.setattr(gemini, "image", lambda prompt, refs=None, **kw: seen.update(prompt=prompt, refs=refs) or b"edited")
+    from pipeline import archive
+    monkeypatch.setattr(archive, "model_dir", lambda pid=None: tmp_path)
     path = board.touchup(3, "keep only one mole")
     assert path.name == "face-5.jpg" and path.read_bytes() == b"edited"
     assert seen["refs"] == [b"face3"] and "keep only one mole" in seen["prompt"]
