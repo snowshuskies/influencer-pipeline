@@ -64,9 +64,20 @@ code{background:var(--panel);border-radius:6px;padding:1px 6px;overflow-wrap:any
 .tick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media(min-width:600px) and (max-width:899px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Way out: the installed app has no browser back button, so the guide carries its own */
+.hubnav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.hubnav a.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;background:var(--g);color:var(--bg);font-weight:700;text-decoration:none}
+.hubnav span{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubtabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.hubtabs a{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border-radius:12px}
+.hubtabs a:active{background:var(--gs)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.done{display:flex;justify-content:center;padding:8px 16px 32px}
+.done a{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--g);color:var(--bg);font-weight:700;font-size:18px;text-decoration:none}
 </style>
 </head>
 <body>
+<nav class="hubnav" aria-label="Back to the hub"><a class="back" href="https://snowshuskies.github.io/influencer-pipeline/">&#8249; Back to Model Hub</a><span>Manager guide</span></nav>
 
 <header class="band top">
   <div class="wrap hero">
@@ -182,5 +193,7 @@ code{background:var(--panel);border-radius:6px;padding:1px 6px;overflow-wrap:any
   </div><figure class="shot"><img src="guide/activity.jpg" alt="My activity list"><figcaption>My activity</figcaption></figure></div>
 </div></section>
 </main>
+<div class="done"><a href="https://snowshuskies.github.io/influencer-pipeline/">Done, back to Model Hub</a></div>
+<nav class="hubtabs" aria-label="Model Hub tabs"><a href="https://snowshuskies.github.io/influencer-pipeline/?tab=today">Today</a><a href="https://snowshuskies.github.io/influencer-pipeline/?tab=review">Review</a><a href="https://snowshuskies.github.io/influencer-pipeline/?tab=tiktok">TikTok</a><a href="https://snowshuskies.github.io/influencer-pipeline/?tab=team">My activity</a></nav>
 </body>
 </html>
