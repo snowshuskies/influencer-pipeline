@@ -1,0 +1,95 @@
+{
+ "name": "Mara",
+ "files": [
+  [
+   "persona/mara.yaml",
+   "Profile/mara.yaml"
+  ],
+  [
+   "persona/mara/portfolio/background.md",
+   "Profile/background.md"
+  ],
+  [
+   "persona/mara/plan.json",
+   "Profile/plan.json"
+  ],
+  [
+   "persona/mara/CREATION.md",
+   "Creation/CREATION.md"
+  ],
+  [
+   "persona/mara/creation-log.jsonl",
+   "Creation/creation-log.jsonl"
+  ],
+  [
+   "persona/mara/costs.jsonl",
+   "Creation/costs.jsonl"
+  ],
+  [
+   "persona/board/board.jpg",
+   "Character board/board.jpg"
+  ],
+  [
+   "persona/board/face.jpg",
+   "Character board/face.jpg"
+  ],
+  [
+   "persona/board/mark-map.jpg",
+   "Character board/mark-map.jpg"
+  ],
+  [
+   "persona/mara/portfolio/contact-sheet.jpg",
+   "Portfolio/contact-sheet.jpg"
+  ],
+  [
+   "persona/mara/portfolio/portfolio.json",
+   "Portfolio/portfolio.json"
+  ],
+  [
+   "content/calendar.md",
+   "Content/calendar.md"
+  ],
+  [
+   "content/calendar.json",
+   "Content/calendar.json"
+  ],
+  [
+   "persona/mara/portfolio/kit/README.md",
+   "README.md"
+  ],
+  [
+   "persona/mara/portfolio/kit/COSTS.md",
+   "Creation/COSTS.md"
+  ],
+  [
+   "persona/mara/portfolio/kit/prompts.md",
+   "Creation/prompts.md"
+  ],
+  [
+   "persona/mara/portfolio/kit/settings.md",
+   "Creation/settings.md"
+  ]
+ ],
+ "folders": [
+  [
+   "persona/board/candidates",
+   "Face options",
+   "*.jpg"
+  ],
+  [
+   "persona/mara/portfolio/pictures",
+   "Pictures",
+   "*.jpg"
+  ],
+  [
+   "persona/mara/content",
+   "Content",
+   "*"
+  ],
+  [
+   "persona/mara/portfolio/no-background",
+   "Pictures/No background",
+   "*.png"
+  ]
+ ]
+}
