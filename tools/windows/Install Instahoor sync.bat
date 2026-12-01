@@ -7,6 +7,6 @@ if errorlevel 1 (
   exit /b 1
 )
 echo Running it once now...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Instahoor\Tools\instahoor-sync.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Instahoor\Tools\instahoor-sync.ps1" -Ask
 echo Done. Your models are in C:\Instahoor\Portfolios. Details: C:\Instahoor\Tools\sync.log
 pause

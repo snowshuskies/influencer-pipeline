@@ -384,6 +384,12 @@ class PortfolioTest(_Base):
                           "Mara/Portfolio/portfolio.json", "Mara/README.md", "Mara/Content/calendar.json"):
                     self.assertIn(n, names)
                 self.assertIn("Mara/Creation/COSTS.md", names)
+                # The laptop sync copies the kit file by file from kit/sync.json; it must land the same files as the zip.
+                kit = json.loads((root / "kit" / "sync.json").read_text())
+                got = {f"{kit['name']}/{arc}" for src, arc in kit["files"] if __import__("pathlib").Path(src).exists()}
+                for src, arc, pat in kit["folders"]:
+                    got |= {f"{kit['name']}/{arc}/{f.name}" for f in __import__("pathlib").Path(src).glob(pat) if f.is_file()}
+                self.assertEqual(got, set(names))
                 from pipeline import costs
                 s = costs.summary()
                 self.assertEqual(s["by_stage"].get("other", 0) > 0, True)

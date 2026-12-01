@@ -16,6 +16,7 @@ persona/<id>/portfolio/<id>-portfolio.zip, which unzips as:
     Content/             her content calendars, if any
 """
 import datetime as dt, json, zipfile
+from pathlib import Path
 from . import persona
 from .config import ROOT, CLAUDE_MODEL, IMAGE_MODEL, CHECK_MODEL, VIDEO_MODEL
 
@@ -90,31 +91,59 @@ All images are AI-generated; she is a fictional adult character. Keep the AI lab
 """
 
 
-def build(pid=None):
+def plan(pid=None):
+    """What goes in her kit: single files, whole folders, and the generated docs (kit path -> text)."""
     pid = pid or persona.current()
     p = persona.load(pid)
-    name = p["name"].split()[0]
-    from . import portfolio
+    from . import portfolio, costs
     md, bd, pf = model_dir(pid), persona.board_dir(pid), portfolio.out_dir(pid)
-    z = pf / f"{pid}-portfolio.zip"
     files = [(ROOT / "persona" / f"{pid}.yaml", f"Profile/{pid}.yaml"), (pf / "background.md", "Profile/background.md"),
              (md / "plan.json", "Profile/plan.json"),
              (md / "CREATION.md", "Creation/CREATION.md"), (md / "creation-log.jsonl", "Creation/creation-log.jsonl"),
+             (md / "costs.jsonl", "Creation/costs.jsonl"),
              (bd / "board.jpg", "Character board/board.jpg"), (bd / "face.jpg", "Character board/face.jpg"),
              (bd / "mark-map.jpg", "Character board/mark-map.jpg"),
              (pf / "contact-sheet.jpg", "Portfolio/contact-sheet.jpg"), (pf / "portfolio.json", "Portfolio/portfolio.json")]
-    files += [(f, f"Face options/{f.name}") for f in sorted((bd / "candidates").glob("*.jpg"))]
-    files += [(f, f"Pictures/{f.name}") for f in sorted((pf / "pictures").glob("*.jpg"))]
-    files += [(f, f"Content/{f.name}") for f in sorted((md / "content").glob("*")) if f.is_file()]
     if pid == "mara":  # her first calendar predates per-model folders
         files += [(ROOT / "content" / n, f"Content/{n}") for n in ("calendar.md", "calendar.json")]
-    from . import costs
-    files.append((md / "costs.jsonl", "Creation/costs.jsonl"))
+    # (folder, kit folder, file pattern, in the zip?) No-background PNGs are too big for the zip; the laptop sync copies them.
+    folders = [(bd / "candidates", "Face options", "*.jpg", True), (pf / "pictures", "Pictures", "*.jpg", True),
+               (md / "content", "Content", "*", True), (pf / "no-background", "Pictures/No background", "*.png", False)]
+    docs = {"README.md": readme(p, pid), "Creation/COSTS.md": costs.report(pid),
+            "Creation/prompts.md": prompts_md(pid), "Creation/settings.md": settings_md()}
+    return p["name"].split()[0], files, folders, docs
+
+
+def write_kit(pid=None):
+    """persona/<id>/portfolio/kit/: the generated docs plus sync.json, the map the laptop sync follows to copy
+    her kit file by file (only new or changed files download, instead of the whole zip)."""
+    pid = pid or persona.current()
+    from . import portfolio
+    name, files, folders, docs = plan(pid)
+    kit = portfolio.out_dir(pid) / "kit"
+    kit.mkdir(parents=True, exist_ok=True)
+    rel = lambda f: f.relative_to(ROOT).as_posix() if f.is_relative_to(ROOT) else f.as_posix()
+    for arc, text in docs.items():
+        (kit / Path(arc).name).write_text(text)
+    manifest = {"name": name,
+                "files": [[rel(s), a] for s, a in files] + [[rel(kit / Path(a).name), a] for a in docs],
+                "folders": [[rel(d), a, pat] for d, a, pat, _ in folders]}
+    (kit / "sync.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return kit
+
+
+def build(pid=None):
+    pid = pid or persona.current()
+    from . import portfolio
+    name, files, folders, docs = plan(pid)
+    write_kit(pid)
+    z = portfolio.out_dir(pid) / f"{pid}-portfolio.zip"
+    for d, arc, pat, zipped in folders:
+        if zipped:
+            files += [(f, f"{arc}/{f.name}") for f in sorted(d.glob(pat)) if f.is_file()]
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{name}/README.md", readme(p, pid))
-        zf.writestr(f"{name}/Creation/COSTS.md", costs.report(pid))
-        zf.writestr(f"{name}/Creation/prompts.md", prompts_md(pid))
-        zf.writestr(f"{name}/Creation/settings.md", settings_md())
+        for arc, text in docs.items():
+            zf.writestr(f"{name}/{arc}", text)
         for src, arc in files:
             if src.exists():
                 zf.write(src, f"{name}/{arc}")
