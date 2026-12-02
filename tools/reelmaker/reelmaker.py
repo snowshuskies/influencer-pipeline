@@ -709,7 +709,7 @@ def run_queue(cfg):
         return 0
     if not posts:
         checkin(sb, reels_waiting=0, reels_made=0)
-        return 0  # nothing to do: stay quiet (this runs every hour)
+        return 0  # nothing to do: stay quiet (this runs twice a day)
     checkin(sb, reels_waiting=len(posts), reels_made=0)
     made = 0
     for post in posts:
