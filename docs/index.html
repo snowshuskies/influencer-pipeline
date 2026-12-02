@@ -548,12 +548,23 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (m.paused) return 'Paused · nothing posts';
     return (s.next ? 'Next post ' + when(s.next.scheduled_at) : 'Nothing queued') + ' · Autopilot ' + (m.autopilot ? 'on' : 'off');
   }
+  // The laptop helper (C:\Instahoor\Tools) checks in every hour with a tiny file: last seen, reels made, problems.
+  async function laptopStatus() { try { return await api('/storage/v1/object/authenticated/media/_system/laptop.json?t=' + Date.now()); } catch (e) { return null; } }
+  function laptopLine(l) {
+    if (!l || !l.checked_at) return '';
+    const mins = (Date.now() - new Date(l.checked_at)) / 60000;
+    const ago = mins < 2 ? 'just now' : mins < 90 ? Math.round(mins) + ' min ago' : mins < 2880 ? Math.round(mins / 60) + ' hours ago' : Math.round(mins / 1440) + ' days ago';
+    const prob = Array.isArray(l.problems) ? l.problems : [];
+    if (prob.length) return '<div class="banner bad"><b>The laptop needs a person.</b> ' + prob.map(esc).join(' ') + '</div>';
+    if (mins > 24 * 60) return '<div class="banner warn"><b>The laptop last checked in ' + ago + '.</b> Reels for her posts are made there. Is it switched on, awake and online? If it is, double-click <b>Sign in for reels.bat</b> in C:\\Instahoor\\Tools\\ReelMaker.</div>';
+    return '<p class="muted" style="margin:0 0 12px">Laptop checked in ' + ago + (l.reels_waiting ? ' · making ' + l.reels_waiting + ' reel' + (l.reels_waiting > 1 ? 's' : '') : '') + '</p>';
+  }
   async function todayView() {
     $title.textContent = cur() === 'all' ? 'Today' : mname(cur()); $sub.innerHTML = '';
     loading();
     try {
       const list = cur() === 'all' ? MODELS : [model(cur())];
-      const [sums, gp, runs] = await Promise.all([Promise.all(list.map(modelSummary)), globalPaused(), recentRuns().catch(() => [])]);
+      const [sums, gp, runs, lap] = await Promise.all([Promise.all(list.map(modelSummary)), globalPaused(), recentRuns().catch(() => []), laptopStatus()]);
       const tot = k => sums.reduce((t, s) => t + s[k], 0);
       badges = { review: tot('review'), tiktok: tot('tiktok') }; renderNav(); setBadge(tot('review'));
       let h = '';
@@ -566,6 +577,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       h += '<div class="card"><div class="label" style="margin:0 0 8px">Needs you</div>' +
         '<div class="wf" style="padding:4px 0"><span><b>' + tot('review') + ' post' + (tot('review') === 1 ? '' : 's') + '</b> to review</span><button class="' + (tot('review') ? 'primary' : '') + ' small" data-go="review">' + (tot('review') ? 'Start' : 'Open') + '</button></div>' +
         '<div class="wf" style="padding:4px 0"><span><b>' + tot('tiktok') + ' post' + (tot('tiktok') === 1 ? '' : 's') + '</b> to put on TikTok</span><button class="small" data-go="tiktok">Open</button></div></div>';
+      h += laptopLine(lap);
       if (cur() === 'all') {
         h += '<div class="label">Models</div><div class="cols2">' + MODELS.map((m, i) => '<button class="mcard" data-go="' + (owner() ? 'model:' : 'review:review:') + esc(m.id) + '">' + av(m) + '<span class="t"><b>' + esc(m.name) + '</b><span>' + esc(modelLine(m, sums[i])) + '</span></span>' +
           (sums[i].review ? '<span class="chip warn">' + sums[i].review + ' to review</span>' : !m.active ? '<span class="chip">Setup</span>' : '') + '</button>').join('') +

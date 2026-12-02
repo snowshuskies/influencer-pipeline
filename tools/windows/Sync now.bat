@@ -1,6 +1,7 @@
 @echo off
-rem Double-click to pull the newest model files from GitHub right now. Only new or changed files download.
-echo Checking GitHub for new or changed model files...
+rem Double-click to run the laptop helper right now: newest model files and tools from GitHub (only new or
+rem changed files download), then any reels her posts are waiting for. It also runs by itself every hour.
+echo Checking GitHub for new or changed files...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Instahoor\Tools\instahoor-sync.ps1" -Ask
 echo.
 pause
