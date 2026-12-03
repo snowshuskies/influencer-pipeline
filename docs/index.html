@@ -548,7 +548,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (m.paused) return 'Paused · nothing posts';
     return (s.next ? 'Next post ' + when(s.next.scheduled_at) : 'Nothing queued') + ' · Autopilot ' + (m.autopilot ? 'on' : 'off');
   }
-  // The laptop helper (C:\Instahoor\Tools) checks in every hour with a tiny file: last seen, reels made, problems.
+  // The laptop helper (C:\Instahoor\Tools) checks in at 9 AM and 9 PM with a tiny file: last seen, reels made, problems.
   async function laptopStatus() { try { return await api('/storage/v1/object/authenticated/media/_system/laptop.json?t=' + Date.now()); } catch (e) { return null; } }
   function laptopLine(l) {
     if (!l || !l.checked_at) return '';
@@ -556,7 +556,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     const ago = mins < 2 ? 'just now' : mins < 90 ? Math.round(mins) + ' min ago' : mins < 2880 ? Math.round(mins / 60) + ' hours ago' : Math.round(mins / 1440) + ' days ago';
     const prob = Array.isArray(l.problems) ? l.problems : [];
     if (prob.length) return '<div class="banner bad"><b>The laptop needs a person.</b> ' + prob.map(esc).join(' ') + '</div>';
-    if (mins > 24 * 60) return '<div class="banner warn"><b>The laptop last checked in ' + ago + '.</b> Reels for her posts are made there. Is it switched on, awake and online? If it is, double-click <b>Sign in for reels.bat</b> in C:\\Instahoor\\Tools\\ReelMaker.</div>';
+    if (mins > 30 * 60) return '<div class="banner warn"><b>The laptop last checked in ' + ago + '.</b> Reels for her posts are made there. Is it switched on, awake and online? If it is, double-click <b>Sign in for reels.bat</b> in C:\\Instahoor\\Tools\\ReelMaker.</div>';
     return '<p class="muted" style="margin:0 0 12px">Laptop checked in ' + ago + (l.reels_waiting ? ' · making ' + l.reels_waiting + ' reel' + (l.reels_waiting > 1 ? 's' : '') : '') + '</p>';
   }
   async function todayView() {

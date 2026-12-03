@@ -1,4 +1,4 @@
-# Instahoor laptop helper. Runs by itself every hour (Windows scheduled task "Instahoor sync"), hidden, and:
+# Instahoor laptop helper. Runs by itself at 9 AM and 9 PM (Windows scheduled task "Instahoor sync"), hidden, and:
 #  1. copies every model's rebuild kit from GitHub into C:\Instahoor\Portfolios\<Name>\,
 #  2. keeps the laptop tools themselves up to date (this script, the Reel Maker and its .bat files),
 #  3. repairs its own schedule when a newer version needs it,
@@ -11,7 +11,7 @@
 #  - Then it copies her kit file by file (map: persona/<id>/portfolio/kit/sync.json) and only downloads a file
 #    when the copy on the laptop is missing or different (same check git uses), never the whole 29 MB zip.
 #  - A cut-off run resumes where it stopped: files already copied are not downloaded again.
-#  - On a metered connection (phone hotspot), the hourly run only takes small files and leaves photos for
+#  - On a metered connection (phone hotspot), the scheduled run only takes small files and leaves photos for
 #    Wi-Fi. "Sync now.bat" asks before downloading photos on a hotspot.
 # Logs: C:\Instahoor\Tools\sync.log (each run says how many MB it downloaded) and ReelMaker\reelmaker.log.
 param([switch]$Ask, [switch]$NoReels)
@@ -36,7 +36,7 @@ $H = @{ 'User-Agent' = 'instahoor-sync'; 'Accept' = 'application/vnd.github+json
 function Say($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $m" | Add-Content -Path $Log; if ($Ask) { Write-Host $m } }
 function MB($b) { '{0:N1} MB' -f ($b / 1MB) }
 
-# One run at a time (the hourly run and "Sync now" never overlap).
+# One run at a time (the scheduled run and "Sync now" never overlap).
 $mutex = New-Object Threading.Mutex($false, 'Local\InstahoorHelper')
 try { $free = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $free = $true }
 if (-not $free) {
@@ -240,7 +240,7 @@ if (-not $NoReels) {
       $problems += "Blender is missing. Double-click 'Setup Reel Maker.bat' in C:\Instahoor\Tools\ReelMaker."
     } else {
       $stop = @($new | Where-Object { $_ -match 'Stopped: ' }) | Select-Object -Last 1
-      if ($stop) { $problems += "The Reel Maker stopped ($(($stop -replace '^.*Stopped: ', '').Trim())). It tries again next hour; if this keeps coming back, run 'Setup Reel Maker.bat'." }
+      if ($stop) { $problems += "The Reel Maker stopped ($(($stop -replace '^.*Stopped: ', '').Trim())). It tries again next run; if this keeps coming back, run 'Setup Reel Maker.bat'." }
     }
   }
 }

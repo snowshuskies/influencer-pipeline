@@ -1,6 +1,6 @@
 @echo off
-rem Double-click once. Sets up the hourly Instahoor laptop helper and runs it now. No admin rights needed.
-rem (The hourly helper also sets itself up after an update, so this is only for a brand-new laptop.)
+rem Double-click once. Sets up the 9 AM / 9 PM Instahoor laptop helper and runs it now. No admin rights needed.
+rem (The helper also sets itself up after an update, so this is only for a brand-new laptop.)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Instahoor\Tools\install-sync.ps1"
 if errorlevel 1 (
   echo Could not create the scheduled task.
