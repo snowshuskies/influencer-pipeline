@@ -571,7 +571,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       if (TEAM_MISSING) h += '<div class="banner warn"><b>One-time database update for the team.</b> Paste the part of <a href="' + GH + '/blob/main/supabase/schema.sql" target="_blank" rel="noopener">schema.sql</a> under "Team" into the <a href="' + SB + '/sql/new" target="_blank" rel="noopener">Supabase SQL editor</a> and press Run.</div>';
       if (gp) h += '<div class="banner warn"><b>Everything is paused.</b> Nothing posts for any model. ' + (owner() ? '<a href="#" data-go="run">Change</a>' : 'The owner turns it back on.') + '</div>';
       if (!owner()) list.forEach(m => { if (m.paused && m.active) h += '<div class="banner warn"><b>' + esc(m.name) + ': posting is paused.</b> The owner turns it back on.</div>'; });
-      list.forEach((m, i) => { if (sums[i].failed) h += '<div class="banner bad"><b>' + esc(m.name) + ': ' + sums[i].failed + ' post' + (sums[i].failed > 1 ? 's' : '') + ' failed.</b> ' + (IG[m.id] === false || (!IG[m.id] && m.id !== 'mara') ? 'Her Instagram login may be missing or expired. ' : '') + '<a href="#" data-go="review:failed:' + esc(m.id) + '">See why</a></div>'; });
+      list.forEach((m, i) => { if (sums[i].failed) h += '<div class="banner bad"><b>' + esc(m.name) + ': ' + sums[i].failed + ' post' + (sums[i].failed > 1 ? 's' : '') + ' failed.</b> ' + (!IG[m.id] ? 'Her Instagram login may be missing or expired. ' : '') + '<a href="#" data-go="review:failed:' + esc(m.id) + '">See why</a></div>'; });
       const lr = latestByFile(runs), bad = WORKFLOWS.filter(w => lr[w.file] && lr[w.file].status === 'completed' && lr[w.file].conclusion === 'failure');
       if (bad.length && owner()) h += '<div class="banner bad"><b>An automation failed:</b> ' + bad.map(w => esc(w.name)).join(', ') + '. <a href="#" data-go="run">Open Run</a></div>';
       h += '<div class="card"><div class="label" style="margin:0 0 8px">Needs you</div>' +
@@ -912,7 +912,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       const sums = await Promise.all(MODELS.map(m => count(mq(m.id) + 'status=in.(planned,generating,generated,ready,qa_failed,approved)&scheduled_at=gte.' + new Date().toISOString())));
       let h = '<div class="row" style="margin:0 0 14px"><button class="primary" data-go="add">+ Add a model</button></div><div class="cols2">';
       MODELS.forEach((m, i) => {
-        const ig = IG[m.id] || (m.id === 'mara' && IG[m.id] !== false);
+        const ig = !!IG[m.id];
         h += '<div class="card"><button class="mcard" data-go="model:' + esc(m.id) + '" style="border:0;padding:0;margin:0 0 10px">' + av(m) + '<span class="t"><b style="font-size:17px">' + esc(m.name) + '</b><span>' + esc([info[i].city, info[i].niche].filter(Boolean).join(' · ').slice(0, 80)) + '</span></span></button>' +
           '<div class="kv"><span>Instagram</span><b style="color:' + (ig ? 'var(--accent)' : 'var(--bad)') + '">' + (ig ? 'Connected' : 'Not connected') + '</b></div>' +
           '<div class="kv"><span>TikTok</span><b style="color:' + (TT[m.id] ? 'var(--accent)' : 'var(--muted)') + '">' + esc(ttLabel(m)) + '</b></div>' +
@@ -930,7 +930,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     const [id, k] = b.dataset.mset.split(':'), m = model(id);
     let v = k === 'paused' ? !m.paused : !m[k];
     if (k === 'autopilot' && v && !confirm('Turn on Autopilot for ' + m.name + '? Posts that pass every check will go out without your tap.')) return;
-    if (k === 'active' && v && !IG[id] && id !== 'mara' && !confirm(m.name + ' has no Instagram login saved yet. Switch her on anyway? Images will be made but nothing can post.')) return;
+    if (k === 'active' && v && !IG[id] && !confirm(m.name + ' has no Instagram login saved yet. Switch her on anyway? Images will be made but nothing can post.')) return;
     if (LEGACY && k === 'active') return toast('Run the database update first (see Setup).');
     try { await updateModel(id, { [k]: v }); toast('Saved'); render(); } catch (err) { toast('Failed: ' + String(err.message).slice(0, 80)); }
   });
@@ -949,10 +949,18 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
         'For 7 to 14 days, use it like a person: follow a few accounts in her niche, like and comment a little, post 2 or 3 photos by hand. No bots, no follow/unfollow, no bought followers. Do not have your models follow or like each other in bulk.',
         'Always log in from your own phone and home or mobile internet. No VPN.'] },
       { id: 'ig_api', title: 'Connect her Instagram to the pipeline', auto: c => !!IG[m.id] || c.published > 0, steps: [
-        'On your computer, open <b>Meta for Developers</b> (button below), sign in, and open your app (or <b>Create app</b> > use case <b>Manage messaging & content on Instagram</b>). One app can hold all your models.',
-        'In the app: <b>Instagram</b> > <b>API setup with Instagram login</b> > <b>Add account</b>, and log in as her. If asked, accept the tester invite in Instagram (Settings > Website permissions > Apps and websites).',
-        'Click <b>Generate token</b> next to her account. Copy the token and her Instagram user ID.',
-        'Paste both in the <b>Connect Instagram</b> box on this page. They are saved where only the pipeline can read them.'], links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
+        'Do this on your <b>laptop</b> (Meta\'s developer site is hard to use on a phone), on home internet, no VPN. About 15 minutes. Free.',
+        'Check first, in the Instagram app on your phone as her: Profile > ☰ > <b>Account type and tools</b>. It must say <b>Switch to personal account</b> (that means she is already a Creator). If it says <b>Switch to professional account</b>, tap it > <b>Creator</b> > pick a category (Blogger is fine) > skip the contact info.',
+        'Open <b>Meta for Developers</b> (button below) and log in with <b>your own</b> Facebook. If it asks, tap <b>Get started</b> and verify your phone or email (one time only).',
+        'If you already have an app for Instahoor, open it and jump to step 7. One app holds all your models.',
+        'Tap <b>Create app</b>. App name: <b>Instahoor Studio</b>. Contact email: yours. <b>Next</b>.',
+        'Use cases: tick <b>Manage messaging & content on Instagram</b>. <b>Next</b>. Business portfolio: <b>I don\'t want to connect a business portfolio yet</b>. <b>Next</b> through the rest, then <b>Create app</b> (re-enter your Facebook password if asked).',
+        'In the app: left menu <b>Use cases</b> > <b>Customize</b> next to Manage messaging & content on Instagram > <b>API setup with Instagram login</b>.',
+        'Under <b>1. Generate access tokens</b> tap <b>Add account</b>. An Instagram window opens: log in as <b>her</b> (' + (isMara ? 'Mara.Vance42' : 'her username') + '), then <b>Allow</b>. Leave the app in <b>Development</b> mode: never switch it to Live, it does not need App Review for your own accounts.',
+        'If it says she must be a tester: left menu <b>App roles</b> > <b>Roles</b> > <b>Add people</b> > <b>Instagram Tester</b> > type her username > <b>Add</b>. Then in the Instagram app as her: ☰ > <b>Website permissions</b> > <b>Apps and websites</b> > <b>Tester invites</b> > <b>Accept</b>. Go back and tap <b>Add account</b> again.',
+        'Her account now shows on the list. Tap <b>Generate token</b>, tick the box to agree, and tap <b>Copy</b>. (Webhooks: skip.)',
+        'Open this page on the laptop (or send the token to your phone in a note to yourself) and paste it in the <b>Connect Instagram</b> box, then tap <b>Check and save</b>. The hub checks it is really her account and fills in her user ID for you.',
+        'Done. The hub refreshes the token every Monday so it never runs out. If Instagram ever logs her out or you change her password, generate a new token the same way and paste it again.'], links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
       { id: 'tiktok', title: 'TikTok account (warm it up by hand)', steps: [
         'In the TikTok app: <b>Profile</b> > your name at the top > <b>Add account</b> > <b>Sign up</b>. Use her own email (for example a +' + esc(m.id) + ' Gmail alias), never another model\'s.',
         'Profile > <b>Edit profile</b>: her name, photo and bio from her profile (it says she is AI-generated).',
@@ -985,7 +993,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       const pub = await api('/rest/v1/posts?select=id,title,format,media_urls,ig_permalink,post_stats(*)&' + mq(id) + 'status=eq.published&scheduled_at=gte.' + since + '&order=scheduled_at.desc');
       const last = p => (p.post_stats || []).sort((a, b) => a.taken_at < b.taken_at ? -1 : 1).slice(-1)[0] || {};
       const sum = k => pub.reduce((t, p) => t + (last(p)[k] || 0), 0);
-      const ig = IG[id] || (id === 'mara' && IG[id] !== false);
+      const ig = !!IG[id];
       let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="models">All models</button></div><div class="cols2"><div>';
       h += '<div class="grid"><div class="tile"><b>' + pub.length + '</b><span>Posts, 30 days</span></div><div class="tile"><b>' + fmt(sum('reach')) + '</b><span>Reach, 30 days</span></div><div class="tile"><b>' + fmt(pub.length ? Math.round(sum('reach') / pub.length) : null) + '</b><span>Reach per post</span></div><div class="tile"><b>' + fmt(sum('saves') + sum('shares')) + '</b><span>Saves + shares</span></div></div>';
       h += '<div class="card"><h2>Switches</h2>' +
@@ -994,9 +1002,9 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
         '<div class="toggle"><div><b>Autopilot</b><div class="muted">Posts that pass every check go out without your tap. Sponsored or flagged posts still wait.</div></div><button class="switch' + (m.autopilot ? ' on' : '') + '" data-mset="' + esc(id) + ':autopilot" aria-label="Autopilot"></button></div>' +
         '<div class="toggle"><div><b>Face match needed</b><div class="muted">Out of 10. Higher is stricter.</div></div><input id="minq" type="number" inputmode="numeric" min="1" max="10" style="width:80px" value="' + esc(m.min_qa_score || 8) + '"></div></div>';
       h += '<div class="card"><h2>Connect Instagram</h2><p class="muted">Status: <b style="color:' + (ig ? 'var(--accent)' : 'var(--bad)') + '">' + (ig ? 'connected' : 'not connected') + '</b>. ' + (ig ? 'Paste a new token here when Meta gives you one.' : 'See step "Connect her Instagram" for where these come from.') + ' Saved where only the pipeline can read it; it never shows here again.</p>' +
-        '<label for="iguid">Instagram user ID</label><input id="iguid" inputmode="numeric" autocomplete="off" placeholder="1784…">' +
         '<label for="igtok">Access token</label><input id="igtok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="IG…">' +
-        '<div class="row"><button class="primary" id="saveig">Save login</button></div></div>';
+        '<div id="iguidbox" style="display:none"><label for="iguid">Instagram user ID (only if the check below cannot reach Instagram)</label><input id="iguid" inputmode="numeric" autocomplete="off" placeholder="1784…"></div>' +
+        '<p class="muted" id="igres"></p><div class="row"><button class="primary" id="saveig">Check and save</button></div></div>';
       h += ttCard(m);
       h += '</div><div><div class="card"><div class="wf"><h2>Setup</h2><span class="muted">' + done + ' of ' + S.length + '</span></div><div class="bar"><i style="width:' + Math.round(done / S.length * 100) + '%"></i></div>';
       S.forEach((st, i) => {
@@ -1012,10 +1020,29 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       ttCardWire(m);
       $('minq').onchange = async function () { try { await updateModel(id, { min_qa_score: Math.max(1, Math.min(10, +this.value || 8)) }); toast('Saved'); } catch (e) { toast('Failed'); } };
       $('saveig').onclick = async () => {
-        const uid = $('iguid').value.trim(), tok = $('igtok').value.trim();
-        if (!uid && !tok) return toast('Paste the user ID and token');
+        let uid = $('iguid').value.trim(); const tok = $('igtok').value.trim().replace(/\s+/g, ''), $r = $('igres');
+        if (!tok && !uid) return toast('Paste the token');
+        if (tok) {
+          // Read-only check with Instagram itself: whose token is this, and is it a professional account?
+          $r.textContent = 'Checking with Instagram…';
+          let me = null;
+          try {
+            const r = await fetch('https://graph.instagram.com/v24.0/me?fields=user_id,username,account_type,followers_count&access_token=' + encodeURIComponent(tok));
+            me = await r.json();
+          } catch (e) { me = null; }
+          if (me && me.error) { $r.innerHTML = '<b style="color:var(--bad)">Instagram did not accept this token.</b> ' + esc(String(me.error.message || '').slice(0, 140)) + ' Generate a new one and copy all of it.'; return; }
+          if (me && (me.user_id || me.id)) {
+            uid = String(me.user_id || me.id);
+            const pro = /BUSINESS|CREATOR/.test(me.account_type || '');
+            const ok = confirm('This token is for @' + (me.username || '?') + (me.account_type ? ' (' + me.account_type.toLowerCase().replace('media_', '') + ' account)' : '') + '.' + (pro ? '' : '\n\nWarning: it is not a professional account yet, so posting will fail until you switch her to Creator.') + '\n\nSave it as ' + m.name + '\'s Instagram?');
+            if (!ok) { $r.textContent = 'Not saved.'; return; }
+            $r.innerHTML = 'Instagram says: <b>@' + esc(me.username || '') + '</b>' + (me.followers_count != null ? ', ' + esc(me.followers_count) + ' followers' : '') + '.';
+          } else if (!uid) {
+            $('iguidbox').style.display = ''; $r.textContent = 'Could not reach Instagram from this browser. Paste her Instagram user ID too (it is next to her name on the Meta screen), then tap Check and save again.'; return;
+          }
+        }
         if (uid && !/^\d{5,}$/.test(uid)) return toast('The user ID is a long number');
-        try { await api('/rest/v1/rpc/set_ig_login', { method: 'POST', body: JSON.stringify({ p_persona: id, p_user_id: uid, p_token: tok }) }); IG[id] = true; toast('Saved'); render(); }
+        try { await api('/rest/v1/rpc/set_ig_login', { method: 'POST', body: JSON.stringify({ p_persona: id, p_user_id: uid || null, p_token: tok || null }) }); IG[id] = true; toast('Saved. ' + m.name + '\'s Instagram is connected'); render(); }
         catch (e) { toast(LEGACY ? 'Run the database update first.' : 'Failed: ' + String(e.message).slice(0, 80)); }
       };
       $app.querySelectorAll('[data-mark]').forEach(b => b.onclick = async () => {
