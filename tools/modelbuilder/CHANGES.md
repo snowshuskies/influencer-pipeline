@@ -1,6 +1,7 @@
-First version of the Instahoor Model Builder.
-- Build a model from code in Blender: face and body sliders, skin, eyes, hair, marks, outfit.
-- Click on her face map to place moles; they stay in the same spot in every photo.
-- Quick preview (4 shots) and the full 42-photo portfolio, on the laptop's graphics card.
-- Optional photo finish with Google's image model: shows the cost first and stops at that cap.
-- Installs and updates itself.
+1.1.0
+- New "Describe" tab: write her description (height, weight, cup size, hair, eyes, skin, outfit, heels) and the app sets her up. Free, works offline.
+- Much more realistic Blender model: weight, muscle, bust and firmness sliders, a natural stance, a fitted midi dress option, pumps with stiletto heels, real lip shape, soft eye make-up and lash line, darker hair roots.
+- Photo finish now uses her description, keeps her build, shoes and darker roots, and uses her first finished photo so every later shot is the same woman.
+
+1.0.1
+- Photo finish keeps the type and colour of her clothes but makes real fabric with clean hems (the test copied jagged hems from the render).

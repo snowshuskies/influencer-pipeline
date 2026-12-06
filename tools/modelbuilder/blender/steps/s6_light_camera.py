@@ -10,7 +10,7 @@ from mathutils import Vector
 
 # framing: distance m, lens mm, aim height relative to the eyes (m)
 FRAMING = {'eye': (0.35, 100, 0.0), 'head': (0.95, 85, -0.035), 'half': (1.7, 70, -0.20),
-           'full': (4.2, 50, -0.72)}
+           'full': (4.2, 50, -0.72), 'feet': (1.1, 70, -1.55)}
 
 
 def _shots():
@@ -40,7 +40,11 @@ def _shots():
 PORTFOLIO = _shots()          # 42 shots
 assert len(PORTFOLIO) == 42, len(PORTFOLIO)
 PREVIEW = [p for p in PORTFOLIO if p['name'] in ('head-turn+0', 'head-turn+35', 'half+20', 'full+0')]
-SHOTS = {p['name']: p for p in PORTFOLIO}
+# extra angles that are not part of the 42 (checks and hero shots)
+EXTRA = [{'name': 'feet+30', 'yaw': 30, 'pitch': 8, 'framing': 'feet', 'light': 'soft-studio'},
+         {'name': 'hero+20', 'yaw': 20, 'pitch': 2, 'framing': 'full', 'light': 'soft-studio'},
+         {'name': 'hero-window+20', 'yaw': 20, 'pitch': 2, 'framing': 'full', 'light': 'window'}]
+SHOTS = {p['name']: p for p in PORTFOLIO + EXTRA}
 
 
 def _area(name, loc, size, energy, color):

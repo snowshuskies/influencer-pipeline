@@ -38,6 +38,35 @@ def _mix(nt, fac, a, b, loc, blend='MIX'):
     return mx.outputs[2]
 
 
+def _soft_mask(path, blur):
+    """Loads a black/white UV mask and softens its edge (numpy box blur, no extra libraries)."""
+    import os
+    if not os.path.exists(path):
+        return None
+    src = bpy.data.images.load(path)
+    w, h = src.size
+    px = np.empty(w * h * 4, np.float32); src.pixels.foreach_get(px)
+    a = px.reshape(h, w, 4)[..., 0]
+    k = np.ones(blur) / blur
+    for _ in range(2):
+        a = np.apply_along_axis(lambda r: np.convolve(r, k, 'same'), 1, a)
+        a = np.apply_along_axis(lambda c: np.convolve(c, k, 'same'), 0, a)
+    img = bpy.data.images.new(os.path.basename(path) + '-soft', w, h)
+    out = np.repeat(a[..., None], 4, axis=2); out[..., 3] = 1
+    img.pixels.foreach_set(out.ravel().astype(np.float32))
+    img.colorspace_settings.name = 'Non-Color'
+    bpy.data.images.remove(src)
+    return img
+
+
+def _uv_mask(nt, img, loc):
+    uv = node(nt, 'ShaderNodeUVMap', (loc[0] - 200, loc[1])); uv.uv_map = 'UV'
+    t = nt.nodes.new('ShaderNodeTexImage'); t.location = loc; t.image = img
+    t.interpolation = 'Cubic'
+    link(nt, uv.outputs['UV'], t.inputs['Vector'])
+    return t.outputs['Color']
+
+
 def resolve_marks(spec, bvh, L):
     """Turn 'right side, 28 mm out, 35 mm down' into an exact 3D point on the skin."""
     ec = (L['eye_l'] + L['eye_r']) / 2
@@ -76,19 +105,59 @@ def build_skin(spec, obj, bvh, L):
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = s.get('blush', 0.3) * 0.5
         col = _mix(nt, f.outputs[0], col, (0.78, 0.42, 0.40), (-450, 200 - i * 120))
 
-    # lips
-    mouth, _ = surface_from_front(bvh, 0.0, ec[2] + spec['lips']['up_mm'] / 1000)
-    lips_map = node(nt, 'ShaderNodeMapping', (-1100, -500))
-    lips_map.inputs['Location'].default_value = (-mouth.x, -mouth.y, -mouth.z)
-    lips_map.inputs['Scale'].default_value = (1 / spec['lips']['half_width_mm'] * 1000, 1, 1 / spec['lips']['half_height_mm'] * 1000)
-    link(nt, co, lips_map.inputs['Vector'])
-    lips = node(nt, 'ShaderNodeVectorMath', (-900, -500)); lips.operation = 'LENGTH'
-    link(nt, lips_map.outputs[0], lips.inputs[0])
-    lr = node(nt, 'ShaderNodeMapRange', (-700, -500))
-    lr.inputs['From Min'].default_value = 0.75; lr.inputs['From Max'].default_value = 1.0
-    lr.inputs['To Min'].default_value = 1.0; lr.inputs['To Max'].default_value = 0.0
-    link(nt, lips.outputs['Value'], lr.inputs['Value'])
-    col = _mix(nt, lr.outputs['Result'], col, tuple(spec['lips']['rgb']), (-200, 0))
+    import os
+    tex = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'textures')
+    mk = spec.get('makeup', {})
+    # scalp under the hair takes the root colour, so partings never show bare skin
+    hs = spec.get('hair', {})
+    if hs:
+        sep = node(nt, 'ShaderNodeSeparateXYZ', (-1100, 700)); link(nt, co, sep.inputs[0])
+        top = node(nt, 'ShaderNodeMapRange', (-900, 700))
+        top.inputs['From Min'].default_value = ec[2] + 0.068; top.inputs['From Max'].default_value = ec[2] + 0.085
+        link(nt, sep.outputs['Z'], top.inputs['Value'])
+        back = node(nt, 'ShaderNodeMapRange', (-900, 550))
+        back.inputs['From Min'].default_value = ec[1] + 0.10; back.inputs['From Max'].default_value = ec[1] + 0.12
+        link(nt, sep.outputs['Y'], back.inputs['Value'])
+        hi = node(nt, 'ShaderNodeMapRange', (-900, 400))
+        hi.inputs['From Min'].default_value = ec[2] - 0.05; hi.inputs['From Max'].default_value = ec[2] - 0.03
+        link(nt, sep.outputs['Z'], hi.inputs['Value'])
+        bb = node(nt, 'ShaderNodeMath', (-700, 500)); bb.operation = 'MULTIPLY'
+        link(nt, back.outputs['Result'], bb.inputs[0]); link(nt, hi.outputs['Result'], bb.inputs[1])
+        sc_ = node(nt, 'ShaderNodeMath', (-550, 600)); sc_.operation = 'MAXIMUM'
+        link(nt, top.outputs['Result'], sc_.inputs[0]); link(nt, bb.outputs[0], sc_.inputs[1])
+        mel = hs.get('root_melanin', hs.get('color_melanin', 0.5))
+        root = (0.32 * (1 - mel) + 0.03, 0.22 * (1 - mel) + 0.02, 0.12 * (1 - mel) + 0.015)
+        col = _mix(nt, sc_.outputs[0], col, root, (-350, 600))
+
+    # lips: exact lip shape from the UV mask (falls back to an ellipse)
+    lip_img = _soft_mask(os.path.join(tex, 'mask_lips.png'), 9)
+    if lip_img:
+        lm = _uv_mask(nt, lip_img, (-700, -500))
+        lf = node(nt, 'ShaderNodeMath', (-450, -500)); lf.operation = 'MULTIPLY'
+        link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = 0.92
+        col = _mix(nt, lf.outputs[0], col, tuple(spec['lips']['rgb']), (-200, 0))
+    else:
+        mouth, _ = surface_from_front(bvh, 0.0, ec[2] + spec['lips']['up_mm'] / 1000)
+        lips_map = node(nt, 'ShaderNodeMapping', (-1100, -500))
+        lips_map.inputs['Location'].default_value = (-mouth.x, -mouth.y, -mouth.z)
+        lips_map.inputs['Scale'].default_value = (1 / spec['lips']['half_width_mm'] * 1000, 1, 1 / spec['lips']['half_height_mm'] * 1000)
+        link(nt, co, lips_map.inputs['Vector'])
+        lips = node(nt, 'ShaderNodeVectorMath', (-900, -500)); lips.operation = 'LENGTH'
+        link(nt, lips_map.outputs[0], lips.inputs[0])
+        lr = node(nt, 'ShaderNodeMapRange', (-700, -500))
+        lr.inputs['From Min'].default_value = 0.75; lr.inputs['From Max'].default_value = 1.0
+        lr.inputs['To Min'].default_value = 1.0; lr.inputs['To Max'].default_value = 0.0
+        link(nt, lips.outputs['Value'], lr.inputs['Value'])
+        col = _mix(nt, lr.outputs['Result'], col, tuple(spec['lips']['rgb']), (-200, 0))
+
+    # soft eye make-up on the lids (amount 0 = bare)
+    shadow = mk.get('eyeshadow', 0.0)
+    lid_img = _soft_mask(os.path.join(tex, 'mask_eyelids.png'), 15) if shadow else None
+    if lid_img:
+        em = _uv_mask(nt, lid_img, (-700, -700))
+        ef = node(nt, 'ShaderNodeMath', (-450, -700)); ef.operation = 'MULTIPLY'
+        link(nt, em, ef.inputs[0]); ef.inputs[1].default_value = shadow
+        col = _mix(nt, ef.outputs[0], col, tuple(mk.get('eyeshadow_rgb', [0.28, 0.2, 0.17])), (-100, -150))
 
     # freckles: tiny dots, only on nose + cheeks
     fr = spec['freckles']

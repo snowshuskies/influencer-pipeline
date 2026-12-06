@@ -2,6 +2,7 @@
 import numpy as np
 import bpy
 import bmesh
+from mathutils import Vector
 
 
 def build_top(spec, body, L):
@@ -70,3 +71,222 @@ def build_jeans(spec, body, L):
     nt.links.new(tw.outputs['Fac'], bump.inputs['Height']); nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     o.data.materials.clear(); o.data.materials.append(m)
     return o
+
+
+def _fabric(name, rgb, rough=0.75, sheen=0.5, scale=700):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*rgb, 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Sheen Weight'].default_value = sheen
+    b.inputs['Sheen Roughness'].default_value = 0.4
+    weave = nt.nodes.new('ShaderNodeTexWave'); weave.inputs['Scale'].default_value = scale
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.08
+    nt.links.new(weave.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def _cr(a, b):
+    return a[0] * b[1] - a[1] * b[0]
+
+
+def _convex_hull(p):
+    """Monotone-chain 2D convex hull (no scipy inside Blender)."""
+    p = p[np.lexsort((p[:, 1], p[:, 0]))]
+    def half(pts):
+        out = []
+        for q in pts:
+            while len(out) >= 2 and _cr(out[-1] - out[-2], q - out[-2]) <= 0:
+                out.pop()
+            out.append(q)
+        return out
+    lo, hi = half(p), half(p[::-1])
+    return np.array(lo[:-1] + hi[:-1])
+
+
+def _box(a, size, axis, wrap=False):
+    k = np.ones(size) / size
+    pad = size // 2
+    a = np.moveaxis(a, axis, 0)
+    ap = np.concatenate([a[-pad:], a, a[:pad]]) if wrap else np.concatenate([a[:1].repeat(pad, 0), a, a[-1:].repeat(pad, 0)])
+    out = np.stack([np.convolve(ap[:, j], k, 'valid') for j in range(a.shape[1])], 1)
+    return np.moveaxis(out, 0, axis)
+
+
+def _hull_ring(pts2, centre, n):
+    """Radius of the 2D convex hull of pts2 in n directions around centre."""
+    h = _convex_hull(pts2)
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    dirs = np.stack([np.cos(ang), np.sin(ang)], 1)
+    a, b = h - centre, np.roll(h, -1, axis=0) - centre
+    r = np.full(n, 0.0)
+    for i, d in enumerate(dirs):
+        # ray from centre along d against every hull edge
+        e = b - a
+        den = d[0] * e[:, 1] - d[1] * e[:, 0]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            t = (a[:, 0] * e[:, 1] - a[:, 1] * e[:, 0]) / den
+            u = (a[:, 0] * d[1] - a[:, 1] * d[0]) / den
+        ok = (t > 0) & (u >= -1e-9) & (u <= 1 + 1e-9)
+        r[i] = t[ok].max() if ok.any() else 0.0
+    return r
+
+
+def build_dress(spec, body, L, bvh):
+    """Fitted midi dress, lofted around her body slice by slice: clean lines, always fits.
+    Spaghetti straps are traced over the shoulders."""
+    o_spec = spec['outfit']
+    V = L['verts']; aw = L['arm_w']
+    J = L['joints']
+    top_z = J['joint-l-shoulder'][2] - 0.095 - o_spec.get('neckline_drop_m', 0.0)
+    hem_z = J['joint-l-knee'][2] - o_spec.get('hem_below_knee_m', 0.08)
+    torso = V[(aw < 0.15) & (L['foot_w'] < 0.1)]
+    n, step = 160, 0.008
+    zs = np.arange(hem_z, top_z + 1e-6, step)
+    cy = np.median(torso[(torso[:, 2] > top_z - 0.3) & (torso[:, 2] < top_z), 1])
+    centre = np.array([0.0, cy])
+    rings = []
+    for z in zs:
+        band = torso[np.abs(torso[:, 2] - z) < step * 1.5][:, :2]
+        rings.append(_hull_ring(band, centre, n))
+    R = np.array(rings)
+    # smooth up/down so the fabric skims rather than clings, a touch of ease
+    R = _box(np.maximum(_box(R, 7, 0), R), 5, 0) + 0.006
+    R = _box(R, 3, 1, wrap=True)
+    # skirt: straight from the hips down (pencil), slight flare at the hem
+    hip_i = int(np.argmax(R[: len(zs) // 2].mean(axis=1)))
+    for i in range(hip_i):
+        frac = (hip_i - i) / max(1, hip_i)
+        R[i] = np.maximum(R[i], R[hip_i] * (1 + 0.04 * frac ** 2))
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    # fabric lies flat over the tummy: from the hips up to the waist, the front can't bulge out
+    top_i = hip_i + int((len(zs) - hip_i) * 0.6)
+    for i in np.where(np.sin(ang) < -0.2)[0]:
+        col = R[hip_i:top_i, i]
+        if len(col) > 2:
+            w = int(np.argmin(col))
+            line = np.linspace(col[0], col[w], w + 1)
+            R[hip_i:hip_i + w + 1, i] = np.minimum(col[:w + 1], line)
+    verts, faces = [], []
+    for j, z in enumerate(zs):
+        for i in range(n):
+            verts.append((centre[0] + R[j, i] * np.cos(ang[i]), centre[1] + R[j, i] * np.sin(ang[i]), z))
+    for j in range(len(zs) - 1):
+        for i in range(n):
+            a, b = j * n + i, j * n + (i + 1) % n
+            faces.append((a, b, b + n, a + n))
+    me = bpy.data.meshes.new('dress'); me.from_pydata(verts, [], faces); me.update()
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new('dress', me); bpy.context.scene.collection.objects.link(o)
+    sol = o.modifiers.new('thickness', 'SOLIDIFY'); sol.thickness = 0.0025; sol.offset = 1.0
+    o.modifiers.new('smooth', 'SUBSURF').render_levels = 1
+    mat = _fabric('dress', o_spec.get('color_rgb', [0.25, 0.33, 0.48]), rough=0.6, sheen=0.6, scale=900)
+    o.data.materials.append(mat)
+
+    # spaghetti straps over each shoulder
+    for side in (1, -1):
+        x = side * 0.085
+        sh_z = J['joint-l-shoulder'][2]
+        cpts = []
+        for phi in np.linspace(0, np.pi, 40):
+            d = Vector((0, -np.cos(phi), np.sin(phi)))
+            start = Vector((x, cy, top_z)) + d * 0.6
+            loc, nor, _, _ = bvh.ray_cast(start, -d)
+            if loc is None:
+                continue
+            if loc.z < sh_z + 0.03:
+                cpts.append(loc + nor * 0.0025)
+        cpts = [p for p in cpts if p.z >= top_z - 0.01]
+        if len(cpts) < 3:
+            continue
+        cu = bpy.data.curves.new(f'strap{side}', 'CURVE'); cu.dimensions = '3D'
+        cu.bevel_depth = 0.0022; cu.bevel_resolution = 2
+        sp = cu.splines.new('POLY'); sp.points.add(len(cpts) - 1)
+        for k, p in enumerate(cpts):
+            sp.points[k].co = (*p, 1)
+        so = bpy.data.objects.new(f'strap{side}', cu); bpy.context.scene.collection.objects.link(so)
+        cu.materials.append(mat)
+    return o
+
+
+def _pump(V, fw, side, ank):
+    """Lofts a pump around one foot: closed toe box, heel counter, open over the instep."""
+    sel = (fw > 0.6) & (np.sign(V[:, 0]) == side) & (V[:, 2] < ank[2] - 0.02)
+    F = V[sel]
+    tip = F[F[:, 1].argmin()]
+    back = F[F[:, 1] > np.percentile(F[:, 1], 97)].mean(axis=0)
+    a = tip - back; length = np.linalg.norm(a); a /= length
+    up = np.array([0, 0, 1.0]) - a * a[2]; up /= np.linalg.norm(up)
+    sd = np.cross(a, up)
+    t = (F - back) @ a
+    loc2 = np.stack([(F - back) @ sd, (F - back) @ up], 1)
+    n, step = 56, 0.006
+    ts = np.arange(-0.004, length + 1e-6, step)
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    dirs = np.stack([np.cos(ang), np.sin(ang)], 1)
+    rings, centres = [], []
+    for tt in ts:
+        m = np.abs(t - tt) < step
+        if m.sum() < 4:
+            continue
+        P = loc2[m]; c = P.mean(axis=0)
+        rings.append(_hull_ring(P, c, n) + 0.0025); centres.append((tt, c))
+    R = _box(np.array(rings), 3, 0)
+    sole = loc2[:, 1].min()
+    verts, keep = [], []
+    for j, (tt, c) in enumerate(centres):
+        frac = tt / length
+        topline = 0.050 if frac < 0.15 else (0.030 if frac < 0.62 else 1.0)
+        for i in range(n):
+            p2 = c + dirs[i] * R[j, i]
+            verts.append(back + a * tt + sd * p2[0] + up * p2[1])
+            keep.append(p2[1] - sole < topline)
+    faces = []
+    for j in range(len(centres) - 1):
+        for i in range(n):
+            q = (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
+            if all(keep[k] for k in q):
+                faces.append(q)
+    # round toe cap
+    tipv = len(verts); verts.append(back + a * (centres[-1][0] + 0.006) + sd * centres[-1][1][0] + up * centres[-1][1][1])
+    last = (len(centres) - 1) * n
+    faces += [(last + i, last + (i + 1) % n, tipv) for i in range(n)]
+    # back of the heel: close the first ring
+    first = len(verts); verts.append(back + sd * centres[0][1][0] + up * centres[0][1][1] - a * 0.003)
+    faces += [((i + 1) % n, i, first) for i in range(n) if keep[i] and keep[(i + 1) % n]]
+    return verts, faces, back, a, up, sole
+
+
+def build_heels(spec, body, L):
+    """Closed-toe pumps (lofted around each foot) with stiletto heels."""
+    sh = spec.get('shoes', {})
+    if not sh.get('heel_cm'):
+        return None
+    J = L['joints']; fw = L['foot_w']; V = L['verts']
+    m = bpy.data.materials.new('patent'); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*sh.get('rgb', [0.03, 0.025, 0.025]), 1)
+    b.inputs['Roughness'].default_value = sh.get('roughness', 0.22)
+    b.inputs['Coat Weight'].default_value = 0.5
+    out = []
+    for side, s in (('l', 1), ('r', -1)):
+        verts, faces, back, a, up, sole = _pump(V, fw, s, J[f'joint-{side}-ankle'])
+        me = bpy.data.meshes.new(f'shoe-{side}'); me.from_pydata([tuple(v) for v in verts], [], faces); me.update()
+        for p in me.polygons:
+            p.use_smooth = True
+        o = bpy.data.objects.new(f'shoe-{side}', me); bpy.context.scene.collection.objects.link(o)
+        sol = o.modifiers.new('thickness', 'SOLIDIFY'); sol.thickness = 0.0025; sol.offset = 1.0
+        o.modifiers.new('smooth', 'SUBSURF').render_levels = 2
+        me.materials.append(m)
+        # stiletto under the heel
+        hp = back + up * (sole + 0.004) + a * 0.012
+        top = max(0.02, hp[2])
+        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.0045, radius2=0.010, depth=top,
+                                        location=(hp[0], hp[1], top / 2))
+        st = bpy.context.active_object; st.name = f'stiletto-{side}'
+        st.data.materials.append(m)
+        bpy.ops.object.shade_smooth()
+        out.append(o)
+    return out

@@ -1,8 +1,9 @@
 """STEP 1 - Body and face shape, built from numbers.
 
 Reads the free (CC0) MakeHuman base mesh and applies "morph targets"
-(e.g. nose 35% narrower) with the strengths written in the model spec.
-Same spec in = exactly the same face out, every time.
+(e.g. nose 35% narrower, C cup, 150 lb) with the strengths in the spec,
+then poses her (arms relaxed, feet set for heels). Same spec in = exactly
+the same woman out, every time.
 """
 import gzip, os
 import numpy as np
@@ -43,11 +44,43 @@ def _read_target(path):
     return np.array(idx, dtype=int), np.array(off, dtype=float).reshape(-1, 3)
 
 
+def macro_targets(body):
+    """Weight, muscle and bust as MakeHuman 'macro' sliders: -1 (min) .. 0 (average) .. +1 (max)."""
+    out = {}
+    def pair(val, lo, hi):
+        if val and val < 0:
+            out[lo] = -val
+        elif val and val > 0:
+            out[hi] = val
+    pair(body.get('weight', 0), 'macrodetails/universal-female-young-averagemuscle-minweight',
+         'macrodetails/universal-female-young-averagemuscle-maxweight')
+    pair(body.get('muscle', 0), 'macrodetails/universal-female-young-minmuscle-averageweight',
+         'macrodetails/universal-female-young-maxmuscle-averageweight')
+    pair(body.get('cup', 0), 'breast/female-young-averagemuscle-averageweight-mincup-averagefirmness',
+         'breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness')
+    pair(body.get('firmness', 0), 'breast/female-young-averagemuscle-averageweight-averagecup-minfirmness',
+         'breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness')
+    return out
+
+
+def _smooth(w):
+    w = np.clip(w, 0, 1)
+    return w * w * (3 - 2 * w)
+
+
+def _rotate(P, piv, axis, ang):
+    """Rotate points P about an axis through piv by per-point angle ang (Rodrigues)."""
+    k = axis / np.linalg.norm(axis)
+    r = P - piv
+    c, s = np.cos(ang)[:, None], np.sin(ang)[:, None]
+    return piv + r * c + np.cross(k, r) * s + np.outer(r @ k, k) * (1 - c)
+
+
 def build_body(spec, assets):
     v, faces, groups, uvs, fuv = _read_obj(os.path.join(assets, 'base.obj'))
-    # the base mesh is already a young adult woman; the spec only holds changes from it
     morphs = dict(spec.get('face', {}))
     morphs.update(spec['body'].get('shape', {}))
+    morphs.update(macro_targets(spec['body']))
     for name, w in morphs.items():
         path = os.path.join(assets, 'targets', name + '.target.gz')
         if not w or not os.path.exists(path):
@@ -55,66 +88,81 @@ def build_body(spec, assets):
         idx, off = _read_target(path)
         v[idx] += off * w
 
-    # landmarks from helper groups (eye joints) before we drop helpers
-    def centre(g):
-        ids = sorted({i for f in groups[g] for i in faces[f]})
-        return v[ids].mean(axis=0)
-    eyes_mh = {'l': centre('joint-l-eye'), 'r': centre('joint-r-eye')}
+    def ids_of(g):
+        return sorted({i for f in groups[g] for i in faces[f]})
 
-    body_faces = [faces[i] for i in groups['body']]
-    body_fuv = [fuv[i] for i in groups['body']]
-    used = sorted({i for f in body_faces for i in f})
-    remap = {o: n for n, o in enumerate(used)}
+    # every vertex (body and helper shapes) in Blender space: metres, Z up, standing on the floor
+    V = np.stack([v[:, 0], -v[:, 2], v[:, 1]], axis=1) * SCALE
+    body_ids = ids_of('body')
+    floor = V[body_ids, 2].min()
+    V[:, 2] -= floor
+    h = V[body_ids, 2].max()
+    V *= spec['body'].get('height_m', h) / h
+    centre = lambda g: V[ids_of(g)].mean(axis=0)
+    J = {g: centre(g) for g in groups if g.startswith('joint-')}
 
-    def to_blender(p):  # MakeHuman is Y-up; Blender is Z-up
-        p = np.asarray(p) * SCALE
-        return np.stack([p[..., 0], -p[..., 2], p[..., 1]], axis=-1)
-
-    bv = to_blender(v[used])
-    # stand on the floor, scale to requested height
-    h = bv[:, 2].max() - bv[:, 2].min()
-    k = spec['body'].get('height_m', h) / h
-    floor = bv[:, 2].min()
-    bv[:, 2] -= floor; bv *= k
-    fix = lambda p: (to_blender(p) - np.array([0, 0, floor])) * k
-
-    # relaxed pose: lower both arms from the default A-pose (smooth blend at the shoulder)
-    arm_w = np.zeros(len(bv))
+    # relaxed arms: lower both arms from the default A-pose (smooth blend at the shoulder)
+    arm_w = np.zeros(len(V))
     deg = spec['body'].get('arms_down_deg', 0)
     if deg:
         for side, sh, hd in ((1, 'joint-l-shoulder', 'joint-l-hand'), (-1, 'joint-r-shoulder', 'joint-r-hand')):
-            piv, hand = fix(centre(sh)), fix(centre(hd))
+            piv, hand = J[sh], J[hd]
             axis = (hand - piv) / np.linalg.norm(hand - piv)
-            rel = bv - piv
+            rel = V - piv
             t = rel @ axis
-            # 'inner' = how far a point sits from the arm's line toward the body's middle;
-            # the torso and legs are far inside, the arm, hand and fingers are not
             inward = np.array([-axis[2] * side, 0.0, axis[0] * side])
             inward *= np.sign(-side * inward[0]) or 1
             inward /= np.linalg.norm(inward)
             inner = (rel - np.outer(t, axis)) @ inward
             thr = 0.06 + 0.07 * np.clip((t - 0.15) / 0.2, 0, 1)
-            w = np.clip((t + 0.02) / 0.08, 0, 1) * (inner < thr) * (np.sign(bv[:, 0]) == side)
-            w = w * w * (3 - 2 * w)
-            th = -np.radians(deg) * side * w
-            x, z = rel[:, 0], rel[:, 2]
-            bv[:, 0] = piv[0] + x * np.cos(th) - z * np.sin(th)
-            bv[:, 2] = piv[2] + x * np.sin(th) + z * np.cos(th)
+            w = _smooth((t + 0.02) / 0.08) * (inner < thr) * (np.sign(V[:, 0]) == side)
+            V = _rotate(V, piv, np.array([0.0, 1.0, 0.0]), np.radians(deg) * side * w)
             arm_w = np.maximum(arm_w, w)
 
-    mesh = bpy.data.meshes.new(spec['model_id'] + '_body')
-    mesh.from_pydata(bv.tolist(), [], [[remap[i] for i in f] for f in body_faces])
-    uvl = mesh.uv_layers.new(name='UV')
-    loop_uv = [uvs[t] for f in body_fuv for t in f]
-    uvl.data.foreach_set('uv', np.array(loop_uv).ravel())
-    mesh.update()
-    for p in mesh.polygons:
-        p.use_smooth = True
-    obj = bpy.data.objects.new(spec['display_name'], mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    sub = obj.modifiers.new('smooth', 'SUBSURF')
-    sub.levels = 1; sub.render_levels = 2
+    # natural stance: bring the legs in from the wide default pose (rotate each leg at the hip)
+    legs = spec['body'].get('legs_in_deg', 4)
+    if legs:
+        for side, hip in ((1, 'joint-l-upper-leg'), (-1, 'joint-r-upper-leg')):
+            piv = J[hip]
+            w = _smooth((piv[2] - V[:, 2]) / 0.14) * (np.sign(V[:, 0]) == side) * (arm_w < 0.1)
+            V = _rotate(V, piv, np.array([0.0, 1.0, 0.0]), np.radians(legs) * side * w)
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
 
-    landmarks = {'eye_l': fix(eyes_mh['l']), 'eye_r': fix(eyes_mh['r']),
-                 'top': bv[bv[:, 2].argmax()], 'verts': bv, 'arm_w': arm_w}
+    # heels: point the feet (plantar flexion) around the ankle
+    heel_h = spec.get('shoes', {}).get('heel_cm', 0) / 100
+    foot_w = np.zeros(len(V))
+    if heel_h:
+        ang = np.radians(min(38, 12 + heel_h * 260))     # ~25 deg for 5 cm, ~35 deg for 9 cm
+        for side, ank in ((1, 'joint-l-ankle'), (-1, 'joint-r-ankle')):
+            a = J[ank]
+            near = (np.abs(V[:, 0] - a[0]) < 0.09) & (np.sign(V[:, 0]) == side)
+            w = _smooth((a[2] + 0.015 - V[:, 2]) / 0.04) * near
+            V = _rotate(V, a, np.array([1.0, 0.0, 0.0]), ang * w)   # toes down, heel up
+            foot_w = np.maximum(foot_w, w)
+        V[:, 2] -= V[body_ids, 2].min()      # toes back on the floor; the heel is now lifted
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
+
+    def make_mesh(name, group_names, smooth=True, subsurf=2):
+        fl = [i for g in group_names for i in groups[g]]
+        used = sorted({i for fi in fl for i in faces[fi]})
+        remap = {o: n for n, o in enumerate(used)}
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(V[used].tolist(), [], [[remap[i] for i in faces[fi]] for fi in fl])
+        if len(uvs):
+            uvl = me.uv_layers.new(name='UV')
+            uvl.data.foreach_set('uv', np.array([uvs[t] for fi in fl for t in fuv[fi]]).ravel())
+        me.update()
+        for p in me.polygons:
+            p.use_smooth = smooth
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        if subsurf:
+            m = ob.modifiers.new('smooth', 'SUBSURF'); m.levels = 1; m.render_levels = subsurf
+        return ob, np.array(used)
+
+    obj, used = make_mesh(spec['display_name'], ['body'])
+    landmarks = {'eye_l': J['joint-l-eye'], 'eye_r': J['joint-r-eye'], 'joints': J,
+                 'verts': V[used], 'arm_w': arm_w[used], 'foot_w': foot_w[used], 'heel_h': heel_h,
+                 'all_verts': V, 'groups': groups, 'faces': faces, 'make_mesh': make_mesh,
+                 'ids_of': ids_of, 'top': V[used][V[used][:, 2].argmax()]}
     return obj, landmarks

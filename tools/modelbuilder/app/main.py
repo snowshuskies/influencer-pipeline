@@ -24,6 +24,7 @@ class Api:
     def load_model(self, folder): return self._eng.load_model(folder)
     def create_model(self, name): return self._eng.create_model(name)
     def save_spec(self, spec): return self._eng.save_spec(spec)
+    def describe(self, spec, text): return self._eng.describe(spec, text)
     def undo(self, folder): return self._eng.undo(folder)
     def build(self, spec, mode, shots=''): return self._eng.build(spec, mode, shots)
     def cancel(self): return self._eng.cancel()
