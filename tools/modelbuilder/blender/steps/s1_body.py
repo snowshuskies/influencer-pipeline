@@ -77,6 +77,29 @@ def macro_targets(body):
     return out
 
 
+EXPRESSIONS = {   # friendly expression -> MakeHuman expression units (FACS-like), strength 0..1
+    'smile': {'mouth-corner-puller': 0.55, 'eye-left-slit': 0.22, 'eye-right-slit': 0.22, 'mouth-upward-retraction': 0.15},
+    'soft-smile': {'mouth-corner-puller': 0.3, 'eye-left-slit': 0.12, 'eye-right-slit': 0.12},
+    'lips-parted': {'mouth-parling': 0.35},
+    'brows-relaxed': {'eyebrows-left-down': 0.12, 'eyebrows-right-down': 0.12},
+}
+
+
+def expression_targets(spec):
+    """A touch of expression (a soft smile) - a fully neutral face is a big part of the 'doll' look."""
+    ex = spec.get('expression', {'soft-smile': 1.0})
+    eth = spec['body'].get('ethnicity') or {'caucasian': 1 / 3, 'african': 1 / 3, 'asian': 1 / 3}
+    tot = sum(eth.values()) or 1
+    out = {}
+    for name, amt in ex.items():
+        for unit, w in EXPRESSIONS.get(name, {}).items():
+            for race, rw in eth.items():
+                if rw:
+                    k = f'expression/units/{race}/{unit}'
+                    out[k] = out.get(k, 0) + amt * w * rw / tot
+    return out
+
+
 def _smooth(w):
     w = np.clip(w, 0, 1)
     return w * w * (3 - 2 * w)
@@ -95,6 +118,7 @@ def build_body(spec, assets):
     morphs = dict(spec.get('face', {}))
     morphs.update(spec['body'].get('shape', {}))
     morphs.update(macro_targets(spec['body']))
+    morphs.update(expression_targets(spec))
     for name, w in morphs.items():
         path = os.path.join(assets, 'targets', name + '.target.gz')
         if not w or not os.path.exists(path):
