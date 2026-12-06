@@ -1,3 +1,6 @@
+1.3.0
+- Real photographed skin: the model now wears free CC0 MakeHuman photo skin textures (downloaded once by the laptop sync to C:\Instahoor\Assets\skins01), matched to her skin tone, with the photo's own pores and creases. Picks a freckled skin when she has freckles. Falls back to the old skin if the pack is missing. Works offline.
+
 1.2.0
 - Much better starting point in Blender: a real female body with ideal proportions (the base was androgynous), a natural starting face, lips with real shape and gloss, natural eyes, hair that lies on the head and falls over the shoulders, relaxed arms, matte dress with seams, sleek pointed pumps, softer studio light.
 - All shape sliders up front: shoulders, bust (size, lift, spacing, shape), waist, hips, glutes, thighs, legs, plus more for lips, cheeks, jaw, nose and eyes. New heritage mix for face and body traits.
