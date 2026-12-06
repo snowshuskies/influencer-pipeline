@@ -1,0 +1,3 @@
+base.obj, target.json and targets/ come from the MakeHuman / MPFB2 project
+(https://github.com/makehumancommunity/mpfb2, src/mpfb/data).
+The MakeHuman base mesh and targets are released under CC0 1.0 (public domain dedication).

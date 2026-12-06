@@ -3,7 +3,8 @@
 #  2. keeps the laptop tools themselves up to date (this script, the Reel Maker and its .bat files),
 #  3. repairs its own schedule when a newer version needs it,
 #  4. makes the reels her posts are waiting for (Reel Maker), and the hub's Today page shows the laptop's check-in,
-#  5. pops up a Windows notice only when a person has to do something (at most twice a day per problem).
+#  5. installs and updates the Model Builder app (only while it is closed),
+#  6. pops up a Windows notice only when a person has to do something (at most twice a day per problem).
 # "Sync now.bat" runs the same thing right away, with a window. Free: no AI, no tokens.
 #
 # Light on data:
@@ -217,6 +218,29 @@ if ((Test-Path $inst) -and (Test-Path (Join-Path $Tools 'run-hidden.vbs'))) {
     else { Say 'Could not update the schedule; will try again next run' }
   }
 }
+
+# Model Builder app: installs itself and stays up to date (hidden, for this Windows user only, no admin).
+# Skips while the app is open (so a render is never interrupted) and waits for Wi-Fi when on a hotspot.
+function Update-ModelBuilder {
+  $dir = Join-Path $env:LOCALAPPDATA 'Programs\Instahoor Model Builder'
+  $have = if (Test-Path (Join-Path $dir 'version.txt')) { (Get-Content (Join-Path $dir 'version.txt') -Raw).Trim() } else { '' }
+  $rels = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=20" -Headers $H -TimeoutSec 30
+  $rel = $rels | Where-Object { $_.tag_name -like 'modelbuilder-v*' -and -not $_.draft -and -not $_.prerelease } | Select-Object -First 1
+  if (-not $rel) { return }
+  $want = $rel.tag_name -replace '^modelbuilder-v', ''
+  if ($have -and ([version]$have -ge [version]$want)) { return }
+  if (Get-Process -Name 'InstahoorModelBuilder' -ErrorAction SilentlyContinue) { Say "Model Builder $want is ready; it installs after the app is closed"; return }
+  $asset = $rel.assets | Where-Object { $_.name -like '*.exe' } | Select-Object -First 1
+  if (-not $asset) { return }
+  if ((Test-Metered) -and -not $Ask) { Say "Model Builder $want waits for Wi-Fi ($(MB $asset.size))"; return }
+  $exe = Join-Path $env:TEMP $asset.name
+  Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $exe -UseBasicParsing
+  $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+  Remove-Item $exe -Force -ErrorAction SilentlyContinue
+  if ($p.ExitCode -eq 0) { Say "Model Builder $(if ($have) { "updated $have ->" } else { 'installed:' }) $want" }
+  else { Say "Model Builder install failed (code $($p.ExitCode)); will try again next run" }
+}
+try { Update-ModelBuilder } catch { Say "Model Builder check skipped: $($_.Exception.Message)" }
 
 # Reels: make whatever her posts are waiting for (the Reel Maker also reports the check-in to the hub).
 if (-not $NoReels) {

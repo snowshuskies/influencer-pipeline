@@ -1,0 +1,132 @@
+"""STEP 6 - Lighting presets and the portfolio camera angles.
+
+The 42-photo portfolio is a list of camera positions and lights; every
+shot is rendered from the same 3D person, so the set is perfectly
+consistent.
+"""
+import math
+import bpy
+from mathutils import Vector
+
+# framing: distance m, lens mm, aim height relative to the eyes (m)
+FRAMING = {'eye': (0.35, 100, 0.0), 'head': (0.95, 85, -0.035), 'half': (1.7, 70, -0.20),
+           'full': (4.2, 50, -0.72)}
+
+
+def _shots():
+    s = []
+    add = lambda name, yaw, pitch, framing, light='soft-studio': s.append(
+        {'name': name, 'yaw': yaw, 'pitch': pitch, 'framing': framing, 'light': light})
+    for y in (-90, -60, -35, -15, 0, 15, 35, 60, 90):               # 9 head turns
+        add(f'head-turn{y:+d}', y, 0, 'head')
+    for y in (-35, 0, 35):                                          # 6 high / low
+        add(f'head-high{y:+d}', y, 22, 'head')
+        add(f'head-low{y:+d}', y, -12, 'head')
+    for y in (135, 180, -135):                                      # 3 back of head
+        add(f'head-back{y:+d}', y, 0, 'head')
+    for y in (-35, 0, 35):                                          # 3 window light
+        add(f'head-window{y:+d}', y, 0, 'head', 'window')
+    add('detail-eyes', 10, 0, 'eye')                                # 3 details
+    add('detail-eyes-left', 35, 0, 'eye')
+    add('detail-eyes-right', -35, 0, 'eye')
+    for y in (-45, -20, 0, 20, 45):                                 # 10 half body
+        add(f'half{y:+d}', y, 4, 'half')
+        add(f'half-window{y:+d}', y, 4, 'half', 'window')
+    for y in (0, 45, 90, 135, 180, -135, -90, -45):                 # 8 full body turnaround
+        add(f'full{y:+d}', y, 3, 'full')
+    return s
+
+
+PORTFOLIO = _shots()          # 42 shots
+assert len(PORTFOLIO) == 42, len(PORTFOLIO)
+PREVIEW = [p for p in PORTFOLIO if p['name'] in ('head-turn+0', 'head-turn+35', 'half+20', 'full+0')]
+SHOTS = {p['name']: p for p in PORTFOLIO}
+
+
+def _area(name, loc, size, energy, color):
+    sc = bpy.context.scene
+    L = bpy.data.lights.new(name, 'AREA'); L.shape = 'DISK'; L.size = size
+    L.energy = energy; L.color = color
+    o = bpy.data.objects.new(name, L); o.location = loc
+    sc.collection.objects.link(o)
+    d = Vector((0, 0, 1.5)) - Vector(loc)
+    o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    return o
+
+
+def studio():
+    """Builds both light presets once; set_light() switches between them per shot."""
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new('world'); sc.world = w; w.use_nodes = True
+    bg = w.node_tree.nodes['Background']
+    bg.inputs['Color'].default_value = (0.32, 0.30, 0.29, 1); bg.inputs['Strength'].default_value = 0.15
+    rigs = {
+        'soft-studio': [_area('key', (-1.0, -1.4, 2.1), 1.4, 70, (1.0, 0.95, 0.9)),
+                        _area('fill', (1.4, -1.0, 1.6), 1.8, 18, (0.92, 0.95, 1.0)),
+                        _area('rim', (0.6, 1.3, 2.0), 0.6, 45, (1.0, 0.93, 0.85))],
+        'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
+                   _area('bounce', (1.2, -1.2, 1.2), 2.0, 8, (1.0, 0.9, 0.85))],
+    }
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 2.0, 0))
+    wall = bpy.context.active_object; wall.name = 'backdrop'; wall.rotation_euler = (math.radians(90), 0, 0)
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 0, 0))
+    floor = bpy.context.active_object
+    m = bpy.data.materials.new('backdrop'); m.use_nodes = True
+    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.55, 0.50, 0.46, 1)
+    m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
+    for o in (wall, floor):
+        o.data.materials.append(m)
+    return rigs
+
+
+def set_light(rigs, name, yaw=0):
+    """Turns one preset on. Lights turn with the camera so every angle is lit the same way."""
+    for key, lights in rigs.items():
+        for o in lights:
+            o.hide_render = key != name
+    rot = math.radians(yaw)
+    for o in rigs[name]:
+        if 'home' not in o:
+            o['home'] = tuple(o.location)
+        x, y, z = o['home']
+        o.location = (x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot), z)
+        d = Vector((0, 0, 1.5)) - o.location
+        o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+
+
+def camera_for(shot, L):
+    dist, lens, drop = FRAMING[shot['framing']]
+    ec = (L['eye_l'] + L['eye_r']) / 2
+    target = Vector((ec[0], ec[1] + 0.05, ec[2] + drop))
+    y, p = math.radians(shot['yaw']), math.radians(shot['pitch'])
+    off = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
+    cam = bpy.data.cameras.new(shot['name']); cam.lens = lens
+    cam.dof.use_dof = shot['framing'] in ('eye', 'head')
+    cam.dof.aperture_fstop = 4.5
+    cam.dof.focus_distance = off.length - 0.06
+    o = bpy.data.objects.new('cam-' + shot['name'], cam); o.location = target + off
+    o.rotation_euler = (target - o.location).to_track_quat('-Z', 'Y').to_euler()
+    bpy.context.scene.collection.objects.link(o)
+    _backdrop_behind(off, ec)
+    return o
+
+
+def facemap_camera(L, width_m=0.30):
+    """Straight-on flat (orthographic) camera: each pixel maps to an exact mm on her face,
+    so the app can place a mole where you click."""
+    ec = (L['eye_l'] + L['eye_r']) / 2
+    cam = bpy.data.cameras.new('facemap'); cam.type = 'ORTHO'; cam.ortho_scale = width_m
+    o = bpy.data.objects.new('cam-facemap', cam)
+    o.location = (ec[0], ec[1] - 1.0, ec[2] - 0.03)
+    o.rotation_euler = (math.radians(90), 0, 0)
+    bpy.context.scene.collection.objects.link(o)
+    _backdrop_behind(Vector((0, -1, 0)), ec)
+    return o, {'width_mm': width_m * 1000, 'centre_up_mm': -30.0}
+
+
+def _backdrop_behind(off, ec):
+    wall = bpy.data.objects.get('backdrop')
+    if wall:
+        back = Vector((-off.x, -off.y, 0)).normalized() * 2.0
+        wall.location = (back.x, ec[1] + back.y, 0)
+        wall.rotation_euler = (math.radians(90), 0, math.atan2(-off.x, off.y) + math.pi)
