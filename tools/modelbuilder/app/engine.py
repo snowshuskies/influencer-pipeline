@@ -307,11 +307,11 @@ class Engine:
         marks = '; '.join(f"a small {m.get('kind', 'mole')} on her {m['side']} side, {m['out_mm']} mm from the middle of her face "
                           f"and {abs(m['up_mm'])} mm {'below' if m['up_mm'] < 0 else 'above'} her eyes" for m in spec.get('marks', []))
         return ("Image 1 is a 3D render of a fictional woman. Re-create it as a real, natural photograph taken with a good camera. "
-                "Keep EXACTLY: her face shape and features, eye colour, hair colour, length and parting, the clothes, the pose, "
+                "Keep EXACTLY: her face shape and features, eye colour, hair colour, length and parting, the type and colour of her clothes, the pose, "
                 "the camera angle and framing, the background and the lighting direction. "
                 f"Keep her identity marks exactly where they are: {marks or 'none'}. Do not add any other moles, tattoos or marks. "
                 "Make skin real (fine pores, subtle texture, natural tone variation, no plastic look), make hair real strands with "
-                "flyaways, natural eyes with catchlights and real lashes. Adult woman. No text, no watermark.")
+                "flyaways, natural eyes with catchlights and real lashes, real fabric with clean hems and natural folds. Adult woman. No text, no watermark.")
 
     def _finish_run(self, folder, names, cap, key):
         d = os.path.join(self.root(), folder, '3D model')
