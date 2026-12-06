@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instahoor Model Builder</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><span class="logo">◐</span><div><b>Model Builder</b><small id="ver">Instahoor</small></div></div>
+    <button class="primary wide" id="newBtn">+ New model</button>
+    <div class="label">Models</div>
+    <nav id="models" aria-label="Models"></nav>
+    <div class="side-foot">
+      <button class="ghost wide" id="openRoot">Open Portfolios folder</button>
+      <button class="ghost wide" id="settingsBtn">Settings</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <section id="empty" class="empty">
+      <div class="empty-card">
+        <h1>Build a model from code</h1>
+        <p>Pick a model on the left, or make a new one. You set her look with sliders, place her moles by clicking on her face, and the app does the rest: a quick preview, then her 42-photo portfolio, then an optional photo finish.</p>
+        <button class="primary" id="newBtn2">+ New model</button>
+      </div>
+    </section>
+
+    <section id="work" hidden>
+      <header class="top">
+        <div class="title">
+          <input id="name" aria-label="Model name" spellcheck="false">
+          <span id="saved" class="muted">Saved</span>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="undoBtn" title="Go back to the previous version of her settings">Undo</button>
+          <button class="ghost" id="folderBtn">Open folder</button>
+          <button id="previewBtn">Quick preview</button>
+          <button class="primary" id="portfolioBtn">Build 42-photo portfolio</button>
+          <button class="accent" id="finishBtn">Photo finish…</button>
+        </div>
+      </header>
+
+      <div class="cols">
+        <div class="editor">
+          <div class="tabs" role="tablist" id="tabs"></div>
+          <div class="panel" id="panel"></div>
+        </div>
+        <div class="viewer">
+          <div class="stage" id="stage">
+            <img id="big" alt="">
+            <div class="stage-empty" id="stageEmpty"><p>No pictures yet.</p><p class="muted">Press <b>Quick preview</b> to see her in about a minute.</p></div>
+            <div class="busy" id="busy" hidden>
+              <div class="busy-text" id="busyText">Starting…</div>
+              <div class="bar"><i id="barFill"></i></div>
+              <div class="busy-row"><span id="busyCount" class="muted"></span><button class="ghost small" id="cancelBtn">Stop</button></div>
+            </div>
+          </div>
+          <div class="strip-head">
+            <div class="seg" id="seg"></div>
+            <span class="muted small" id="stripInfo"></span>
+          </div>
+          <div class="strip" id="strip"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

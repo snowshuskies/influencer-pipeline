@@ -25,8 +25,9 @@ ONE-TIME SETUP (about 15 minutes, mostly downloading)
      A model-only song folder also works: C:\Instahoor\Portfolios\<Model>\Music
 
 EVERY DAY: nothing to do
-  At 9:15 AM and 9:15 PM (or when the laptop wakes up) it makes every photo reel her posts are waiting
-  for, uploads it and attaches it to the post. You then approve the post in the Model Hub as usual.
+  At 9 AM and 9 PM (and when the laptop wakes up) the laptop helper makes every photo reel her posts are
+  waiting for, uploads it and attaches it to the post. It also updates this Reel Maker by itself.
+  If something needs you (like signing in again), a Windows notice pops up and the hub's Today page says so. You then approve the post in the Model Hub as usual.
   A copy of each reel is kept in C:\Instahoor\Portfolios\<Model>\Reels.
   Want it now? Double-click "Make reels.bat".
   Just checking speed and quality? Double-click "Test reel.bat" (3 of Mara's photos, nothing uploaded).

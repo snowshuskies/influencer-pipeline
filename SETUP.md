@@ -47,7 +47,7 @@ Repo > **Settings > Secrets and variables > Actions > New repository secret**. A
 2. Switch it to a **Creator** account: Settings > Account type and tools > Switch to professional account.
 3. Go to https://developers.facebook.com/apps/ > **Create app** > use case **Manage messaging & content on Instagram**.
 4. In the app: **Instagram > API setup with Instagram login** > **Add account** and log in as her. (If asked, accept the tester invite in Instagram under Settings > Website permissions > Apps and websites.)
-5. Click **Generate token** for her account. Save it as `IG_ACCESS_TOKEN`. The same screen shows her Instagram user ID; save it as `IG_USER_ID`.
+5. Click **Generate token** for her account and paste it in the hub (Models > Mara > Connect Instagram > Check and save). The hub checks the token with Instagram and fills in her user ID. Keep the app in Development mode; no App Review is needed for your own accounts.
 6. Add both as repo secrets (step 5). The pipeline renews the token by itself every Monday.
 
 ## 9. TikTok (5 min, plus 30 min once for the TikTok app)

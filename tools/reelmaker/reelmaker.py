@@ -669,6 +669,30 @@ class Supabase:
         self._req("PATCH", f"/rest/v1/posts?id=eq.{post['id']}", fields, headers={"Prefer": "return=minimal"})
 
 
+def checkin(sb, **info):
+    """Tell the hub this laptop is alive: a tiny JSON file the hub's Today page reads. Never fails a run."""
+    tools = ROOT / "Tools"
+    body = {"checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    try:
+        st = json.loads((tools / "sync-state.json").read_text(encoding="utf-8-sig"))
+        body["tools_version"] = (st.get("commit") or "")[:7]
+    except (OSError, ValueError):
+        pass
+    try:
+        lines = (tools / "sync.log").read_text(encoding="utf-8", errors="replace").strip().splitlines()
+        body["last_sync"] = next((x for x in reversed(lines) if "Checked " in x), "")[:200]
+        body["problems"] = [x.strip() for x in (tools / "problems.txt").read_text(
+            encoding="utf-8", errors="replace").splitlines() if x.strip()] if (tools / "problems.txt").exists() else []
+    except OSError:
+        pass
+    body.update(info)
+    try:
+        sb._req("POST", "/storage/v1/object/media/_system/laptop.json", raw=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-cache"})
+    except Exception as e:  # noqa: BLE001  (a missed check-in only shows as "last seen" in the hub)
+        log(f"Could not check in with the hub ({e})")
+
+
 def download(url, dest):
     with urllib.request.urlopen(url, timeout=120) as r, open(dest, "wb") as f:
         shutil.copyfileobj(r, f)
@@ -684,8 +708,9 @@ def run_queue(cfg):
         log(f"Pipeline not reachable right now ({e}); will try again next time.")
         return 0
     if not posts:
-        log("No reels waiting for the laptop.")
-        return 0
+        checkin(sb, reels_waiting=0, reels_made=0)
+        return 0  # nothing to do: stay quiet (this runs twice a day)
+    checkin(sb, reels_waiting=len(posts), reels_made=0)
     made = 0
     for post in posts:
         model = post["persona"]
@@ -714,6 +739,7 @@ def run_queue(cfg):
             traceback.print_exc()
         finally:
             shutil.rmtree(dl, ignore_errors=True)
+    checkin(sb, reels_waiting=len(posts) - made, reels_made=made)
     return made
 
 
@@ -783,7 +809,8 @@ def main(argv):
         n += run_queue(cfg)
     if a.command in ("inbox", "auto"):
         n += run_inbox(cfg)
-    log(f"Done: {n} reel(s) made.")
+    if n or a.command != "auto":
+        log(f"Done: {n} reel(s) made.")
 
 
 if __name__ == "__main__":

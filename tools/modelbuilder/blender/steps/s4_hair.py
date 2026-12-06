@@ -1,0 +1,196 @@
+"""STEP 4 - Hair, eyebrows and lashes, grown strand by strand from code.
+
+Guide strands fall under gravity around the head; thousands of child
+strands clump around each guide. Same seed = the exact same hairstyle in
+every photo.
+"""
+import numpy as np
+import bpy
+from mathutils import Vector
+from util import surface_from_front
+
+
+def _hair_material(name, melanin, redness, rough=0.32):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    h = nt.nodes.new('ShaderNodeBsdfHairPrincipled')
+    h.parametrization = 'MELANIN'
+    h.inputs['Melanin'].default_value = melanin
+    h.inputs['Melanin Redness'].default_value = redness
+    h.inputs['Roughness'].default_value = rough
+    h.inputs['Radial Roughness'].default_value = 0.4
+    h.inputs['Coat'].default_value = 0.1
+    h.inputs['Random Color'].default_value = 0.12
+    h.inputs['Random Roughness'].default_value = 0.2
+    nt.links.new(h.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def _make_curves(name, strands, radius_root, radius_tip, mat):
+    """strands: array (n, k, 3) of points."""
+    n, k, _ = strands.shape
+    hc = bpy.data.hair_curves.new(name)
+    hc.add_curves([k] * n)
+    hc.attributes['position'].data.foreach_set('vector', strands.reshape(-1).astype(np.float32))
+    rad = hc.attributes.get('radius') or hc.attributes.new('radius', 'FLOAT', 'POINT')
+    t = np.tile(np.linspace(0, 1, k), n)
+    rad.data.foreach_set('value', (radius_root + (radius_tip - radius_root) * t).astype(np.float32))
+    hc.materials.append(mat)
+    o = bpy.data.objects.new(name, hc)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def _sample_triangles(verts, tris, weights, n, rng):
+    a, b, c = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1) * 0.5 * weights
+    pick = rng.choice(len(tris), size=n, p=area / area.sum())
+    u, v = rng.random(n), rng.random(n)
+    flip = u + v > 1; u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
+    p = a[pick] + (b[pick] - a[pick]) * u[:, None] + (c[pick] - a[pick]) * v[:, None]
+    nrm = np.cross(b[pick] - a[pick], c[pick] - a[pick])
+    nrm /= np.linalg.norm(nrm, axis=1)[:, None]
+    return p, nrm
+
+
+def build_hair(spec, body, L, seed=7):
+    hs = spec['hair']
+    rng = np.random.default_rng(seed)
+    ec = (L['eye_l'] + L['eye_r']) / 2
+    me = body.data
+    V = np.array([v.co[:] for v in me.vertices])
+    me.calc_loop_triangles()
+    T = np.array([t.vertices[:] for t in me.loop_triangles])
+
+    # --- scalp: where hair is allowed to grow (hairline follows the head shape)
+    cen = V[T].mean(axis=1)
+    rel = cen - ec
+    front = np.clip((rel[:, 1] - 0.02) / 0.13, 0, 1)            # 0 at forehead, 1 at back of head
+    hairline = 0.062 - front * 0.15                               # metres above eye level
+    ears = (np.abs(rel[:, 0]) > 0.068) & (rel[:, 2] < 0.025) & (rel[:, 1] < 0.03)
+    scalp = (rel[:, 2] > hairline) & (rel[:, 2] > -0.10) & ~ears & (rel[:, 2] < 0.2)
+    w = scalp.astype(float)
+
+    head_c = np.array([0.0, ec[1] + 0.085, ec[2] + 0.02])
+    head_r = np.array([0.083, 0.105, 0.115])
+
+    def push_out(p, extra):
+        q = (p - head_c) / (head_r + extra[:, None])
+        d = np.linalg.norm(q, axis=1)
+        inside = d < 1.0
+        p[inside] = head_c + (q[inside] / d[inside, None]) * (head_r + extra[inside, None])
+        # neck / shoulders: keep strands out of a soft cylinder around the neck
+        nc = np.array([0.0, ec[1] + 0.07])
+        below = p[:, 2] < ec[2] - 0.06
+        v2 = p[:, :2] - nc
+        rr = np.linalg.norm(v2, axis=1)
+        lim = 0.075 + extra
+        bad = below & (rr < lim)
+        p[bad, :2] = nc + v2[bad] / rr[bad, None] * lim[bad, None]
+        # keep the face clear: strands in front of the face are pushed out to the sides
+        rz = p[:, 2] - ec[2]
+        face = (rz > -0.14) & (rz < 0.05) & (p[:, 1] < ec[1] + 0.02)
+        half = 0.07 + extra
+        inface = face & (np.abs(p[:, 0]) < half)
+        p[inface, 0] = np.sign(p[inface, 0] + 1e-6) * half[inface]
+        return p
+
+    # --- guide strands
+    ng, k = 2500, 28
+    roots, nrm = _sample_triangles(V, T, w, ng, rng)
+    length = hs['length_m'] * (0.85 + 0.3 * rng.random(ng))
+    # short at the forehead (face-framing), longer at the back
+    seg = length / (k - 1)
+    extra = 0.003 + 0.012 * rng.random(ng) ** 1.5
+    d = nrm.copy()
+    part_x = {'center': 0.0, 'left': 0.028, 'right': -0.028}.get(hs.get('part', 'center'), 0.0)
+    if True:
+        side = np.sign(roots[:, 0] - ec[0] - part_x + 1e-6)
+        frontness = np.clip(1 - (roots[:, 1] - ec[1]) / 0.12, 0, 1)
+        d[:, 0] += side * (0.6 + 1.6 * frontness)
+        d[:, 1] += 1.3 * frontness
+    d[:, 2] -= 0.2
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    g = np.zeros((ng, k, 3)); g[:, 0] = roots
+    p = roots.copy()
+    for i in range(1, k):
+        d = d * 0.82 + np.array([0, 0, -1.0]) * 0.18
+        d[:, 1] += 0.02   # fall slightly behind the shoulders
+        d /= np.linalg.norm(d, axis=1)[:, None]
+        p = p + d * seg[:, None]
+        p = push_out(p, extra)
+        g[:, i] = p
+
+    # --- children clump around guides
+    nc_ = hs['count']
+    croots, _ = _sample_triangles(V, T, w, nc_, rng)
+    from mathutils.kdtree import KDTree
+    kd = KDTree(ng)
+    for i, r in enumerate(roots):
+        kd.insert(r, i)
+    kd.balance()
+    nearest = np.array([kd.find(c)[1] for c in croots])
+    off = croots - roots[nearest]
+    t = np.linspace(0, 1, k)[None, :, None]
+    clump = 1 - 0.75 * t ** 0.8
+    kids = g[nearest] + off[:, None, :] * clump
+    wave = hs.get('wave', 0.0)
+    if wave:
+        phase = rng.random(nc_)[:, None] * 6.28
+        kids[:, :, 0] += wave * np.sin(t[..., 0] * 14 + phase) * t[..., 0]
+        kids[:, :, 1] += wave * np.cos(t[..., 0] * 14 + phase) * t[..., 0]
+    kids += rng.normal(0, 0.0012, kids.shape) * t
+    # strays / flyaways
+    kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
+    mat = _hair_material('hair', hs['color_melanin'], hs['redness'])
+    return _make_curves('hair', kids, 0.00005, 0.00002, mat)
+
+
+def build_brows_lashes(spec, bvh, L, eyes, seed=11):
+    rng = np.random.default_rng(seed)
+    ec = (L['eye_l'] + L['eye_r']) / 2
+    bs = spec['brows']
+    strands = []
+    for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):
+        n = bs['count'] // 2
+        u = rng.random(n)                                  # 0 = inner end, 1 = tail
+        x = eye[0] + side * (-0.019 + 0.040 * u)
+        arch = 0.0055 * np.sin(np.clip(u, 0, 1) * np.pi * 0.85)
+        z = eye[2] + 0.0165 + arch + rng.normal(0, 0.0016 * (1.2 - u * 0.6), n) - 0.004 * u
+        for xi, zi, ui in zip(x, z, u):
+            loc, nor = surface_from_front(bvh, xi, zi)
+            if loc is None:
+                continue
+            dirv = Vector((side * (0.4 + ui), 0, 0.7 - ui * 0.9)).normalized()
+            dirv = (dirv - nor * dirv.dot(nor)).normalized()
+            ln = 0.006 + 0.003 * rng.random()
+            pts = [loc + nor * 0.0002 + (dirv * ln * f) + nor * (0.0006 * f) for f in np.linspace(0, 1, 5)]
+            strands.append([tuple(p) for p in pts])
+    brows = _make_curves('brows', np.array(strands), 0.00004, 0.00001,
+                         _hair_material('brows', bs['melanin'], spec['hair']['redness'] * 0.6, 0.4))
+
+    # lashes: find the upper lid edge by scanning down to where the eyeball shows
+    lash = []
+    eye_names = {e.name for e in eyes}
+    for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):
+        for a in np.linspace(-0.9, 0.9, 70):
+            x = eye[0] + a * 0.0115
+            edge = None
+            for zz in np.linspace(eye[2] + 0.012, eye[2] - 0.004, 60):
+                hit = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, -1, zz)), Vector((0, 1, 0)))
+                if hit[0] and hit[4].name in eye_names:
+                    edge = (hit[1], zz)
+                    break
+            if edge is None:
+                continue
+            for j in range(2):
+                p0 = Vector((x + rng.normal(0, 0.0003), edge[0].y - 0.0006, edge[1] + 0.0006))
+                ln = (0.0065 + 0.002 * rng.random()) * (1 - 0.5 * abs(a) ** 2)
+                out = Vector((side * a * 0.3, -1.0, -0.1)).normalized()
+                up = Vector((0, 0, 1))
+                pts = [p0 + out * ln * f + up * ln * (f ** 2) * 0.6 for f in np.linspace(0, 1, 5)]
+                lash.append([tuple(p) for p in pts])
+    lashes = _make_curves('lashes', np.array(lash), 0.00006, 0.00001,
+                          _hair_material('lashes', 1.0, 0.05, 0.5)) if lash else None
+    return brows, lashes

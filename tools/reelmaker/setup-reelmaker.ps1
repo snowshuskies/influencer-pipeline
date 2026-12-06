@@ -79,11 +79,18 @@ Write-Host "  ok: $engine"
 
 Step 6 'Folders and the twice-daily automatic run'
 New-Item -ItemType Directory -Force -Path "$Root\Music", "$Root\Reels\Inbox", "$Root\Reels\Done" | Out-Null
-$action  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Here\make-reels.ps1`" -Quiet"
-$trigger = @((New-ScheduledTaskTrigger -Daily -At 9:15am), (New-ScheduledTaskTrigger -Daily -At 9:15pm))
-$opts    = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-Register-ScheduledTask -TaskName 'Instahoor reels' -Action $action -Trigger $trigger -Settings $opts -Force | Out-Null
-Write-Host '  ok: reels are made at 9:15 AM and 9:15 PM (and when the laptop wakes up if it was off)'
+$helper = Join-Path (Split-Path -Parent $Here) 'install-sync.ps1'
+if (Test-Path $helper) {
+  # The laptop helper (Tools\instahoor-sync.ps1) makes the reels right after it syncs.
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $helper -Quiet
+  Write-Host '  ok: at 9 AM and 9 PM the laptop helper makes the reels her posts are waiting for (and catches up after the laptop was off)'
+} else {
+  $action  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Here\make-reels.ps1`" -Quiet"
+  $trigger = @((New-ScheduledTaskTrigger -Daily -At 9:15am), (New-ScheduledTaskTrigger -Daily -At 9:15pm))
+  $opts    = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+  Register-ScheduledTask -TaskName 'Instahoor reels' -Action $action -Trigger $trigger -Settings $opts -Force | Out-Null
+  Write-Host '  ok: reels are made at 9:15 AM and 9:15 PM (and when the laptop wakes up if it was off)'
+}
 
 Write-Host ""
 Write-Host "All set." -ForegroundColor Green

@@ -1,0 +1,87 @@
+name: Model Builder app (Windows)
+# Builds the installable Windows app from tools/modelbuilder. Free (public repo).
+# Every change: builds and tests it, and keeps the installer as a download on the run.
+# On main: publishes it as release "modelbuilder-v<VERSION>"; the laptop helper and the app itself install it from there.
+on:
+  push:
+    paths: ['tools/modelbuilder/**', '.github/workflows/modelbuilder.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: {run: {shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install packaging tools
+        run: python -m pip install --upgrade pip; pip install pywebview==5.4 pyinstaller==6.16.0 pillow
+      - name: Unit tests
+        working-directory: tools/modelbuilder
+        run: python -m unittest discover -s tests -v
+      - name: Package the app
+        working-directory: tools/modelbuilder
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name InstahoorModelBuilder --icon packaging/icon.ico `
+            --paths app --add-data "app/ui;ui" --add-data "blender;blender" --add-data "app/VERSION;." `
+            --collect-all webview app/main.py
+      - name: The packaged app starts and finds its files
+        working-directory: tools/modelbuilder
+        run: |
+          $p = Start-Process dist/InstahoorModelBuilder/InstahoorModelBuilder.exe -ArgumentList '--selftest', "$PWD/selftest.json" -Wait -PassThru
+          Get-Content selftest.json
+          $r = Get-Content selftest.json | ConvertFrom-Json
+          if (-not $r.ui -or -not $r.blender_dir -or $r.sliders -lt 100 -or $r.targets -lt 20) { throw 'self-test failed' }
+      - name: Make the installer
+        working-directory: tools/modelbuilder
+        run: |
+          $v = (Get-Content app/VERSION -Raw).Trim()
+          choco install innosetup -y --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyVersion=$v" packaging/ModelBuilder.iss
+          if ($LASTEXITCODE) { throw 'installer build failed' }
+          "VERSION=$v" >> $env:GITHUB_ENV
+      - name: Installer installs silently, like the laptop helper does it
+        working-directory: tools/modelbuilder
+        run: |
+          $p = Start-Process "dist/InstahoorModelBuilder-Setup-$env:VERSION.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "install exit $($p.ExitCode)" }
+          $dir = "$env:LOCALAPPDATA\Programs\Instahoor Model Builder"
+          if (-not (Test-Path "$dir\InstahoorModelBuilder.exe")) { throw 'not installed' }
+          Get-Content "$dir\version.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InstahoorModelBuilder-Setup-${{ env.VERSION }}
+          path: tools/modelbuilder/dist/InstahoorModelBuilder-Setup-*.exe
+      - name: Publish release (main only, once per version)
+        if: github.ref == 'refs/heads/main'
+        env: {GH_TOKEN: '${{ github.token }}'}
+        working-directory: tools/modelbuilder
+        run: |
+          $tag = "modelbuilder-v$env:VERSION"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { "Release $tag already exists: raise app/VERSION to publish a new one."; exit 0 }
+          $notes = if (Test-Path CHANGES.md) { Get-Content CHANGES.md -Raw } else { "Model Builder $env:VERSION" }
+          gh release create $tag "dist/InstahoorModelBuilder-Setup-$env:VERSION.exe" --title "Model Builder $env:VERSION" --notes $notes --target $env:GITHUB_SHA
+
+  blender:
+    # Builds a real model with real Blender on Windows (no graphics card on the build machine, so it uses the processor).
+    runs-on: windows-latest
+    defaults: {run: {shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: choco install blender -y --no-progress | Out-Null
+      - name: Face map and two preview shots
+        working-directory: tools/modelbuilder
+        run: |
+          $b = (Get-ChildItem "$env:ProgramFiles\Blender Foundation\*\blender.exe" | Select-Object -Last 1).FullName
+          & $b --version | Select-Object -First 1
+          & $b --background --factory-startup --python blender/build_model.py -- --spec blender/example_spec.json --out "$env:RUNNER_TEMP\mb" --mode facemap 2>&1 | Select-String 'MB:'
+          & $b --background --factory-startup --python blender/build_model.py -- --spec blender/example_spec.json --out "$env:RUNNER_TEMP\mb" --mode preview --shots head-turn+0,full+0 2>&1 | Select-String 'MB:'
+          foreach ($f in 'facemap.jpg', 'preview\head-turn+0.jpg', 'preview\full+0.jpg', 'marks.json') { if (-not (Test-Path "$env:RUNNER_TEMP\mb\$f")) { throw "missing $f" } }
+      - uses: actions/upload-artifact@v4
+        with: {name: blender-test-renders, path: '${{ runner.temp }}/mb'}

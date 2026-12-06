@@ -1,8 +1,7 @@
 @echo off
-rem Double-click to pull the newest model kits from GitHub right now.
-echo Checking GitHub for new or updated models...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Instahoor\Tools\instahoor-sync.ps1"
+rem Double-click to run the laptop helper right now: newest model files and tools from GitHub (only new or
+rem changed files download), then any reels her posts are waiting for. It also runs by itself at 9 AM and 9 PM.
+echo Checking GitHub for new or changed files...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Instahoor\Tools\instahoor-sync.ps1" -Ask
 echo.
-echo Last lines of the log:
-powershell.exe -NoProfile -Command "if (Test-Path 'C:\Instahoor\Tools\sync.log') { Get-Content 'C:\Instahoor\Tools\sync.log' -Tail 5 } else { 'Nothing new yet.' }"
 pause
