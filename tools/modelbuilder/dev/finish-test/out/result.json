@@ -1,0 +1,19 @@
+{
+  "calls": 3,
+  "worst_case_usd": 0.3,
+  "list_price_usd": 0.151,
+  "log": [
+    {
+      "shot": "front",
+      "ok": true
+    },
+    {
+      "shot": "three-quarter",
+      "ok": true
+    },
+    {
+      "shot": "half-body",
+      "ok": true
+    }
+  ]
+}
