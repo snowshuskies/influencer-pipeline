@@ -160,6 +160,14 @@ def build_dress(spec, body, L, bvh):
         frac = (hip_i - i) / max(1, hip_i)
         R[i] = np.maximum(R[i], R[hip_i] * (1 + 0.04 * frac ** 2))
     ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    # fabric lies flat over the tummy: from the hips up to the waist, the front can't bulge out
+    top_i = hip_i + int((len(zs) - hip_i) * 0.6)
+    for i in np.where(np.sin(ang) < -0.2)[0]:
+        col = R[hip_i:top_i, i]
+        if len(col) > 2:
+            w = int(np.argmin(col))
+            line = np.linspace(col[0], col[w], w + 1)
+            R[hip_i:hip_i + w + 1, i] = np.minimum(col[:w + 1], line)
     verts, faces = [], []
     for j, z in enumerate(zs):
         for i in range(n):

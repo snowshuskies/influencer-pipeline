@@ -81,3 +81,37 @@ class EngineTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DescribeTest(unittest.TestCase):
+    def test_docs_example(self):
+        import describe
+        ch, notes = describe.parse('5\'10" blonde with blue eyes, 150 lbs, c cup breasts in heels')
+        self.assertAlmostEqual(ch['body.height_m'], 1.778, places=2)
+        self.assertAlmostEqual(ch['body.weight'], 0.0, delta=0.05)      # 150 lb at 5'10" is an average build
+        self.assertEqual(ch['body.cup'], describe.CUPS['c'])
+        self.assertLess(ch['hair.color_melanin'], 0.3)
+        self.assertEqual(ch['eyes.iris_rgb'], describe.EYES['blue'])
+        self.assertGreater(ch['shoes.heel_cm'], 5)
+        self.assertEqual(len(notes), 6, notes)
+
+    def test_metric_and_words(self):
+        import describe
+        ch, _ = describe.parse('172 cm, 60 kg, brown hair, green eyes, olive skin, freckles, side part, red dress, flats')
+        self.assertEqual(ch['body.height_m'], 1.72)
+        self.assertLess(ch['body.weight'], 0)
+        self.assertGreater(ch['hair.color_melanin'], 0.7)
+        self.assertEqual(ch['eyes.iris_rgb'], describe.EYES['green'])
+        self.assertEqual(ch['outfit.style'], 'dress')
+        self.assertEqual(ch['outfit.color_rgb'], describe.COLOURS['red'])
+        self.assertEqual(ch['shoes.heel_cm'], 0)
+        self.assertEqual(ch['hair.part'], 'left')
+
+    def test_apply_keeps_old_models_working(self):
+        import engine
+        spec = json.load(open(os.path.join(engine.BLENDER_DIR, 'example_spec.json')))
+        r = engine.Engine(notify=lambda *a: None).describe(spec, 'tall, blonde hair with dark roots, in heels')
+        s = r['spec']
+        self.assertEqual(s['description'], 'tall, blonde hair with dark roots, in heels')
+        self.assertGreater(s['hair']['root_melanin'], s['hair']['color_melanin'])
+        self.assertIn('cup', s['body'])

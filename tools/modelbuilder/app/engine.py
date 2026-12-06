@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 import catalog
 import secrets_store
+import describe
 
 VERSION = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'VERSION')).read().strip() \
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'VERSION')) else 'dev'
@@ -153,7 +154,7 @@ class Engine:
 
     def load_model(self, folder):
         p = os.path.join(self.root(), folder, '3D model', 'model_spec.json')
-        s = json.load(open(p, encoding='utf-8'))
+        s = with_defaults(json.load(open(p, encoding='utf-8')))
         self.settings['last_model'] = folder
         self.save_settings({})
         return {'spec': s, 'images': self.images(folder)}
@@ -166,6 +167,12 @@ class Engine:
         s = self.new_spec(name)
         self.save_spec(s)
         return {'ok': True, 'folder': folder, **self.load_model(folder)}
+
+    def describe(self, spec, text):
+        """'5'10\" blonde, blue eyes, 150 lb, C cup, in heels' -> her settings (local, free)."""
+        spec = with_defaults(spec)
+        notes = describe.apply(spec, text)
+        return {'spec': spec, 'notes': notes}
 
     def save_spec(self, spec):
         spec['updated'] = now()
@@ -306,12 +313,17 @@ class Engine:
     def _finish_prompt(self, spec):
         marks = '; '.join(f"a small {m.get('kind', 'mole')} on her {m['side']} side, {m['out_mm']} mm from the middle of her face "
                           f"and {abs(m['up_mm'])} mm {'below' if m['up_mm'] < 0 else 'above'} her eyes" for m in spec.get('marks', []))
-        return ("Image 1 is a 3D render of a fictional woman. Re-create it as a real, natural photograph taken with a good camera. "
-                "Keep EXACTLY: her face shape and features, eye colour, hair colour, length and parting, the type and colour of her clothes, the pose, "
-                "the camera angle and framing, the background and the lighting direction. "
+        who = f"She is: {spec['description']}. " if spec.get('description') else ''
+        return ("Image 1 is a 3D render of a fictional woman. Turn it into a real photograph of the same woman, taken with a "
+                f"full-frame camera. {who}"
+                "Keep exactly from the render: her face shape and proportions, eye colour, hair colour (including any darker roots), "
+                "length and parting, her body proportions and build, the type and colour of her clothes and shoes, the camera angle "
+                "and framing, and the lighting direction. "
                 f"Keep her identity marks exactly where they are: {marks or 'none'}. Do not add any other moles, tattoos or marks. "
-                "Make skin real (fine pores, subtle texture, natural tone variation, no plastic look), make hair real strands with "
-                "flyaways, natural eyes with catchlights and real lashes, real fabric with clean hems and natural folds. Adult woman. No text, no watermark.")
+                "Make it a real photo: real skin with fine pores and natural tone variation (no plastic or CGI look), soft natural "
+                "make-up, real hair strands with a few flyaways, natural eyes with catchlights and real lashes, real fabric with clean "
+                "hems and natural folds, natural relaxed hands. A relaxed, confident expression. Professional photo studio. "
+                "Adult woman, tasteful. No text, no watermark.")
 
     def _finish_run(self, folder, names, cap, key):
         d = os.path.join(self.root(), folder, '3D model')
@@ -320,6 +332,7 @@ class Engine:
         spent, done = 0.0, 0
         prompt = self._finish_prompt(spec)
         board = self._board(folder)
+        first = None
         self.notify('progress', {'done': 0, 'total': len(names), 'mode': 'finish'})
         try:
             for name in names:
@@ -331,14 +344,16 @@ class Engine:
                 src = os.path.join(d, 'renders', name + '.jpg')
                 if not os.path.exists(src):
                     src = os.path.join(d, 'preview', name + '.jpg')
-                refs = [open(src, 'rb').read()] + ([open(board, 'rb').read()] if board else [])
+                ident = board or first
+                refs = [open(src, 'rb').read()] + ([open(ident, 'rb').read()] if ident else [])
                 self.notify('stage', {'text': f'Photo finish: {name}'})
                 img = gemini_image(key, self.settings['image_model'], prompt + (
-                    ' Image 2 is her approved character board: match that face.' if board else ''), refs)
+                    ' Image 2 is a real photo of this same woman: match her face, eyes, hair and marks to it exactly.' if ident else ''), refs)
                 spent += FINISH_PRICE
                 self._log_cost(folder, 'photo finish', FINISH_PRICE, shot=name, model=self.settings['image_model'])
                 path = os.path.join(d, 'finished', name + '.jpg')
                 open(path, 'wb').write(img)
+                first = first or path   # the first finished photo keeps every later one the same woman
                 done += 1
                 self.notify('shot', {'done': done, 'total': len(names), 'name': name, 'mode': 'finish',
                                      'url': self._data_url(path, 520), 'path': path, 'eta': 0})
@@ -390,6 +405,22 @@ class Engine:
         urllib.request.urlretrieve(url, dst)
         subprocess.Popen([dst, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RELAUNCH=1'])
         return {'ok': True, 'quit': True}
+
+
+DEFAULTS = {'body': {'weight': 0.0, 'muscle': 0.0, 'cup': 0.0, 'firmness': 0.0, 'legs_in_deg': 4, 'arms_down_deg': 38},
+            'shoes': {'heel_cm': 0, 'rgb': [0.03, 0.025, 0.025]},
+            'outfit': {'style': 'tee-jeans'},
+            'makeup': {'eyeshadow': 0.25, 'eyeshadow_rgb': [0.3, 0.22, 0.19], 'lash_line': 0.5}}
+
+
+def with_defaults(spec):
+    """Fills settings added in later versions, so older models still open."""
+    for k, d in DEFAULTS.items():
+        spec.setdefault(k, {})
+        for kk, v in d.items():
+            spec[k].setdefault(kk, v)
+    spec.setdefault('description', '')
+    return spec
 
 
 def latest_release():

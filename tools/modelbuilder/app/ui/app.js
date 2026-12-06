@@ -3,9 +3,9 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api = () => window.pywebview.api;
 const S = {status:null, sliders:[], models:[], folder:'', spec:null, images:{}, view:'preview', big:'', sel:new Set(),
-           tab:'Face', busy:false, markSel:-1, filter:''};
+           tab:'Describe', busy:false, markSel:-1, filter:''};
 
-const TABS = ['Face', 'Body', 'Skin and eyes', 'Hair', 'Marks', 'Outfit'];
+const TABS = ['Describe', 'Face', 'Body', 'Skin and eyes', 'Hair', 'Marks', 'Outfit'];
 const FACE_GROUPS = ['Face shape', 'Eyes and brows', 'Nose', 'Mouth and lips', 'Cheeks, jaw and chin'];
 const SKIN = [['Very fair','#f3d3c3'],['Fair','#e9bfa7'],['Light','#d9a789'],['Medium','#c08a68'],['Olive','#a9774f'],['Tan','#8d5d3d'],['Deep','#5e3b26'],['Very deep','#3d2518']];
 const EYES = [['Green','#5b8a6a'],['Hazel','#8a6d3b'],['Brown','#5a3a22'],['Dark brown','#2e1d12'],['Blue','#4f7bb0'],['Grey','#7d8a94']];
@@ -45,7 +45,7 @@ $('#models').addEventListener('click', e => { const b = e.target.closest('.m'); 
 
 async function openModel(folder) {
   const r = await api().load_model(folder);
-  S.folder = folder; S.spec = r.spec; S.images = r.images; S.sel.clear(); S.markSel = -1;
+  S.folder = folder; S.spec = r.spec; S.images = r.images; S.sel.clear(); S.markSel = -1; S.notes = null;
   S.view = S.images.renders.length ? 'renders' : 'preview';
   $('#empty').hidden = true; $('#work').hidden = false;
   $('#name').value = S.spec.display_name;
@@ -88,7 +88,7 @@ function num(label, path, min, max, step, unit, hint) {
   const val = get(path);
   return `<div class="row"><label>${label}</label><input type="range" data-p="${path}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${fmt(val, unit)}</output></div>${hint ? `<p class="hint">${hint}</p>` : ''}`;
 }
-const fmt = (v, u) => u === 'wave' ? Math.round(v / 0.012 * 100) + '%' : u === 'cm' ? Math.round(v * 100) + ' cm' : u === '%' ? Math.round(v * 100) + '%' : u === '°' ? Math.round(v) + '°' : (+v).toFixed(2);
+const fmt = (v, u) => u === '±' ? (v > 0 ? '+' : '') + Math.round(v * 100) : u === 'n' ? (+v).toFixed(1) + ' cm' : u === 'wave' ? Math.round(v / 0.012 * 100) + '%' : u === 'cm' ? Math.round(v * 100) + ' cm' : u === '%' ? Math.round(v * 100) + '%' : u === '°' ? Math.round(v) + '°' : (+v).toFixed(2);
 function get(path) { return path.split('.').reduce((o, k) => o == null ? undefined : o[k], S.spec); }
 function set(path, val) { const ks = path.split('.'); let o = S.spec; ks.slice(0, -1).forEach(k => o = o[k] ??= {}); o[ks.at(-1)] = val; }
 function swatches(list, path, isHair) {
@@ -101,28 +101,44 @@ function swatches(list, path, isHair) {
 
 function renderPanel() {
   const p = $('#panel'), t = S.tab;
-  if (t === 'Face') {
+  if (t === 'Describe') {
+    p.innerHTML = `<p class="hint">Describe her in your own words. The app sets her height, build, bust, hair, eyes, skin, outfit and shoes from it. Free, and nothing leaves this computer.</p>
+      <textarea id="desc" rows="5" placeholder="e.g. 5'10&quot; blonde with darker roots, blue eyes, 150 lbs, C cup, long straight hair, side part, navy dress, in heels">${esc(get('description') || '')}</textarea>
+      <div class="inline"><button class="primary" data-act="describe">Apply description</button><span class="muted small">Then press Quick preview.</span></div>
+      <div id="understood">${S.notes ? `<p class="hint">Understood:</p><ul class="notes">${S.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>
+      <p class="hint">Fine-tune anything afterwards in the other tabs. Her face is unique to her: shape it in the Face tab.</p>`;
+  } else if (t === 'Face') {
     p.innerHTML = `<p class="hint">0 is her starting face. Move a slider, then press Quick preview to see it.</p>${groups(FACE_GROUPS, true)}
       <input class="search" id="find" placeholder="Find any other shape (e.g. ear, temple)…" value="${esc(S.filter)}">
       <div id="more"></div>`;
     renderMore();
   } else if (t === 'Body') {
-    p.innerHTML = num('Height', 'body.height_m', 1.5, 1.85, 0.01, 'cm') + num('Arms lowered', 'body.arms_down_deg', 0, 50, 1, '°', 'How far her arms come down from the default pose.') + groups(['Body'], true);
+    p.innerHTML = num('Height', 'body.height_m', 1.45, 1.95, 0.01, 'cm') + num('Weight', 'body.weight', -1, 1, 0.05, '±', 'Middle is average for her height.')
+      + num('Muscle tone', 'body.muscle', -1, 1, 0.05, '±') + num('Bust size (cup)', 'body.cup', -1, 1, 0.05, '±', 'About: A -20, B +10, C +35, D +60.')
+      + num('Bust firmness', 'body.firmness', -1, 1, 0.05, '±')
+      + num('Arms lowered', 'body.arms_down_deg', 0, 50, 1, '°', 'How far her arms come down from the default pose.')
+      + num('Legs together', 'body.legs_in_deg', 0, 8, 0.5, '°') + groups(['Body'], true);
   } else if (t === 'Skin and eyes') {
     p.innerHTML = `<div class="field"><span>Skin tone</span>${swatches(SKIN, 'skin.tone_rgb')}<div class="inline"><input type="color" data-c="skin.tone_rgb" value="${hex(get('skin.tone_rgb'))}"><span class="muted small">or pick any colour</span></div></div>
       ${num('Blush', 'skin.blush', 0, 1, 0.05, '%')}${num('Pores and texture', 'skin.pore_strength', 0, 0.8, 0.05, '%')}${num('Freckles', 'freckles.amount', 0, 1, 0.05, '%')}
       <div class="field"><span>Lip colour</span><input type="color" data-c="lips.rgb" value="${hex(get('lips.rgb'))}"></div>
       <div class="field"><span>Eye colour</span>${swatches(EYES, 'eyes.iris_rgb')}<div class="inline"><input type="color" data-c="eyes.iris_rgb" value="${hex(get('eyes.iris_rgb'))}"></div></div>`;
   } else if (t === 'Hair') {
+    if (get('hair.root_melanin') == null) set('hair.root_melanin', get('hair.color_melanin'));
     p.innerHTML = `<div class="field"><span>Hair colour</span>${swatches(HAIR, 'hair', true)}</div>
       ${num('Darkness', 'hair.color_melanin', 0, 1, 0.01, '%')}${num('Redness', 'hair.redness', 0, 1, 0.01, '%')}
-      ${num('Length', 'hair.length_m', 0.12, 0.55, 0.01, 'cm')}${num('Waves', 'hair.wave', 0, 0.012, 0.001, 'wave')}
+      ${num('Root darkness', 'hair.root_melanin', 0, 1, 0.01, '%')}
+      ${num('Length', 'hair.length_m', 0.08, 0.6, 0.01, 'cm')}${num('Waves', 'hair.wave', 0, 0.012, 0.001, 'wave')}
       <div class="field"><span>Parting</span><select data-sel="hair.part">${['center', 'left', 'right'].map(o => `<option ${get('hair.part') === o ? 'selected' : ''} value="${o}">${o === 'center' ? 'Middle' : 'Her ' + o}</option>`).join('')}</select></div>
       ${num('Brow darkness', 'brows.melanin', 0.2, 1, 0.01, '%')}`;
   } else if (t === 'Outfit') {
-    p.innerHTML = `<div class="field"><span>T-shirt colour</span><input type="color" data-c="outfit.color_rgb" value="${hex(get('outfit.color_rgb'))}"></div>
-      <div class="field"><span>Jeans colour</span><input type="color" data-c="outfit.bottom_rgb" value="${hex(get('outfit.bottom_rgb') || [0.10, 0.15, 0.25])}"></div>
-      <p class="hint">Simple base outfit for the portfolio. Real outfits come from the photo finish and her daily posts.</p>`;
+    const dress = get('outfit.style') === 'dress';
+    p.innerHTML = `<div class="field"><span>Outfit</span><select data-sel="outfit.style"><option value="dress" ${dress ? 'selected' : ''}>Fitted midi dress</option><option value="tee-jeans" ${dress ? '' : 'selected'}>T-shirt and jeans</option></select></div>
+      <div class="field"><span>${dress ? 'Dress' : 'T-shirt'} colour</span><input type="color" data-c="outfit.color_rgb" value="${hex(get('outfit.color_rgb'))}"></div>
+      ${dress ? '' : `<div class="field"><span>Jeans colour</span><input type="color" data-c="outfit.bottom_rgb" value="${hex(get('outfit.bottom_rgb') || [0.10, 0.15, 0.25])}"></div>`}
+      ${num('Heel height', 'shoes.heel_cm', 0, 11, 0.5, 'n', '0 = barefoot / flat. 7 to 10 cm = stilettos.')}
+      <div class="field"><span>Shoe colour</span><input type="color" data-c="shoes.rgb" value="${hex(get('shoes.rgb') || [0.03, 0.025, 0.025])}"></div>
+      <p class="hint">A simple base outfit for the portfolio. Real outfits come from the photo finish and her daily posts.</p>`;
   } else if (t === 'Marks') renderMarks();
 }
 
@@ -143,10 +159,10 @@ $('#panel').addEventListener('input', e => {
     el.parentElement.classList.toggle('changed', !!v);
   } else if (el.dataset.p) {
     set(el.dataset.p, +el.value);
-    const u = el.dataset.p === 'hair.wave' ? 'wave' : el.dataset.p.endsWith('height_m') || el.dataset.p.endsWith('length_m') ? 'cm' : el.dataset.p.endsWith('deg') ? '°' : el.max <= 1 && el.step >= 0.01 ? '%' : '';
+    const u = el.min === '-1' ? '±' : el.dataset.p === 'shoes.heel_cm' ? 'n' : el.dataset.p === 'hair.wave' ? 'wave' : el.dataset.p.endsWith('height_m') || el.dataset.p.endsWith('length_m') ? 'cm' : el.dataset.p.endsWith('deg') ? '°' : el.max <= 1 && el.step >= 0.01 ? '%' : '';
     el.nextElementSibling.textContent = fmt(+el.value, u);
   } else if (el.dataset.c) set(el.dataset.c, lin(el.value));
-  else if (el.dataset.sel) set(el.dataset.sel, el.value);
+  else if (el.dataset.sel) { set(el.dataset.sel, el.value); if (el.dataset.sel === 'outfit.style') { changed(); return renderPanel(); } }
   else if (el.dataset.m) { const [i, k] = el.dataset.m.split(':'); S.spec.marks[+i][k] = el.type === 'number' ? +el.value : el.value; drawDots(); }
   else return;
   changed();
@@ -161,7 +177,16 @@ $('#panel').addEventListener('click', e => {
   const i = +act.dataset.i;
   if (act.dataset.act === 'del') { S.spec.marks.splice(i, 1); S.markSel = -1; changed(); renderMarks(); }
   if (act.dataset.act === 'facemap') build('facemap');
+  if (act.dataset.act === 'describe') describeHer();
 });
+
+async function describeHer() {
+  const text = ($('#desc').value || '').trim(); if (!text) return;
+  const r = await api().describe(S.spec, text);
+  S.spec = r.spec; S.notes = r.notes.length ? r.notes : ['Nothing I recognised yet. Try height, weight, hair, eyes, cup size, outfit or heels.'];
+  changed(); renderPanel();
+  toast(r.notes.length ? `Set ${r.notes.length} things from your description.` : 'Nothing recognised.', !r.notes.length);
+}
 
 // ---------- marks ----------
 function renderMarks() {

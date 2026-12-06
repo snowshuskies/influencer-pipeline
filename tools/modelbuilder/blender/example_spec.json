@@ -5,7 +5,12 @@
   "note": "Example spec to show the workflow. Not a real persona yet.",
   "body": {
     "height_m": 1.68,
-    "arms_down_deg": 38
+    "arms_down_deg": 38,
+    "weight": 0.0,
+    "muscle": 0.0,
+    "cup": 0.0,
+    "firmness": 0.0,
+    "legs_in_deg": 4
   },
   "face": {
     "head/head-oval": 0.6,
@@ -32,9 +37,9 @@
   },
   "skin": {
     "tone_rgb": [
-      0.5,
-      0.3,
-      0.21
+      0.42,
+      0.27,
+      0.19
     ],
     "pore_strength": 0.35,
     "subsurface": 0.0035,
@@ -95,7 +100,8 @@
       0.1,
       0.15,
       0.25
-    ]
+    ],
+    "style": "tee-jeans"
   },
   "render": {
     "samples": 64,
@@ -103,7 +109,8 @@
     "resolution": [
       1080,
       1350
-    ]
+    ],
+    "exposure": -0.2
   },
   "lips": {
     "up_mm": -61,
@@ -115,5 +122,23 @@
       0.15
     ]
   },
-  "sliders": {}
+  "sliders": {},
+  "shoes": {
+    "heel_cm": 0,
+    "rgb": [
+      0.03,
+      0.025,
+      0.025
+    ]
+  },
+  "makeup": {
+    "eyeshadow": 0.25,
+    "eyeshadow_rgb": [
+      0.3,
+      0.22,
+      0.19
+    ],
+    "lash_line": 0.5
+  },
+  "description": ""
 }
