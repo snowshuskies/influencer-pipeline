@@ -7,9 +7,10 @@ const S = {status:null, sliders:[], models:[], folder:'', spec:null, images:{}, 
 
 const TABS = ['Describe', 'Face', 'Body', 'Skin and eyes', 'Hair', 'Marks', 'Outfit'];
 const FACE_GROUPS = ['Face shape', 'Eyes and brows', 'Nose', 'Mouth and lips', 'Cheeks, jaw and chin'];
+const BODY_GROUPS = ['Shoulders and neck', 'Bust', 'Waist and hips', 'Legs'];
 const SKIN = [['Very fair','#f3d3c3'],['Fair','#e9bfa7'],['Light','#d9a789'],['Medium','#c08a68'],['Olive','#a9774f'],['Tan','#8d5d3d'],['Deep','#5e3b26'],['Very deep','#3d2518']];
 const EYES = [['Green','#5b8a6a'],['Hazel','#8a6d3b'],['Brown','#5a3a22'],['Dark brown','#2e1d12'],['Blue','#4f7bb0'],['Grey','#7d8a94']];
-const HAIR = [['Platinum',0.12,0.1,'#e6d8b8'],['Blonde',0.35,0.3,'#c9a86a'],['Light brown',0.6,0.3,'#8a6440'],['Brown',0.78,0.25,'#5b3d26'],['Dark brown',0.88,0.2,'#3a2618'],['Black',0.98,0.05,'#16110e'],['Auburn',0.6,0.9,'#8c3f1f'],['Red',0.45,1.0,'#b5532a']];
+const HAIR = [['Platinum',0.08,0.02,'#e6dcc4'],['Blonde',0.16,0.05,'#d4b886'],['Honey blonde',0.3,0.25,'#b98d52'],['Light brown',0.55,0.15,'#8a6a4a'],['Brown',0.75,0.12,'#5b3d26'],['Dark brown',0.88,0.1,'#3a2618'],['Black',0.98,0.05,'#16110e'],['Auburn',0.6,0.9,'#8c3f1f'],['Red',0.45,1.0,'#b5532a']];
 
 // linear colour (Blender) <-> hex (screen)
 const toS = l => l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
@@ -81,8 +82,8 @@ function sliderRows(list) {
       <output>${val > 0 ? '+' : ''}${Math.round(val * 100)}</output></div>`;
   }).join('');
 }
-function groups(names, openFirst) {
-  return names.map((g, i) => `<details class="group" ${i === 0 && openFirst ? 'open' : ''}><summary>${esc(g)}</summary>${sliderRows(S.sliders.filter(s => s.group === g))}</details>`).join('');
+function groups(names, open) {
+  return names.map((g, i) => `<details class="group" ${open ? 'open' : ''}><summary>${esc(g)}</summary>${sliderRows(S.sliders.filter(s => s.group === g))}</details>`).join('');
 }
 function num(label, path, min, max, step, unit, hint) {
   const val = get(path);
@@ -108,7 +109,7 @@ function renderPanel() {
       <div id="understood">${S.notes ? `<p class="hint">Understood:</p><ul class="notes">${S.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>
       <p class="hint">Fine-tune anything afterwards in the other tabs. Her face is unique to her: shape it in the Face tab.</p>`;
   } else if (t === 'Face') {
-    p.innerHTML = `<p class="hint">0 is her starting face. Move a slider, then press Quick preview to see it.</p>${groups(FACE_GROUPS, true)}
+    p.innerHTML = `<p class="hint">Every model starts from a natural face. Move any slider to make her your own, then press Quick preview.</p>${groups(FACE_GROUPS, true)}
       <input class="search" id="find" placeholder="Find any other shape (e.g. ear, temple)…" value="${esc(S.filter)}">
       <div id="more"></div>`;
     renderMore();
@@ -117,7 +118,9 @@ function renderPanel() {
       + num('Muscle tone', 'body.muscle', -1, 1, 0.05, '±') + num('Bust size (cup)', 'body.cup', -1, 1, 0.05, '±', 'About: A -20, B +10, C +35, D +60.')
       + num('Bust firmness', 'body.firmness', -1, 1, 0.05, '±')
       + num('Arms lowered', 'body.arms_down_deg', 0, 50, 1, '°', 'How far her arms come down from the default pose.')
-      + num('Legs together', 'body.legs_in_deg', 0, 8, 0.5, '°') + groups(['Body'], true);
+      + num('Legs together', 'body.legs_in_deg', 0, 8, 0.5, '°') + groups(BODY_GROUPS, true)
+      + `<details class="group"><summary>Heritage (face and body traits)</summary><p class="hint">Mix of typical traits. They are balanced automatically.</p>
+        ${num('European', 'body.ethnicity.caucasian', 0, 1, 0.05, '%')}${num('African', 'body.ethnicity.african', 0, 1, 0.05, '%')}${num('East Asian', 'body.ethnicity.asian', 0, 1, 0.05, '%')}</details>`;
   } else if (t === 'Skin and eyes') {
     p.innerHTML = `<div class="field"><span>Skin tone</span>${swatches(SKIN, 'skin.tone_rgb')}<div class="inline"><input type="color" data-c="skin.tone_rgb" value="${hex(get('skin.tone_rgb'))}"><span class="muted small">or pick any colour</span></div></div>
       ${num('Blush', 'skin.blush', 0, 1, 0.05, '%')}${num('Pores and texture', 'skin.pore_strength', 0, 0.8, 0.05, '%')}${num('Freckles', 'freckles.amount', 0, 1, 0.05, '%')}
@@ -145,7 +148,7 @@ function renderPanel() {
 function renderMore() {
   const f = S.filter.trim().toLowerCase(), box = $('#more'); if (!box) return;
   if (!f) { box.innerHTML = ''; return; }
-  const hits = S.sliders.filter(s => !FACE_GROUPS.includes(s.group) && s.group !== 'Body' && (s.label + ' ' + s.group).toLowerCase().includes(f)).slice(0, 40);
+  const hits = S.sliders.filter(s => !FACE_GROUPS.includes(s.group) && !BODY_GROUPS.includes(s.group) && (s.label + ' ' + s.group).toLowerCase().includes(f)).slice(0, 40);
   box.innerHTML = hits.length ? sliderRows(hits) : '<p class="hint">Nothing found.</p>';
 }
 

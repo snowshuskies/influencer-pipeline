@@ -147,7 +147,7 @@ class Engine:
     def new_spec(self, name):
         s = json.load(open(os.path.join(BLENDER_DIR, 'example_spec.json'), encoding='utf-8'))
         s.update({'model_id': re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-') or 'model',
-                  'display_name': name, 'folder_name': safe_name(name), 'note': '', 'sliders': {},
+                  'display_name': name, 'folder_name': safe_name(name), 'note': '', 'sliders': dict(catalog.STARTING_FACE),
                   'face': {}, 'created': now(), 'updated': now()})
         s['marks'] = []
         return s
@@ -407,7 +407,7 @@ class Engine:
         return {'ok': True, 'quit': True}
 
 
-DEFAULTS = {'body': {'weight': 0.0, 'muscle': 0.0, 'cup': 0.0, 'firmness': 0.0, 'legs_in_deg': 4, 'arms_down_deg': 38},
+DEFAULTS = {'body': {'ethnicity': {'caucasian': 0.34, 'african': 0.33, 'asian': 0.33}, 'proportions': 1.0, 'weight': 0.0, 'muscle': 0.0, 'cup': 0.0, 'firmness': 0.0, 'legs_in_deg': 4, 'arms_down_deg': 38},
             'shoes': {'heel_cm': 0, 'rgb': [0.03, 0.025, 0.025]},
             'outfit': {'style': 'tee-jeans'},
             'makeup': {'eyeshadow': 0.25, 'eyeshadow_rgb': [0.3, 0.22, 0.19], 'lash_line': 0.5}}

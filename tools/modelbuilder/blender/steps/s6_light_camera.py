@@ -10,7 +10,7 @@ from mathutils import Vector
 
 # framing: distance m, lens mm, aim height relative to the eyes (m)
 FRAMING = {'eye': (0.35, 100, 0.0), 'head': (0.95, 85, -0.035), 'half': (1.7, 70, -0.20),
-           'full': (4.2, 50, -0.72), 'feet': (1.1, 70, -1.55)}
+           'full': (4.6, 70, -0.74), 'feet': (1.1, 70, -1.55)}
 
 
 def _shots():
@@ -63,11 +63,11 @@ def studio():
     sc = bpy.context.scene
     w = bpy.data.worlds.new('world'); sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']
-    bg.inputs['Color'].default_value = (0.32, 0.30, 0.29, 1); bg.inputs['Strength'].default_value = 0.15
+    bg.inputs['Color'].default_value = (0.32, 0.30, 0.29, 1); bg.inputs['Strength'].default_value = 0.08
     rigs = {
-        'soft-studio': [_area('key', (-1.0, -1.4, 2.1), 1.4, 70, (1.0, 0.95, 0.9)),
-                        _area('fill', (1.4, -1.0, 1.6), 1.8, 18, (0.92, 0.95, 1.0)),
-                        _area('rim', (0.6, 1.3, 2.0), 0.6, 45, (1.0, 0.93, 0.85))],
+        'soft-studio': [_area('key', (-1.5, -1.5, 2.0), 1.8, 110, (1.0, 0.95, 0.9)),
+                        _area('fill', (1.6, -1.2, 1.4), 2.2, 14, (0.92, 0.95, 1.0)),
+                        _area('rim', (0.9, 1.4, 2.1), 0.8, 70, (1.0, 0.93, 0.85))],
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
                    _area('bounce', (1.2, -1.2, 1.2), 2.0, 8, (1.0, 0.9, 0.85))],
     }
@@ -76,7 +76,7 @@ def studio():
     bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 0, 0))
     floor = bpy.context.active_object
     m = bpy.data.materials.new('backdrop'); m.use_nodes = True
-    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.55, 0.50, 0.46, 1)
+    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.30, 0.27, 0.245, 1)
     m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
     for o in (wall, floor):
         o.data.materials.append(m)

@@ -47,6 +47,20 @@ def _read_target(path):
 def macro_targets(body):
     """Weight, muscle and bust as MakeHuman 'macro' sliders: -1 (min) .. 0 (average) .. +1 (max)."""
     out = {}
+    # female shape + ethnic face/body traits (MakeHuman keeps "woman" in these; without them the base mesh is androgynous)
+    eth = body.get('ethnicity') or {'caucasian': 1 / 3, 'african': 1 / 3, 'asian': 1 / 3}
+    tot = sum(eth.values()) or 1
+    for k, v in eth.items():
+        if v:
+            out[f'macrodetails/{k}-female-young'] = v / tot
+    # "ideal proportions" (longer legs, smaller head) - MakeHuman's own realism setting
+    prop = body.get('proportions', 1.0)
+    if prop:
+        w = body.get('weight', 0) or 0
+        base = 'macrodetails/proportions/female-young-averagemuscle-{}-idealproportions'
+        out[base.format('averageweight')] = prop * (1 - abs(w))
+        if w:
+            out[base.format('maxweight' if w > 0 else 'minweight')] = prop * abs(w)
     def pair(val, lo, hi):
         if val and val < 0:
             out[lo] = -val
@@ -119,6 +133,18 @@ def build_body(spec, assets):
             V = _rotate(V, piv, np.array([0.0, 1.0, 0.0]), np.radians(deg) * side * w)
             arm_w = np.maximum(arm_w, w)
 
+    # relaxed elbows: swing the forearms back so the hands hang beside the thighs
+    elbow = spec['body'].get('elbow_straighten_deg', 16)
+    if deg and elbow:
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
+        for side, el, hd in ((1, 'joint-l-elbow', 'joint-l-hand'), (-1, 'joint-r-elbow', 'joint-r-hand')):
+            piv, hand = J[el], J[hd]
+            ax = (hand - piv) / np.linalg.norm(hand - piv)
+            t = (V - piv) @ ax
+            w = _smooth((t + 0.01) / 0.06) * (arm_w > 0.5) * (np.sign(V[:, 0]) == side)
+            V = _rotate(V, piv, np.array([1.0, 0.0, 0.0]), np.radians(elbow) * w)
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
+
     # natural stance: bring the legs in from the wide default pose (rotate each leg at the hip)
     legs = spec['body'].get('legs_in_deg', 4)
     if legs:
@@ -161,6 +187,23 @@ def build_body(spec, assets):
         return ob, np.array(used)
 
     obj, used = make_mesh(spec['display_name'], ['body'])
+    # exact lip and eyelid areas, taken from which vertices MakeHuman's own lip/lid shapes move
+    remap = np.full(len(V), -1); remap[used] = np.arange(len(used))
+    for name, tlist in (('lips', ['mouth/mouth-upperlip-volume-incr', 'mouth/mouth-lowerlip-volume-incr']),
+                        ('lids', ['eyes/l-eye-eyefold-down', 'eyes/r-eye-eyefold-down'])):
+        wv = np.zeros(len(used))
+        for tn in tlist:
+            path = os.path.join(assets, 'targets', tn + '.target.gz')
+            if not os.path.exists(path):
+                continue
+            idx, off = _read_target(path)
+            mag = np.linalg.norm(off, axis=1)
+            ok = remap[idx] >= 0
+            wv[remap[idx[ok]]] = np.maximum(wv[remap[idx[ok]]], mag[ok])
+        if wv.max() > 0:
+            wv = np.clip(wv / np.percentile(wv[wv > 0], 70), 0, 1) ** 0.7
+            at = obj.data.attributes.new(name, 'FLOAT', 'POINT')
+            at.data.foreach_set('value', wv.astype(np.float32))
     landmarks = {'eye_l': J['joint-l-eye'], 'eye_r': J['joint-r-eye'], 'joints': J,
                  'verts': V[used], 'arm_w': arm_w[used], 'foot_w': foot_w[used], 'heel_h': heel_h,
                  'all_verts': V, 'groups': groups, 'faces': faces, 'make_mesh': make_mesh,

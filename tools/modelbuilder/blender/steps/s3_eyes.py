@@ -26,10 +26,10 @@ def _eye_material(spec):
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-350, 0)
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.01, 0.01, 0.01, 1)   # pupil
-    cr.elements[1].position = 1.0; cr.elements[1].color = (0.93, 0.90, 0.88, 1)   # sclera
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.70, 0.66, 0.63, 1)   # sclera (never pure white)
     ir = tuple(e['iris_rgb'])
     for pos, c in ((0.20, (0.01, 0.01, 0.01)), (0.235, tuple(x * 0.6 for x in ir)), (0.33, tuple(min(1, x * 1.5) for x in ir)),
-                   (iris_r - 0.06, ir), (iris_r - 0.015, (0.05, 0.06, 0.05)), (iris_r + 0.03, (0.85, 0.80, 0.78))):
+                   (iris_r - 0.06, ir), (iris_r - 0.03, (0.02, 0.025, 0.03)), (iris_r + 0.04, (0.66, 0.6, 0.57))):
         el = cr.elements.new(pos); el.color = (*c, 1)
     link(nt, r.outputs['Value'], ramp.inputs['Fac'])
     # iris fibres
@@ -42,10 +42,11 @@ def _eye_material(spec):
     # back of the eye is just sclera
     sel = node(nt, 'ShaderNodeMix', (300, 0)); sel.data_type = 'RGBA'
     link(nt, front.outputs[0], sel.inputs['Factor'])
-    sel.inputs[6].default_value = (0.9, 0.86, 0.84, 1)
+    sel.inputs[6].default_value = (0.66, 0.58, 0.55, 1)
     link(nt, mixf.outputs[2], sel.inputs[7])
     link(nt, sel.outputs[2], bsdf.inputs['Base Color'])
-    bsdf.inputs['Subsurface Weight'].default_value = 0.3
+    bsdf.inputs['Subsurface Weight'].default_value = 0.15
+    bsdf.inputs['Subsurface Scale'].default_value = 0.0004   # the default 5 cm glowed red at the eye corners
     bsdf.inputs['Coat Weight'].default_value = 1.0
     bsdf.inputs['Coat Roughness'].default_value = 0.0
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
