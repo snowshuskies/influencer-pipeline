@@ -1,0 +1,129 @@
+{
+ "model_id": "example-blonde",
+ "display_name": "Blonde example",
+ "folder_name": "Blonde example",
+ "note": "Doc's test: 5'10\", blonde, blue eyes, 150 lb, C cup, heels",
+ "body": {
+  "height_m": 1.78,
+  "arms_down_deg": 38,
+  "weight": 0.05,
+  "muscle": 0.1,
+  "cup": 0.35,
+  "firmness": 0.3
+ },
+ "face": {
+  "head/head-oval": 0.6,
+  "head/head-scale-horiz-decr": 0.15,
+  "forehead/forehead-scale-vert-decr": 0.2,
+  "cheek/l-cheek-bones-incr": 0.4,
+  "cheek/r-cheek-bones-incr": 0.4,
+  "chin/chin-width-decr": 0.25,
+  "chin/chin-prominent-incr": 0.2,
+  "nose/nose-scale-horiz-decr": 0.25,
+  "nose/nose-hump-decr": 0.4,
+  "nose/nose-point-width-decr": 0.3,
+  "nose/nose-scale-vert-decr": 0.15,
+  "mouth/mouth-upperlip-volume-incr": 0.35,
+  "mouth/mouth-lowerlip-volume-incr": 0.35,
+  "mouth/mouth-cupidsbow-incr": 0.4,
+  "mouth/mouth-scale-horiz-decr": 0.1,
+  "eyes/l-eye-scale-incr": 0.25,
+  "eyes/r-eye-scale-incr": 0.25,
+  "eyes/l-eye-corner1-up": 0.25,
+  "eyes/r-eye-corner1-up": 0.25,
+  "neck/neck-scale-horiz-decr": 0.2,
+  "eyebrows/eyebrows-angle-up": 0.2
+ },
+ "skin": {
+  "tone_rgb": [
+   0.5,
+   0.34,
+   0.26
+  ],
+  "pore_strength": 0.35,
+  "subsurface": 0.0035,
+  "blush": 0.3
+ },
+ "eyes": {
+  "iris_rgb": [
+   0.28,
+   0.45,
+   0.62
+  ],
+  "iris_size": 1.0,
+  "radius_m": 0.0124,
+  "forward_m": -0.0012
+ },
+ "hair": {
+  "color_melanin": 0.14,
+  "redness": 0.08,
+  "root_melanin": 0.42,
+  "length_m": 0.42,
+  "count": 45000,
+  "part": "left",
+  "wave": 0.0015
+ },
+ "brows": {
+  "melanin": 0.45,
+  "count": 900
+ },
+ "marks": [
+  {
+   "name": "small mole on left cheek",
+   "kind": "mole",
+   "side": "left",
+   "out_mm": 32,
+   "up_mm": -40,
+   "radius_mm": 1.1
+  }
+ ],
+ "freckles": {
+  "amount": 0.15,
+  "region": "nose-and-cheeks"
+ },
+ "outfit": {
+  "style": "dress",
+  "color_rgb": [
+   0.2,
+   0.27,
+   0.4
+  ]
+ },
+ "render": {
+  "samples": 64,
+  "preview_samples": 24,
+  "resolution": [
+   1080,
+   1350
+  ],
+  "exposure": -0.25
+ },
+ "lips": {
+  "up_mm": -61,
+  "half_width_mm": 23,
+  "half_height_mm": 8,
+  "rgb": [
+   0.55,
+   0.25,
+   0.25
+  ]
+ },
+ "sliders": {},
+ "shoes": {
+  "heel_cm": 9,
+  "rgb": [
+   0.06,
+   0.05,
+   0.05
+  ]
+ },
+ "makeup": {
+  "eyeshadow": 0.35,
+  "eyeshadow_rgb": [
+   0.3,
+   0.22,
+   0.19
+  ],
+  "lash_line": 0.5
+ }
+}

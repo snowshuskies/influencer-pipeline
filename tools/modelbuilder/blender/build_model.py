@@ -14,7 +14,7 @@ from s1_body import build_body
 from s2_skin_marks import build_skin
 from s3_eyes import build_eyes
 from s4_hair import build_hair, build_brows_lashes
-from s5_outfit import build_top, build_jeans
+from s5_outfit import build_top, build_jeans, build_dress, build_heels
 from s6_light_camera import studio, set_light, camera_for, facemap_camera, PORTFOLIO, PREVIEW, SHOTS
 from util import bvh_of
 
@@ -71,7 +71,11 @@ def main():
             hs['count'] = min(hs.get('count', 45000), 15000)
         build_hair(dict(spec, hair=hs), body, L)
         say('STAGE Dressing her')
-        build_top(spec, body, L); build_jeans(spec, body, L)
+        if spec.get('outfit', {}).get('style') == 'dress':
+            build_dress(spec, body, L, bvh)
+        else:
+            build_top(spec, body, L); build_jeans(spec, body, L)
+        build_heels(spec, body, L)
     rigs = studio()
     with open(os.path.join(out, 'marks.json'), 'w', encoding='utf-8') as fh:
         json.dump([{**m, 'xyz_m': [round(c, 5) for c in p]} for m, p in marks], fh, indent=2)
@@ -84,6 +88,7 @@ def main():
     sc.cycles.use_denoising = True
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = r.get('exposure', 0.0)
     sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.quality = 92
 

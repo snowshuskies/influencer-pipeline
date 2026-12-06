@@ -10,7 +10,7 @@ from mathutils import Vector
 from util import surface_from_front
 
 
-def _hair_material(name, melanin, redness, rough=0.32):
+def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -23,6 +23,16 @@ def _hair_material(name, melanin, redness, rough=0.32):
     h.inputs['Coat'].default_value = 0.1
     h.inputs['Random Color'].default_value = 0.12
     h.inputs['Random Roughness'].default_value = 0.2
+    if root_melanin is not None and root_melanin != melanin:
+        # grown-out roots: darker near the scalp, fading into the lighter lengths
+        ci = nt.nodes.new('ShaderNodeHairInfo')
+        mr = nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value = 0.0
+        mr.inputs['From Max'].default_value = root_len
+        mr.inputs['To Min'].default_value = root_melanin
+        mr.inputs['To Max'].default_value = melanin
+        nt.links.new(ci.outputs['Intercept'], mr.inputs['Value'])
+        nt.links.new(mr.outputs['Result'], h.inputs['Melanin'])
     nt.links.new(h.outputs[0], out.inputs['Surface'])
     return m
 
@@ -143,7 +153,8 @@ def build_hair(spec, body, L, seed=7):
     kids += rng.normal(0, 0.0012, kids.shape) * t
     # strays / flyaways
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
-    mat = _hair_material('hair', hs['color_melanin'], hs['redness'])
+    mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
+                         root_len=hs.get('root_fade', 0.18))
     return _make_curves('hair', kids, 0.00005, 0.00002, mat)
 
 
@@ -193,4 +204,13 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                 lash.append([tuple(p) for p in pts])
     lashes = _make_curves('lashes', np.array(lash), 0.00006, 0.00001,
                           _hair_material('lashes', 1.0, 0.05, 0.5)) if lash else None
+    line = None
+    if 'make_mesh' in L:
+        line, _ = L['make_mesh']('lash-line', [g for g in L['groups'] if 'eyelashes' in g], True, 1)
+        m = bpy.data.materials.new('lash-line'); m.use_nodes = True
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = (0.012, 0.01, 0.01, 1)
+        b.inputs['Roughness'].default_value = 0.6
+        b.inputs['Alpha'].default_value = spec.get('makeup', {}).get('lash_line', 0.85)
+        line.data.materials.append(m)
     return brows, lashes
