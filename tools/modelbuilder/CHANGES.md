@@ -1,8 +1,10 @@
+1.2.0
+- Much better starting point in Blender: a real female body with ideal proportions (the base was androgynous), a natural starting face, lips with real shape and gloss, natural eyes, hair that lies on the head and falls over the shoulders, relaxed arms, matte dress with seams, sleek pointed pumps, softer studio light.
+- All shape sliders up front: shoulders, bust (size, lift, spacing, shape), waist, hips, glutes, thighs, legs, plus more for lips, cheeks, jaw, nose and eyes. New heritage mix for face and body traits.
+
 1.1.0
 - New "Describe" tab: write her description (height, weight, cup size, hair, eyes, skin, outfit, heels) and the app sets her up. Free, works offline.
 - Much more realistic Blender model: weight, muscle, bust and firmness sliders, a natural stance, a fitted midi dress option, pumps with stiletto heels, real lip shape, soft eye make-up and lash line, darker hair roots.
-- Much better starting point in Blender: a real female body with ideal proportions (the base was androgynous), a natural starting face, lips with real shape and gloss, natural eyes, hair that lies on the head and falls over the shoulders, relaxed arms, matte dress with seams, sleek pointed pumps, softer studio light.
-- All shape sliders up front: shoulders, bust (size, lift, spacing, shape), waist, hips, glutes, thighs, legs, plus more for lips, cheeks, jaw, nose and eyes. New heritage mix for face and body traits.
 - Photo finish now uses her description, keeps her build, shoes and darker roots, and uses her first finished photo so every later shot is the same woman.
 
 1.0.1
