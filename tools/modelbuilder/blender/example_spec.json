@@ -1,0 +1,119 @@
+{
+  "model_id": "example-nova",
+  "display_name": "Nova (example)",
+  "folder_name": "Nova (example)",
+  "note": "Example spec to show the workflow. Not a real persona yet.",
+  "body": {
+    "height_m": 1.68,
+    "arms_down_deg": 38
+  },
+  "face": {
+    "head/head-oval": 0.6,
+    "head/head-scale-horiz-decr": 0.15,
+    "forehead/forehead-scale-vert-decr": 0.2,
+    "cheek/l-cheek-bones-incr": 0.4,
+    "cheek/r-cheek-bones-incr": 0.4,
+    "chin/chin-width-decr": 0.25,
+    "chin/chin-prominent-incr": 0.2,
+    "nose/nose-scale-horiz-decr": 0.35,
+    "nose/nose-hump-decr": 0.4,
+    "nose/nose-point-width-decr": 0.3,
+    "nose/nose-scale-vert-decr": 0.15,
+    "mouth/mouth-upperlip-volume-incr": 0.45,
+    "mouth/mouth-lowerlip-volume-incr": 0.35,
+    "mouth/mouth-cupidsbow-incr": 0.4,
+    "mouth/mouth-scale-horiz-decr": 0.1,
+    "eyes/l-eye-scale-incr": 0.25,
+    "eyes/r-eye-scale-incr": 0.25,
+    "eyes/l-eye-corner1-up": 0.25,
+    "eyes/r-eye-corner1-up": 0.25,
+    "neck/neck-scale-horiz-decr": 0.2,
+    "eyebrows/eyebrows-angle-up": 0.2
+  },
+  "skin": {
+    "tone_rgb": [
+      0.5,
+      0.3,
+      0.21
+    ],
+    "pore_strength": 0.35,
+    "subsurface": 0.0035,
+    "blush": 0.35
+  },
+  "eyes": {
+    "iris_rgb": [
+      0.2,
+      0.33,
+      0.24
+    ],
+    "iris_size": 1.0,
+    "radius_m": 0.0124,
+    "forward_m": -0.0012
+  },
+  "hair": {
+    "color_melanin": 0.78,
+    "redness": 0.25,
+    "length_m": 0.3,
+    "count": 45000,
+    "part": "center",
+    "wave": 0.004
+  },
+  "brows": {
+    "melanin": 0.7,
+    "count": 900
+  },
+  "marks": [
+    {
+      "name": "mole under right eye",
+      "kind": "mole",
+      "side": "right",
+      "out_mm": 27,
+      "up_mm": -30,
+      "radius_mm": 1.4
+    },
+    {
+      "name": "beauty mark above left lip corner",
+      "kind": "mole",
+      "side": "left",
+      "out_mm": 19,
+      "up_mm": -58,
+      "radius_mm": 1.0
+    }
+  ],
+  "freckles": {
+    "amount": 0.5,
+    "region": "nose-and-cheeks"
+  },
+  "outfit": {
+    "top": "fitted tank top",
+    "color_rgb": [
+      0.85,
+      0.83,
+      0.79
+    ],
+    "bottom_rgb": [
+      0.1,
+      0.15,
+      0.25
+    ]
+  },
+  "render": {
+    "samples": 64,
+    "preview_samples": 24,
+    "resolution": [
+      1080,
+      1350
+    ]
+  },
+  "lips": {
+    "up_mm": -61,
+    "half_width_mm": 23,
+    "half_height_mm": 8,
+    "rgb": [
+      0.42,
+      0.16,
+      0.15
+    ]
+  },
+  "sliders": {}
+}
