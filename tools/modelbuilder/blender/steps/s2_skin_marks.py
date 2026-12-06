@@ -8,6 +8,51 @@ import numpy as np
 import bpy
 from mathutils import Vector
 from util import node, link, new_material, surface_from_front
+import os
+
+
+SKIN_DIRS = [os.environ.get('INSTAHOOR_SKINS', ''), r'C:\Instahoor\Assets\skins01\skins',
+             os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'skins')]
+
+
+def pick_photo_skin(spec):
+    """Finds the CC0 MakeHuman photo skin for her (downloaded once by the laptop sync). None = procedural only."""
+    s = spec.get('skin', {})
+    want = s.get('photo', 'auto')
+    if want in (None, '', 'none'):
+        return None
+    dirs = [d for d in [s.get('photo_dir', '')] + SKIN_DIRS if d and os.path.isdir(d)]
+    if not dirs:
+        return None
+    if want == 'auto':
+        eth = spec.get('body', {}).get('ethnicity', {})
+        fr = spec.get('freckles', {}).get('amount', 0)
+        if eth.get('african', 0) > 0.5:
+            want = 'callharvey3d_midtoned_female'
+        elif fr >= 0.3:
+            want = 'toigo_light_skin_female_freckles'
+        else:
+            want = 'onlytheghosts_young_eurasian_female'
+    if 'genitals' in want:
+        return None
+    for d in dirs:
+        folder = os.path.join(d, want)
+        if os.path.isdir(folder):
+            pngs = sorted(f for f in os.listdir(folder) if f.lower().endswith(('.png', '.jpg')) and 'thumb' not in f.lower())
+            if pngs:
+                return os.path.join(folder, pngs[0])
+    return None
+
+
+def _photo_gain(img, tone):
+    """Per-channel gain that moves the photo skin's typical colour onto her tone (keeps all its detail)."""
+    px = np.empty(len(img.pixels), dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)[::7, :3]
+    if img.colorspace_settings.name == 'sRGB' and not img.is_float:
+        px = np.where(px <= 0.04045, px / 12.92, ((px + 0.055) / 1.055) ** 2.4)
+    med = np.maximum(np.median(px, axis=0), 1e-3)
+    return tuple(float(min(4.0, t / m)) for t, m in zip(tone, med))
 
 
 def _spot(nt, coord, centre, radius, soft, loc):
@@ -68,6 +113,24 @@ def build_skin(spec, obj, bvh, L):
     darker = tuple(c * 0.82 for c in (tone[0], tone[1] * 0.95, tone[2]))
     col = _mix(nt, blotch.outputs['Fac'], darker, tone, (-850, 300))
 
+    # real photographed skin (CC0 MakeHuman scan-based textures), colour-matched to her tone
+    photo_lum = None
+    photo = pick_photo_skin(spec)
+    if photo and obj.data.uv_layers:
+        img = bpy.data.images.load(photo, check_existing=True)
+        tex = node(nt, 'ShaderNodeTexImage', (-1100, 900)); tex.image = img; tex.interpolation = 'Cubic'
+        uvn = node(nt, 'ShaderNodeUVMap', (-1300, 900)); uvn.uv_map = obj.data.uv_layers[0].name
+        link(nt, uvn.outputs['UV'], tex.inputs['Vector'])
+        gain = _photo_gain(img, tone)
+        mm = nt.nodes.new('ShaderNodeMix'); mm.location = (-850, 900); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'
+        mm.inputs['Factor'].default_value = 1.0
+        link(nt, tex.outputs['Color'], mm.inputs[6]); mm.inputs[7].default_value = (*gain, 1.0)
+        amt = node(nt, 'ShaderNodeValue', (-1100, 1100)); amt.outputs[0].default_value = s.get('photo_amount', 1.0)
+        col = _mix(nt, amt.outputs[0], col, mm.outputs[2], (-650, 700))
+        bw = node(nt, 'ShaderNodeRGBToBW', (-850, 1100)); link(nt, tex.outputs['Color'], bw.inputs[0])
+        photo_lum = bw.outputs[0]
+        print('MB:STAGE Photo skin ' + os.path.basename(os.path.dirname(photo)), flush=True)
+
     # blush on both cheeks
     for i, side in enumerate((1, -1)):
         loc, _ = surface_from_front(bvh, ec[0] + side * 0.035, ec[2] - 0.03)
@@ -76,7 +139,6 @@ def build_skin(spec, obj, bvh, L):
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = s.get('blush', 0.3) * 0.5
         col = _mix(nt, f.outputs[0], col, (0.78, 0.42, 0.40), (-450, 200 - i * 120))
 
-    import os
     mk = spec.get('makeup', {})
     # scalp under the hair takes the root colour, so partings never show bare skin
     hs = spec.get('hair', {})
@@ -214,6 +276,11 @@ def build_skin(spec, obj, bvh, L):
     link(nt, pores.outputs['Distance'], add.inputs[0]); link(nt, fine.outputs['Fac'], add.inputs[1])
     bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=s.get('pore_strength', 0.25), Distance=0.0004)
     link(nt, add.outputs[0], bump.inputs['Height'])
+    if photo_lum is not None:   # the photo's own pores and creases add to the bump
+        pl = node(nt, 'ShaderNodeMath', (850, -900)); pl.operation = 'MULTIPLY_ADD'
+        link(nt, photo_lum, pl.inputs[0]); pl.inputs[1].default_value = s.get('photo_bump', 1.5)
+        link(nt, add.outputs[0], pl.inputs[2])
+        link(nt, pl.outputs[0], bump.inputs['Height'])
     link(nt, bump.outputs['Normal'], bsdf.inputs['Normal'])
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
     obj.data.materials.append(mat)
