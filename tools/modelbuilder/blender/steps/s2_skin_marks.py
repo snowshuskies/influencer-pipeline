@@ -157,6 +157,23 @@ def build_skin(spec, obj, bvh, L):
         link(nt, f2.outputs[0], f3.inputs[0]); f3.inputs[1].default_value = 0.55
         col = _mix(nt, f3.outputs[0], col, (0.52, 0.30, 0.20), (0, -300))
 
+    # natural colour zones: warmer nose tip and ears, slightly darker, cooler under the eyes
+    zones = [((0.0, -0.035), 0.012, 0.018, (0.62, 0.32, 0.28), 0.35),           # nose tip
+             ((0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45), ((-0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45),  # ears
+             ((0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28), ((-0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28)]  # under-eye
+    for zi, ((zx, zz), r0, soft, zc, amt) in enumerate(zones):
+        zp, _ = surface_from_front(bvh, ec[0] + zx, ec[2] + zz)
+        if zp is None and abs(zx) > 0.06:   # ears: sample from the side
+            from mathutils import Vector as _V
+            hit = bvh.ray_cast(_V((np.sign(zx) * 1.0, ec[1] + 0.05, ec[2] + zz)), _V((-np.sign(zx), 0, 0)))
+            zp = hit[0]
+        if zp is None:
+            continue
+        m = _spot(nt, co, zp, r0, soft, (-300, -2000 - 160 * zi))
+        f = node(nt, 'ShaderNodeMath', (-100, -2000 - 160 * zi)); f.operation = 'MULTIPLY'
+        link(nt, m, f.inputs[0]); f.inputs[1].default_value = amt
+        col = _mix(nt, f.outputs[0], col, zc, (100, -800 - 120 * zi))
+
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)
     for i, (mk, p) in enumerate(marks):
@@ -183,6 +200,9 @@ def build_skin(spec, obj, bvh, L):
     link(nt, rough, bsdf.inputs['Roughness'])
     bsdf.inputs['Specular IOR Level'].default_value = 0.45
     bsdf.inputs['Coat Weight'].default_value = 0.08
+    bsdf.inputs['Sheen Weight'].default_value = 0.18      # fine facial fuzz catches the light at the edges
+    bsdf.inputs['Sheen Roughness'].default_value = 0.35
+    bsdf.inputs['Sheen Tint'].default_value = (1.0, 0.92, 0.85, 1)
     bsdf.inputs['Coat Roughness'].default_value = 0.35
 
     # pores + fine wrinkles as bump

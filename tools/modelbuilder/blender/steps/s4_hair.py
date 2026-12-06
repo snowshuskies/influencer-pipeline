@@ -79,8 +79,9 @@ def build_hair(spec, body, L, seed=7):
     front = np.clip((rel[:, 1] - 0.02) / 0.13, 0, 1)            # 0 at forehead, 1 at back of head
     hairline = 0.062 - front * 0.15                               # metres above eye level
     ears = (np.abs(rel[:, 0]) > 0.068) & (rel[:, 2] < 0.025) & (rel[:, 1] < 0.03)
-    scalp = (rel[:, 2] > hairline) & (rel[:, 2] > -0.10) & ~ears & (rel[:, 2] < 0.2)
-    w = scalp.astype(float)
+    scalp = (rel[:, 2] > hairline - 0.006) & (rel[:, 2] > -0.10) & ~ears & (rel[:, 2] < 0.2)
+    # soft hairline: density fades in over ~1.5 cm, like real baby hairs, instead of a hard edge
+    w = scalp * np.clip((rel[:, 2] - hairline + 0.006) / 0.015, 0.08, 1.0)
 
     head_c = np.array([0.0, ec[1] + 0.085, ec[2] + 0.02])
     head_r = np.array([0.083, 0.105, 0.115])
@@ -119,7 +120,8 @@ def build_hair(spec, body, L, seed=7):
     backness = np.clip((roots[:, 1] - ec[1] - 0.07) / 0.07, 0, 1)
     # comb direction: away from the parting at the front/top, straight down at the back; lying ON the scalp
     sideness = np.clip((np.abs(roots[:, 0] - ec[0]) - 0.045) / 0.03, 0, 1)   # roots on the sides of the head just fall
-    want = np.stack([side * (1 - backness) * (1 - 0.8 * sideness) * 0.7, 0.25 * backness + 0.35 * frontness, -0.5 - 0.5 * backness], 1)
+    want = np.stack([side * (1 - backness) * (1 - 0.8 * sideness) * 0.7, 0.25 * backness + 0.8 * frontness,
+                     -0.5 - 0.5 * backness + 0.35 * frontness], 1)
     tang = want - nrm * np.sum(want * nrm, axis=1)[:, None]
     d = tang / (np.linalg.norm(tang, axis=1)[:, None] + 1e-9) + nrm * 0.08
     d /= np.linalg.norm(d, axis=1)[:, None]
@@ -206,7 +208,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             edge = None
             for zz in np.linspace(eye[2] + 0.012, eye[2] - 0.004, 60):
                 hit = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, -1, zz)), Vector((0, 1, 0)))
-                if hit[0] and hit[4].name in eye_names:
+                if hit[0] and (hit[4].name in eye_names or hit[4].name.endswith('-cornea')):
                     edge = (hit[1], zz)
                     break
             if edge is None:

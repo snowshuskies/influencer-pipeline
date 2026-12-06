@@ -52,7 +52,7 @@
       0.33,
       0.24
     ],
-    "iris_size": 1.0,
+    "iris_size": 0.92,
     "radius_m": 0.0128,
     "forward_m": -0.0008
   },
@@ -65,7 +65,7 @@
     "wave": 0.004
   },
   "brows": {
-    "melanin": 0.6,
+    "melanin": 0.75,
     "count": 1100
   },
   "marks": [

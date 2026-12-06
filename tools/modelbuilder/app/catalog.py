@@ -96,7 +96,7 @@ STARTING_FACE = {
     'chin/chin-width-decr-incr': -0.4, 'chin/chin-bones-decr-incr': -0.45, 'chin/chin-height-decr-incr': -0.15,
     'cheek/cheek-bones-decr-incr': 0.4, 'cheek/cheek-volume-decr-incr': -0.25,
     'eyebrows/eyebrows-trans-down-up': 0.35, 'eyebrows/eyebrows-angle-down-up': 0.3,
-    'neck/neck-scale-horiz-decr-incr': -0.25, 'eyes/eye-scale-decr-incr': 0.35, 'eyes/eye-height2-decr-incr': 0.25,
+    'neck/neck-scale-horiz-decr-incr': -0.25, 'eyes/eye-scale-decr-incr': 0.12, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.2,
     'eyes/eye-corner2-down-up': 0.2, 'eyes/eye-bag-decr-incr': -0.5,
 }
 
