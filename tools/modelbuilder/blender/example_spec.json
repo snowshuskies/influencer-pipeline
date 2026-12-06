@@ -10,7 +10,8 @@
     "muscle": 0.0,
     "cup": 0.0,
     "firmness": 0.0,
-    "legs_in_deg": 4
+    "legs_in_deg": 4,
+    "proportions": 1.0
   },
   "face": {
     "head/head-oval": 0.6,
@@ -37,9 +38,9 @@
   },
   "skin": {
     "tone_rgb": [
-      0.42,
-      0.27,
-      0.19
+      0.46,
+      0.31,
+      0.23
     ],
     "pore_strength": 0.35,
     "subsurface": 0.0035,
@@ -51,21 +52,21 @@
       0.33,
       0.24
     ],
-    "iris_size": 1.0,
-    "radius_m": 0.0124,
-    "forward_m": -0.0012
+    "iris_size": 0.92,
+    "radius_m": 0.0128,
+    "forward_m": -0.0008
   },
   "hair": {
     "color_melanin": 0.78,
-    "redness": 0.25,
+    "redness": 0.12,
     "length_m": 0.3,
     "count": 45000,
     "part": "center",
     "wave": 0.004
   },
   "brows": {
-    "melanin": 0.7,
-    "count": 900
+    "melanin": 0.75,
+    "count": 1100
   },
   "marks": [
     {
@@ -132,7 +133,7 @@
     ]
   },
   "makeup": {
-    "eyeshadow": 0.25,
+    "eyeshadow": 0.2,
     "eyeshadow_rgb": [
       0.3,
       0.22,

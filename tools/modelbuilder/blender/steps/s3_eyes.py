@@ -26,44 +26,92 @@ def _eye_material(spec):
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-350, 0)
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.01, 0.01, 0.01, 1)   # pupil
-    cr.elements[1].position = 1.0; cr.elements[1].color = (0.93, 0.90, 0.88, 1)   # sclera
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.70, 0.66, 0.63, 1)   # sclera (never pure white)
     ir = tuple(e['iris_rgb'])
-    for pos, c in ((0.20, (0.01, 0.01, 0.01)), (0.235, tuple(x * 0.6 for x in ir)), (0.33, tuple(min(1, x * 1.5) for x in ir)),
-                   (iris_r - 0.06, ir), (iris_r - 0.015, (0.05, 0.06, 0.05)), (iris_r + 0.03, (0.85, 0.80, 0.78))):
+    for pos, c in ((0.20, (0.01, 0.01, 0.01)), (0.235, tuple(x * 0.6 for x in ir)), (0.30, tuple(min(1, x * 1.35 + 0.04) for x in ir)),
+                   (iris_r - 0.07, ir), (iris_r - 0.02, tuple(x * 0.25 for x in ir)), (iris_r + 0.05, (0.62, 0.56, 0.52))):
         el = cr.elements.new(pos); el.color = (*c, 1)
     link(nt, r.outputs['Value'], ramp.inputs['Fac'])
-    # iris fibres
-    streak = node(nt, 'ShaderNodeTexWave', (-350, -300), Scale=2.0, Distortion=6.0, Detail=4.0)
-    streak.wave_type = 'RINGS'; streak.rings_direction = 'Z'
-    link(nt, tc.outputs['Object'], streak.inputs['Vector'])
+    # iris fibres: streaks that run outward from the pupil (noise on angle x radius), plus darker crypts
+    ang = node(nt, 'ShaderNodeMath', (-800, -300)); ang.operation = 'ARCTAN2'
+    link(nt, sep.outputs['Z'], ang.inputs[0]); link(nt, sep.outputs['X'], ang.inputs[1])
+    polar = node(nt, 'ShaderNodeCombineXYZ', (-600, -300))
+    sa = node(nt, 'ShaderNodeMath', (-700, -400)); sa.operation = 'MULTIPLY'; sa.inputs[1].default_value = 9.0
+    link(nt, ang.outputs[0], sa.inputs[0]); link(nt, sa.outputs[0], polar.inputs['X'])
+    sr = node(nt, 'ShaderNodeMath', (-700, -500)); sr.operation = 'MULTIPLY'; sr.inputs[1].default_value = 0.7
+    link(nt, r.outputs['Value'], sr.inputs[0]); link(nt, sr.outputs[0], polar.inputs['Y'])
+    fib = node(nt, 'ShaderNodeTexNoise', (-400, -300), Scale=6.0, Detail=10.0, Roughness=0.65)
+    link(nt, polar.outputs[0], fib.inputs['Vector'])
+    fr = node(nt, 'ShaderNodeMapRange', (-200, -300))
+    fr.inputs['From Min'].default_value = 0.3; fr.inputs['From Max'].default_value = 0.7
+    fr.inputs['To Min'].default_value = 0.55; fr.inputs['To Max'].default_value = 1.35
+    link(nt, fib.outputs['Fac'], fr.inputs['Value'])
     mixf = node(nt, 'ShaderNodeMix', (0, -100)); mixf.data_type = 'RGBA'; mixf.blend_type = 'MULTIPLY'
-    mixf.inputs['Factor'].default_value = 0.35
-    link(nt, ramp.outputs['Color'], mixf.inputs[6]); link(nt, streak.outputs['Color'], mixf.inputs[7])
+    irisband = node(nt, 'ShaderNodeMapRange', (-200, -500))   # fibres only inside the iris
+    irisband.inputs['From Min'].default_value = iris_r - 0.02; irisband.inputs['From Max'].default_value = iris_r + 0.01
+    irisband.inputs['To Min'].default_value = 1.0; irisband.inputs['To Max'].default_value = 0.0
+    link(nt, r.outputs['Value'], irisband.inputs['Value'])
+    link(nt, irisband.outputs['Result'], mixf.inputs['Factor'])
+    fc = node(nt, 'ShaderNodeCombineColor', (-50, -350))
+    for ch in ('Red', 'Green', 'Blue'):
+        link(nt, fr.outputs['Result'], fc.inputs[ch])
+    link(nt, ramp.outputs['Color'], mixf.inputs[6]); link(nt, fc.outputs[0], mixf.inputs[7])
     # back of the eye is just sclera
     sel = node(nt, 'ShaderNodeMix', (300, 0)); sel.data_type = 'RGBA'
     link(nt, front.outputs[0], sel.inputs['Factor'])
-    sel.inputs[6].default_value = (0.9, 0.86, 0.84, 1)
+    sel.inputs[6].default_value = (0.66, 0.58, 0.55, 1)
     link(nt, mixf.outputs[2], sel.inputs[7])
     link(nt, sel.outputs[2], bsdf.inputs['Base Color'])
-    bsdf.inputs['Subsurface Weight'].default_value = 0.3
-    bsdf.inputs['Coat Weight'].default_value = 1.0
-    bsdf.inputs['Coat Roughness'].default_value = 0.0
+    bsdf.inputs['Subsurface Weight'].default_value = 0.15
+    bsdf.inputs['Subsurface Scale'].default_value = 0.0004   # the default 5 cm glowed red at the eye corners
+    bsdf.inputs['Roughness'].default_value = 0.3       # the clear cornea in front gives the wet shine
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
     return mat
 
 
+def _cornea_material():
+    m = bpy.data.materials.new('cornea'); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (1, 1, 1, 1)
+    b.inputs['Transmission Weight'].default_value = 1.0
+    b.inputs['Roughness'].default_value = 0.0
+    b.inputs['IOR'].default_value = 1.376          # real cornea
+    b.inputs['Specular IOR Level'].default_value = 0.6
+    return m
+
+
 def build_eyes(spec, L):
+    """Each eye = eyeball with a slightly sunken, flat iris + a clear, wet cornea dome in front.
+    Light bends through the cornea like in a real eye, which removes the painted-on 'doll' look."""
     mat = _eye_material(spec)
+    cmat = _cornea_material()
     eyes = []
     radius = spec['eyes'].get('radius_m', 0.0115)
     for key in ('eye_l', 'eye_r'):
         c = L[key]
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=1.0, location=tuple(c))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.0, location=tuple(c))
         o = bpy.context.active_object
         o.name = key
+        # flatten the iris into a shallow disc behind where the cornea will sit
+        for v in o.data.vertices:
+            if v.co.y < -0.86:
+                v.co.y = -0.86
         o.scale = (radius, radius, radius)
         o.location = Vector(c) + Vector((0, spec['eyes'].get('forward_m', 0.0), 0))
         bpy.ops.object.shade_smooth()
         o.data.materials.append(mat)
         eyes.append(o)
+        # cornea: the front cap of a slightly larger sphere, pushed forward into a dome
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.0, location=tuple(o.location))
+        k = bpy.context.active_object; k.name = key + '-cornea'
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(k.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().y > -0.80], context='FACES')
+        for v in bm.verts:
+            v.co.x *= 1.0; v.co.z *= 1.0
+            v.co.y = -0.80 + (v.co.y + 0.80) * 1.45     # bulge
+        bm.to_mesh(k.data); bm.free()
+        k.scale = (radius * 1.012, radius * 1.012, radius * 1.012)
+        bpy.ops.object.shade_smooth()
+        k.data.materials.append(cmat)
     return eyes

@@ -133,13 +133,52 @@ def _hull_ring(pts2, centre, n):
     return r
 
 
+def _seams(mat, J, cy):
+    """Sewn seams as fine grooves: a waist seam and two princess seams at the front."""
+    nt = mat.node_tree; b = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    waist_z = (J['joint-spine-3'][2] + J['joint-spine-2'][2]) / 2 if 'joint-spine-3' in J else J['joint-pelvis'][2] + 0.2
+    def groove(socket, centre, width):
+        d = nt.nodes.new('ShaderNodeMath'); d.operation = 'SUBTRACT'; d.inputs[1].default_value = centre
+        nt.links.new(socket, d.inputs[0])
+        a = nt.nodes.new('ShaderNodeMath'); a.operation = 'ABSOLUTE'; nt.links.new(d.outputs[0], a.inputs[0])
+        r = nt.nodes.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value = 0; r.inputs['From Max'].default_value = width
+        r.inputs['To Min'].default_value = 0; r.inputs['To Max'].default_value = 1
+        nt.links.new(a.outputs[0], r.inputs['Value'])
+        return r.outputs['Result']
+    ax = nt.nodes.new('ShaderNodeMath'); ax.operation = 'ABSOLUTE'; nt.links.new(sep.outputs['X'], ax.inputs[0])
+    g1 = groove(sep.outputs['Z'], waist_z, 0.0015)
+    g2 = groove(ax.outputs[0], 0.055, 0.0015)
+    front = nt.nodes.new('ShaderNodeMath'); front.operation = 'LESS_THAN'; front.inputs[1].default_value = cy
+    nt.links.new(sep.outputs['Y'], front.inputs[0])
+    inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1
+    nt.links.new(g2, inv.inputs[1])
+    m2 = nt.nodes.new('ShaderNodeMath'); m2.operation = 'MULTIPLY'
+    nt.links.new(inv.outputs[0], m2.inputs[0]); nt.links.new(front.outputs[0], m2.inputs[1])
+    inv2 = nt.nodes.new('ShaderNodeMath'); inv2.operation = 'SUBTRACT'; inv2.inputs[0].default_value = 1
+    nt.links.new(m2.outputs[0], inv2.inputs[1])
+    h = nt.nodes.new('ShaderNodeMath'); h.operation = 'MINIMUM'
+    nt.links.new(g1, h.inputs[0]); nt.links.new(inv2.outputs[0], h.inputs[1])
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.5; bump.inputs['Distance'].default_value = 0.0015
+    nt.links.new(h.outputs[0], bump.inputs['Height'])
+    old = [l for l in nt.links if l.to_socket == b.inputs['Normal']]
+    if old:   # keep the weave bump underneath
+        nt.links.new(old[0].from_socket, bump.inputs['Normal'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+
+
 def build_dress(spec, body, L, bvh):
     """Fitted midi dress, lofted around her body slice by slice: clean lines, always fits.
     Spaghetti straps are traced over the shoulders."""
     o_spec = spec['outfit']
     V = L['verts']; aw = L['arm_w']
     J = L['joints']
-    top_z = J['joint-l-shoulder'][2] - 0.095 - o_spec.get('neckline_drop_m', 0.0)
+    sh_z = J['joint-l-shoulder'][2]
+    chest = V[(aw < 0.15) & (V[:, 2] > sh_z - 0.38) & (V[:, 2] < sh_z - 0.08) & (np.abs(V[:, 0]) < 0.12)]
+    bust_z = chest[chest[:, 1].argmin(), 2]            # most forward point of the bust
+    # straight neckline well above the bust (modest), never above the armpits
+    top_z = min(bust_z + 0.085, sh_z - 0.065) - o_spec.get('neckline_drop_m', 0.0)
     hem_z = J['joint-l-knee'][2] - o_spec.get('hem_below_knee_m', 0.08)
     torso = V[(aw < 0.15) & (L['foot_w'] < 0.1)]
     n, step = 160, 0.008
@@ -182,7 +221,12 @@ def build_dress(spec, body, L, bvh):
     o = bpy.data.objects.new('dress', me); bpy.context.scene.collection.objects.link(o)
     sol = o.modifiers.new('thickness', 'SOLIDIFY'); sol.thickness = 0.0025; sol.offset = 1.0
     o.modifiers.new('smooth', 'SUBSURF').render_levels = 1
-    mat = _fabric('dress', o_spec.get('color_rgb', [0.25, 0.33, 0.48]), rough=0.6, sheen=0.6, scale=900)
+    # soft, uneven drape (no fabric is perfectly smooth)
+    tex = bpy.data.textures.new('drape', 'CLOUDS'); tex.noise_scale = 0.06; tex.noise_depth = 2
+    dp = o.modifiers.new('drape', 'DISPLACE'); dp.texture = tex; dp.strength = 0.003; dp.mid_level = 0.5
+    o.modifiers.move(len(o.modifiers) - 1, 0)
+    mat = _fabric('dress', o_spec.get('color_rgb', [0.25, 0.33, 0.48]), rough=0.88, sheen=0.25, scale=1400)
+    _seams(mat, J, cy)
     o.data.materials.append(mat)
 
     # spaghetti straps over each shoulder
@@ -232,8 +276,30 @@ def _pump(V, fw, side, ank):
         if m.sum() < 4:
             continue
         P = loc2[m]; c = P.mean(axis=0)
-        rings.append(_hull_ring(P, c, n) + 0.0025); centres.append((tt, c))
-    R = _box(np.array(rings), 3, 0)
+        rings.append(_hull_ring(P, c, n)); centres.append((tt, c))
+    # smooth the slice centres too, then re-measure every slice around its smoothed centre
+    C = _box(np.array([c for _, c in centres]), 7, 0)
+    rings = []
+    for j, (tt, _) in enumerate(centres):
+        m = np.abs(t - tt) < step
+        rings.append(_hull_ring(loc2[m], C[j], n) + 0.004)
+        centres[j] = (tt, C[j])
+    R = np.array(rings)
+    R = _box(_box(np.maximum(_box(R, 7, 0), R), 7, 0), 9, 1, wrap=True)   # one smooth last, not toe-by-toe lumps
+    # sleek last: the front third tapers to a soft point, a smooth toe box instead of toe shapes
+    for j, (tt, c) in enumerate(centres):
+        if tt / length > 0.62:
+            R[j] = np.maximum(R[j], R[j].mean() * 0.6 + R[j] * 0.4)   # rounder, never smaller: toes stay inside
+    # pointed toe: a few rings past the toes that narrow to a soft point near the sole
+    sole0 = loc2[:, 1].min()
+    lastR, (lt, lc) = R[-1], centres[-1]
+    extra_rings = []
+    for k in range(1, 6):
+        f = k / 5
+        c = np.array([lc[0], lc[1] + (sole0 + 0.008 - lc[1]) * f])
+        extra_rings.append(lastR * (1 - 0.8 * f ** 1.3) * np.array([1.0] * n))
+        centres.append((lt + 0.006 * k, c))
+    R = np.vstack([R] + extra_rings)
     sole = loc2[:, 1].min()
     verts, keep = [], []
     for j, (tt, c) in enumerate(centres):
@@ -250,7 +316,7 @@ def _pump(V, fw, side, ank):
             if all(keep[k] for k in q):
                 faces.append(q)
     # round toe cap
-    tipv = len(verts); verts.append(back + a * (centres[-1][0] + 0.006) + sd * centres[-1][1][0] + up * centres[-1][1][1])
+    tipv = len(verts); verts.append(back + a * (centres[-1][0] + 0.004) + sd * centres[-1][1][0] + up * centres[-1][1][1])
     last = (len(centres) - 1) * n
     faces += [(last + i, last + (i + 1) % n, tipv) for i in range(n)]
     # back of the heel: close the first ring
@@ -268,7 +334,7 @@ def build_heels(spec, body, L):
     m = bpy.data.materials.new('patent'); m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*sh.get('rgb', [0.03, 0.025, 0.025]), 1)
-    b.inputs['Roughness'].default_value = sh.get('roughness', 0.22)
+    b.inputs['Roughness'].default_value = sh.get('roughness', 0.3)
     b.inputs['Coat Weight'].default_value = 0.5
     out = []
     for side, s in (('l', 1), ('r', -1)):

@@ -38,35 +38,6 @@ def _mix(nt, fac, a, b, loc, blend='MIX'):
     return mx.outputs[2]
 
 
-def _soft_mask(path, blur):
-    """Loads a black/white UV mask and softens its edge (numpy box blur, no extra libraries)."""
-    import os
-    if not os.path.exists(path):
-        return None
-    src = bpy.data.images.load(path)
-    w, h = src.size
-    px = np.empty(w * h * 4, np.float32); src.pixels.foreach_get(px)
-    a = px.reshape(h, w, 4)[..., 0]
-    k = np.ones(blur) / blur
-    for _ in range(2):
-        a = np.apply_along_axis(lambda r: np.convolve(r, k, 'same'), 1, a)
-        a = np.apply_along_axis(lambda c: np.convolve(c, k, 'same'), 0, a)
-    img = bpy.data.images.new(os.path.basename(path) + '-soft', w, h)
-    out = np.repeat(a[..., None], 4, axis=2); out[..., 3] = 1
-    img.pixels.foreach_set(out.ravel().astype(np.float32))
-    img.colorspace_settings.name = 'Non-Color'
-    bpy.data.images.remove(src)
-    return img
-
-
-def _uv_mask(nt, img, loc):
-    uv = node(nt, 'ShaderNodeUVMap', (loc[0] - 200, loc[1])); uv.uv_map = 'UV'
-    t = nt.nodes.new('ShaderNodeTexImage'); t.location = loc; t.image = img
-    t.interpolation = 'Cubic'
-    link(nt, uv.outputs['UV'], t.inputs['Vector'])
-    return t.outputs['Color']
-
-
 def resolve_marks(spec, bvh, L):
     """Turn 'right side, 28 mm out, 35 mm down' into an exact 3D point on the skin."""
     ec = (L['eye_l'] + L['eye_r']) / 2
@@ -106,7 +77,6 @@ def build_skin(spec, obj, bvh, L):
         col = _mix(nt, f.outputs[0], col, (0.78, 0.42, 0.40), (-450, 200 - i * 120))
 
     import os
-    tex = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'textures')
     mk = spec.get('makeup', {})
     # scalp under the hair takes the root colour, so partings never show bare skin
     hs = spec.get('hair', {})
@@ -130,12 +100,14 @@ def build_skin(spec, obj, bvh, L):
         col = _mix(nt, sc_.outputs[0], col, root, (-350, 600))
 
     # lips: exact lip shape from the UV mask (falls back to an ellipse)
-    lip_img = _soft_mask(os.path.join(tex, 'mask_lips.png'), 9)
-    if lip_img:
-        lm = _uv_mask(nt, lip_img, (-700, -500))
+    lip_mask = None
+    if 'lips' in obj.data.attributes:
+        la = node(nt, 'ShaderNodeAttribute', (-900, -500)); la.attribute_name = 'lips'
+        lm = la.outputs['Fac']
         lf = node(nt, 'ShaderNodeMath', (-450, -500)); lf.operation = 'MULTIPLY'
         link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = 0.92
         col = _mix(nt, lf.outputs[0], col, tuple(spec['lips']['rgb']), (-200, 0))
+        lip_mask = lf.outputs[0]
     else:
         mouth, _ = surface_from_front(bvh, 0.0, ec[2] + spec['lips']['up_mm'] / 1000)
         lips_map = node(nt, 'ShaderNodeMapping', (-1100, -500))
@@ -152,9 +124,9 @@ def build_skin(spec, obj, bvh, L):
 
     # soft eye make-up on the lids (amount 0 = bare)
     shadow = mk.get('eyeshadow', 0.0)
-    lid_img = _soft_mask(os.path.join(tex, 'mask_eyelids.png'), 15) if shadow else None
-    if lid_img:
-        em = _uv_mask(nt, lid_img, (-700, -700))
+    if shadow and 'lids' in obj.data.attributes:
+        lda = node(nt, 'ShaderNodeAttribute', (-900, -700)); lda.attribute_name = 'lids'
+        em = lda.outputs['Fac']
         ef = node(nt, 'ShaderNodeMath', (-450, -700)); ef.operation = 'MULTIPLY'
         link(nt, em, ef.inputs[0]); ef.inputs[1].default_value = shadow
         col = _mix(nt, ef.outputs[0], col, tuple(mk.get('eyeshadow_rgb', [0.28, 0.2, 0.17])), (-100, -150))
@@ -185,6 +157,23 @@ def build_skin(spec, obj, bvh, L):
         link(nt, f2.outputs[0], f3.inputs[0]); f3.inputs[1].default_value = 0.55
         col = _mix(nt, f3.outputs[0], col, (0.52, 0.30, 0.20), (0, -300))
 
+    # natural colour zones: warmer nose tip and ears, slightly darker, cooler under the eyes
+    zones = [((0.0, -0.035), 0.012, 0.018, (0.62, 0.32, 0.28), 0.35),           # nose tip
+             ((0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45), ((-0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45),  # ears
+             ((0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28), ((-0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28)]  # under-eye
+    for zi, ((zx, zz), r0, soft, zc, amt) in enumerate(zones):
+        zp, _ = surface_from_front(bvh, ec[0] + zx, ec[2] + zz)
+        if zp is None and abs(zx) > 0.06:   # ears: sample from the side
+            from mathutils import Vector as _V
+            hit = bvh.ray_cast(_V((np.sign(zx) * 1.0, ec[1] + 0.05, ec[2] + zz)), _V((-np.sign(zx), 0, 0)))
+            zp = hit[0]
+        if zp is None:
+            continue
+        m = _spot(nt, co, zp, r0, soft, (-300, -2000 - 160 * zi))
+        f = node(nt, 'ShaderNodeMath', (-100, -2000 - 160 * zi)); f.operation = 'MULTIPLY'
+        link(nt, m, f.inputs[0]); f.inputs[1].default_value = amt
+        col = _mix(nt, f.outputs[0], col, zc, (100, -800 - 120 * zi))
+
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)
     for i, (mk, p) in enumerate(marks):
@@ -194,11 +183,26 @@ def build_skin(spec, obj, bvh, L):
 
     link(nt, col, bsdf.inputs['Base Color'])
     bsdf.inputs['Subsurface Weight'].default_value = 1.0
-    bsdf.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.2)
+    bsdf.inputs['Subsurface Radius'].default_value = (1.0, 0.42, 0.26)
     bsdf.inputs['Subsurface Scale'].default_value = s.get('subsurface', 0.006)
     bsdf.inputs['Roughness'].default_value = 0.48
+    # skin is never one roughness: oilier T-zone/nose, glossy lips
+    rn = node(nt, 'ShaderNodeTexNoise', (700, 300), Scale=60.0, Detail=3.0)
+    link(nt, co, rn.inputs['Vector'])
+    rr = node(nt, 'ShaderNodeMapRange', (900, 300))
+    rr.inputs['To Min'].default_value = 0.36; rr.inputs['To Max'].default_value = 0.56
+    link(nt, rn.outputs['Fac'], rr.inputs['Value'])
+    rough = rr.outputs['Result']
+    if lip_mask is not None:
+        lm2 = node(nt, 'ShaderNodeMix', (1100, 300)); lm2.data_type = 'FLOAT'
+        link(nt, lip_mask, lm2.inputs['Factor']); link(nt, rough, lm2.inputs[2]); lm2.inputs[3].default_value = 0.22
+        rough = lm2.outputs[0]
+    link(nt, rough, bsdf.inputs['Roughness'])
     bsdf.inputs['Specular IOR Level'].default_value = 0.45
     bsdf.inputs['Coat Weight'].default_value = 0.08
+    bsdf.inputs['Sheen Weight'].default_value = 0.18      # fine facial fuzz catches the light at the edges
+    bsdf.inputs['Sheen Roughness'].default_value = 0.35
+    bsdf.inputs['Sheen Tint'].default_value = (1.0, 0.92, 0.85, 1)
     bsdf.inputs['Coat Roughness'].default_value = 0.35
 
     # pores + fine wrinkles as bump

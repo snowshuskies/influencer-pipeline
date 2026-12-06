@@ -242,6 +242,31 @@ function Update-ModelBuilder {
 }
 try { Update-ModelBuilder } catch { Say "Model Builder check skipped: $($_.Exception.Message)" }
 
+# Free CC0 photo skins for the Model Builder (MakeHuman community "skins01" pack, ~99 MB). Downloaded once,
+# then everything stays offline in C:\Instahoor\Assets\skins01. Waits for Wi-Fi when on a hotspot.
+function Get-ModelBuilderSkins {
+  $dest = Join-Path $Root 'Assets\skins01'
+  if (Test-Path (Join-Path $dest '.complete')) { return }
+  if ((Test-Metered) -and -not $Ask) { Say 'Model Builder skins (99 MB) wait for Wi-Fi'; return }
+  $zip = Join-Path $env:TEMP 'skins01_cc0.zip'
+  $urls = 'https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip',
+          'https://files2.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip'
+  $ok = $false
+  foreach ($u in $urls) {
+    try { Invoke-WebRequest -Uri $u -OutFile $zip -UseBasicParsing -TimeoutSec 1800; $ok = $true; break }
+    catch { Say "Skins download from $u failed: $($_.Exception.Message)" }
+  }
+  if (-not $ok) { return }
+  if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+  New-Item -ItemType Directory -Path $dest -Force | Out-Null
+  Expand-Archive -Path $zip -DestinationPath $dest -Force
+  Remove-Item $zip -Force -ErrorAction SilentlyContinue
+  $n = (Get-ChildItem $dest -Recurse -File | Measure-Object).Count
+  Set-Content -Path (Join-Path $dest '.complete') -Value (Get-Date -Format s)
+  Say "Model Builder skins downloaded ($n files) to $dest"
+}
+try { Get-ModelBuilderSkins } catch { Say "Model Builder skins skipped: $($_.Exception.Message)" }
+
 # Reels: make whatever her posts are waiting for (the Reel Maker also reports the check-in to the hub).
 if (-not $NoReels) {
   $mk = Join-Path $Reel 'make-reels.ps1'

@@ -37,7 +37,7 @@ class EngineTest(unittest.TestCase):
         saved = json.load(open(os.path.join(self.e.model_dir('Sofia'), 'model_spec.json')))
         self.assertEqual(saved['face'], {'nose/nose-hump-decr': 0.5})
         back = self.e.undo('Sofia')
-        self.assertEqual(back['spec']['sliders'], {})
+        self.assertEqual(back['spec']['sliders'], self.engine.catalog.STARTING_FACE)   # back to her starting face
         self.assertEqual([m['folder'] for m in self.e.list_models()], ['Sofia'])
 
     def test_safe_folder_names(self):

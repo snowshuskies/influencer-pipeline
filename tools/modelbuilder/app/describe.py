@@ -6,9 +6,9 @@ simply left as it was; the app shows a list of what it picked up.
 import re
 
 HAIR = {  # word: (melanin, redness)
-    'platinum': (0.08, 0.05), 'blonde': (0.16, 0.1), 'blond': (0.16, 0.1), 'honey': (0.3, 0.35),
-    'strawberry': (0.35, 0.75), 'light brown': (0.6, 0.3), 'brunette': (0.8, 0.25), 'brown': (0.78, 0.25),
-    'dark brown': (0.9, 0.2), 'black': (0.98, 0.05), 'auburn': (0.6, 0.9), 'red': (0.45, 1.0), 'ginger': (0.4, 1.0),
+    'platinum': (0.08, 0.02), 'blonde': (0.16, 0.05), 'blond': (0.16, 0.05), 'honey': (0.3, 0.25),
+    'strawberry': (0.35, 0.75), 'light brown': (0.55, 0.15), 'brunette': (0.8, 0.12), 'brown': (0.75, 0.12),
+    'dark brown': (0.88, 0.1), 'black': (0.98, 0.05), 'auburn': (0.6, 0.9), 'red': (0.45, 1.0), 'ginger': (0.4, 1.0),
 }
 EYES = {  # linear rgb
     'blue': [0.28, 0.45, 0.62], 'light blue': [0.38, 0.55, 0.72], 'green': [0.2, 0.33, 0.24],
@@ -91,7 +91,7 @@ def parse(text, height_now=1.68):
         ch['hair.color_melanin'], ch['hair.redness'] = HAIR[hair]
         notes.append(f'{hair.capitalize()} hair')
     if _has(t, 'dark roots', 'darker roots', 'roots', 'balayage'):
-        ch['hair.root_melanin'] = min(0.95, ch.get('hair.color_melanin', 0.3) + 0.3); notes.append('Darker roots')
+        ch['hair.root_melanin'] = min(0.95, ch.get('hair.color_melanin', 0.3) + 0.4); notes.append('Darker roots')
     elif 'hair.color_melanin' in ch:
         ch['hair.root_melanin'] = None
     for words, ln, label in ((('pixie', 'very short hair'), 0.1, 'Very short hair'), (('bob', 'short hair', 'chin length'), 0.16, 'Short hair'),
