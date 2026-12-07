@@ -79,7 +79,8 @@ def macro_targets(body):
 
 EXPRESSIONS = {   # friendly expression -> MakeHuman expression units (FACS-like), strength 0..1
     'smile': {'mouth-corner-puller': 0.55, 'eye-left-slit': 0.22, 'eye-right-slit': 0.22, 'mouth-upward-retraction': 0.15},
-    'soft-smile': {'mouth-corner-puller': 0.3, 'eye-left-slit': 0.12, 'eye-right-slit': 0.12},
+    # closed-mouth smile: corners up, lips pressed a little thinner, a hint of smile in the eyes
+    'soft-smile': {'mouth-corner-puller': 0.45, 'mouth-compression': 0.15, 'eye-left-slit': 0.18, 'eye-right-slit': 0.18},
     'lips-parted': {'mouth-parling': 0.35},
     'brows-relaxed': {'eyebrows-left-down': 0.12, 'eyebrows-right-down': 0.12},
 }

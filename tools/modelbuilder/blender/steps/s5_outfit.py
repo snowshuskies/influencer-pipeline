@@ -221,6 +221,13 @@ def build_dress(spec, body, L, bvh):
         ph = rng.random() * 6.28
         folds += a_ * np.sin(k * ang[None, :] + ph + 0.6 * np.sin(zs[:, None] * 9 + k))
     R = R + folds * hz ** 1.3 * o_spec.get('folds', 1.0)
+    # soft horizontal tension creases at the waist and under the bust, where a fitted dress always gathers
+    waist_i = hip_i + int(np.argmin(R[hip_i:top_i].mean(axis=1))) if top_i > hip_i + 1 else hip_i
+    zw = zs[waist_i]
+    for zc, width, amp in ((zw, 0.05, 0.0012), (zw + 0.11, 0.03, 0.0008)):
+        env = np.exp(-((zs - zc) / width) ** 2)[:, None]
+        crease = np.sin(zs[:, None] * 260 + 0.8 * np.sin(ang[None, :] * 3)) * (0.6 + 0.4 * np.sin(ang[None, :] * 2 + 1.0))
+        R = R + amp * env * crease * o_spec.get('folds', 1.0)
     verts, faces = [], []
     for j, z in enumerate(zs):
         for i in range(n):
@@ -239,13 +246,15 @@ def build_dress(spec, body, L, bvh):
     tex = bpy.data.textures.new('drape', 'CLOUDS'); tex.noise_scale = 0.06; tex.noise_depth = 2
     dp = o.modifiers.new('drape', 'DISPLACE'); dp.texture = tex; dp.strength = 0.003; dp.mid_level = 0.5
     o.modifiers.move(len(o.modifiers) - 1, 0)
-    mat = _fabric('dress', o_spec.get('color_rgb', [0.25, 0.33, 0.48]), rough=0.88, sheen=0.25, scale=1400)
+    # a smooth woven crepe: a soft sheen at grazing angles and a faint highlight (it read as matte felt)
+    mat = _fabric('dress', o_spec.get('color_rgb', [0.25, 0.33, 0.48]), rough=0.62, sheen=0.55, scale=1400)
+    mat.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.3
     _seams(mat, J, cy)
     o.data.materials.append(mat)
 
     # spaghetti straps over each shoulder
     for side in (1, -1):
-        x = side * 0.085
+        x = side * 0.1   # over the middle of the collarbone, not hugging the neck
         sh_z = J['joint-l-shoulder'][2]
         cpts = []
         for phi in np.linspace(0, np.pi, 40):

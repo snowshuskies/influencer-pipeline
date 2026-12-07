@@ -1,3 +1,11 @@
+1.5.0
+Five rounds, each checked against the finished photo:
+- Backdrop: warm taupe studio paper; the rim light no longer throws a bright streak on the wall.
+- Dress: "dusty blue" / "steel blue" give the photo's deeper grey-blue; smooth crepe with a soft sheen, soft creases at the waist and under the bust, straps over the middle of the collarbones.
+- Colour: renders use the Khronos PBR Neutral view, which keeps skin warm like a camera (AgX drained it to a pale grey-pink). Saved exposures get a matching offset; render.view and render.look override.
+- Neck and collarbones: new models start with a slimmer, longer neck; the collarbones and the hollow above them are picked out by the light (body.collarbones, 0 turns it off).
+- Hair and smile: "blonde" is a honey blonde with less red; the soft smile is a closed-mouth smile with the corners up and a hint of smile in the eyes.
+
 1.4.6
 - Lashes: finer, curled up, uneven in length and angle, gathered into small clumps, longest toward the outer corner, plus sparse short lower lashes (they read as a thick even comb).
 - Hair lies closer to the head (it puffed out like a helmet).

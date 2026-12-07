@@ -57,6 +57,8 @@ def _area(name, loc, size, energy, color, mirror=True):
     sc.collection.objects.link(o)
     d = Vector((0, 0, 1.5)) - Vector(loc)
     o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    if name == 'rim':   # the rim sits close to the backdrop: a narrow beam keeps it off the wall (it made a bright streak)
+        L.spread = math.radians(35)
     return o
 
 
@@ -90,8 +92,8 @@ def studio():
     nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 2.0
     nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (0.22, 0.20, 0.185, 1)
-    ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (0.38, 0.35, 0.31, 1)
+    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (0.2, 0.165, 0.135, 1)   # warm taupe studio paper
+    ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (0.34, 0.285, 0.235, 1)
     nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], pb.inputs['Base Color'])
     m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
     for o in (wall, floor):

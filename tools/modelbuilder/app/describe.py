@@ -6,7 +6,7 @@ simply left as it was; the app shows a list of what it picked up.
 import re
 
 HAIR = {  # word: (melanin, redness)
-    'platinum': (0.08, 0.02), 'blonde': (0.22, 0.06), 'blond': (0.22, 0.06), 'honey': (0.3, 0.25),
+    'platinum': (0.08, 0.02), 'blonde': (0.24, 0.03), 'blond': (0.24, 0.03), 'honey': (0.3, 0.25),
     'strawberry': (0.35, 0.75), 'light brown': (0.55, 0.15), 'brunette': (0.8, 0.12), 'brown': (0.75, 0.12),
     'dark brown': (0.88, 0.1), 'black': (0.98, 0.05), 'auburn': (0.6, 0.9), 'red': (0.45, 1.0), 'ginger': (0.4, 1.0),
 }
@@ -22,6 +22,7 @@ SKIN = {
 }
 CUPS = {'aa': -0.45, 'a': -0.2, 'b': 0.1, 'c': 0.35, 'd': 0.6, 'dd': 0.8, 'e': 0.85, 'f': 1.0}
 COLOURS = {
+    'dusty blue': [0.1, 0.155, 0.25], 'steel blue': [0.1, 0.155, 0.25], 'powder blue': [0.3, 0.42, 0.58],
     'black': [0.02, 0.02, 0.022], 'white': [0.8, 0.79, 0.76], 'ivory': [0.78, 0.72, 0.6], 'cream': [0.75, 0.68, 0.55],
     'red': [0.45, 0.03, 0.04], 'navy': [0.03, 0.05, 0.14], 'blue': [0.2, 0.27, 0.4], 'green': [0.1, 0.2, 0.12],
     'emerald': [0.03, 0.22, 0.12], 'pink': [0.7, 0.35, 0.4], 'beige': [0.55, 0.45, 0.33], 'grey': [0.3, 0.3, 0.3],
