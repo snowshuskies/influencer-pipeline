@@ -10,7 +10,7 @@ from mathutils import Vector
 from util import surface_from_front, bvh_of
 
 
-def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_len=0.18, ash=0.0):
+def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -44,6 +44,21 @@ def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_l
         tm.inputs[6].default_value = (0.68, 0.84, 1.0, 1)
         tm.inputs[7].default_value = h.inputs['Tint'].default_value
         nt.links.new(tm.outputs[2], h.inputs['Tint'])
+    if lowlights:
+        # dimensional colour: each lock is a little lighter or darker (real blonde is never one flat shade);
+        # per strand random colour averages out to a flat sheet, per lock it reads as depth
+        at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'lock'
+        mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY_ADD'
+        nt.links.new(at.outputs['Fac'], mul.inputs[0])
+        mul.inputs[1].default_value = 2 * lowlights; mul.inputs[2].default_value = 1 - lowlights
+        prod = nt.nodes.new('ShaderNodeMath'); prod.operation = 'MULTIPLY'
+        src = h.inputs['Melanin'].links[0].from_socket if h.inputs['Melanin'].links else None
+        if src is not None:
+            nt.links.new(src, prod.inputs[0])
+        else:
+            prod.inputs[0].default_value = melanin
+        nt.links.new(mul.outputs[0], prod.inputs[1])
+        nt.links.new(prod.outputs[0], h.inputs['Melanin'])
     nt.links.new(h.outputs[0], out.inputs['Surface'])
     return m
 
@@ -61,8 +76,8 @@ def _brow_material(melanin, ash=0.5):
     return m
 
 
-def _make_curves(name, strands, radius_root, radius_tip, mat):
-    """strands: array (n, k, 3) of points."""
+def _make_curves(name, strands, radius_root, radius_tip, mat, lock=None):
+    """strands: array (n, k, 3) of points; lock: optional 0..1 value per strand (shade of its lock)."""
     n, k, _ = strands.shape
     hc = bpy.data.hair_curves.new(name)
     hc.add_curves([k] * n)
@@ -70,6 +85,9 @@ def _make_curves(name, strands, radius_root, radius_tip, mat):
     rad = hc.attributes.get('radius') or hc.attributes.new('radius', 'FLOAT', 'POINT')
     t = np.tile(np.linspace(0, 1, k), n)
     rad.data.foreach_set('value', (radius_root + (radius_tip - radius_root) * t).astype(np.float32))
+    if lock is not None:
+        la = hc.attributes.new('lock', 'FLOAT', 'CURVE')
+        la.data.foreach_set('value', lock.astype(np.float32))
     hc.materials.append(mat)
     o = bpy.data.objects.new(name, hc)
     bpy.context.scene.collection.objects.link(o)
@@ -217,7 +235,7 @@ def build_hair(spec, body, L, seed=7):
     nearest = np.array([kd.find(c)[1] for c in croots])
     off = croots - roots[nearest]
     t = np.linspace(0, 1, k)[None, :, None]
-    clump = 1 - 0.75 * t ** 0.8
+    clump = 1 - 0.85 * t ** 0.8   # locks gather toward the ends
     kids = g[nearest] + off[:, None, :] * clump
     wave = hs.get('wave', 0.0)
     if wave:
@@ -225,7 +243,7 @@ def build_hair(spec, body, L, seed=7):
         kids[:, :, 0] += wave * np.sin(t[..., 0] * 14 + phase) * t[..., 0]
         kids[:, :, 1] += wave * np.cos(t[..., 0] * 14 + phase) * t[..., 0]
     # each lock gets its own gentle drift, so the hair separates into locks instead of one smooth sheet
-    gk = rng.normal(0, 1, (ng, 2, 3)) * np.array([0.004, 0.003, 0.002])
+    gk = rng.normal(0, 1, (ng, 2, 3)) * np.array([0.007, 0.005, 0.003])
     tt = t[..., 0]
     drift = (gk[:, 0][:, None, :] * np.sin(tt * 3.1)[..., None] + gk[:, 1][:, None, :] * np.sin(tt * 7.3)[..., None])
     kids += drift[nearest] * tt[..., None]
@@ -233,8 +251,10 @@ def build_hair(spec, body, L, seed=7):
     # strays / flyaways
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
     mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
-                         root_len=hs.get('root_fade', 0.10), ash=hs.get('ash', 0.8))
-    return _make_curves('hair', kids, 0.00006, 0.000025, mat)
+                         root_len=hs.get('root_fade', 0.10), ash=hs.get('ash', 0.8),
+                         lowlights=hs.get('lowlights', 0.8))
+    lock = rng.random(ng) ** 1.3   # more light locks than dark ones
+    return _make_curves('hair', kids, 0.00006, 0.000025, mat, lock=lock[nearest])
 
 
 def build_brows_lashes(spec, bvh, L, eyes, seed=11):

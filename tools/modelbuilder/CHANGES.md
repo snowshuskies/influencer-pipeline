@@ -1,3 +1,6 @@
+1.4.4
+- Hair: each lock is a little lighter or darker (hair.lowlights, default 0.8), locks drift apart more and gather toward the ends, so the hair has depth instead of hanging as one even sheet.
+
 1.4.3
 - Face: new models start with adult proportions (longer face, lower forehead, slimmer cheeks, slightly longer nose) and a small, tapered feminine chin with a narrower jaw. The younger settings read as a doll.
 - Light: head shots are lit by one dominant soft light (lower fill and bounce), shot at f/2.8, against a softly mottled backdrop instead of a flat grey.
