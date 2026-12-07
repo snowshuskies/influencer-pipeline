@@ -6,7 +6,7 @@ simply left as it was; the app shows a list of what it picked up.
 import re
 
 HAIR = {  # word: (melanin, redness)
-    'platinum': (0.08, 0.02), 'blonde': (0.16, 0.05), 'blond': (0.16, 0.05), 'honey': (0.3, 0.25),
+    'platinum': (0.08, 0.02), 'blonde': (0.22, 0.06), 'blond': (0.22, 0.06), 'honey': (0.3, 0.25),
     'strawberry': (0.35, 0.75), 'light brown': (0.55, 0.15), 'brunette': (0.8, 0.12), 'brown': (0.75, 0.12),
     'dark brown': (0.88, 0.1), 'black': (0.98, 0.05), 'auburn': (0.6, 0.9), 'red': (0.45, 1.0), 'ginger': (0.4, 1.0),
 }
