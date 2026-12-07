@@ -35,6 +35,15 @@ def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_l
         mr.inputs['To Max'].default_value = melanin
         nt.links.new(ci.outputs['Intercept'], mr.inputs['Value'])
         nt.links.new(mr.outputs['Result'], h.inputs['Melanin'])
+        # mid melanin renders orange: the darker roots get an extra-ash tint so they read as dark blonde/brown
+        tm = nt.nodes.new('ShaderNodeMix'); tm.data_type = 'RGBA'
+        tr = nt.nodes.new('ShaderNodeMapRange')
+        tr.inputs['From Min'].default_value = 0.0; tr.inputs['From Max'].default_value = root_len
+        nt.links.new(ci.outputs['Intercept'], tr.inputs['Value'])
+        nt.links.new(tr.outputs['Result'], tm.inputs['Factor'])
+        tm.inputs[6].default_value = (0.68, 0.84, 1.0, 1)
+        tm.inputs[7].default_value = h.inputs['Tint'].default_value
+        nt.links.new(tm.outputs[2], h.inputs['Tint'])
     nt.links.new(h.outputs[0], out.inputs['Surface'])
     return m
 
@@ -139,7 +148,10 @@ def build_hair(spec, body, L, seed=7):
     length = hs['length_m'] * (0.85 + 0.3 * rng.random(ng))
     # short at the forehead (face-framing), longer at the back
     seg = length / (k - 1)
-    extra = 0.003 + 0.009 * rng.random(ng) ** 1.5   # layered volume, not a shell painted on the scalp
+    # layered like real hair: strands from higher roots lie OUTSIDE the ones from lower roots, so the hair
+    # from the crown covers where lower hair leaves the scalp (equal or random layers showed as stacked ridges)
+    hz = (roots[:, 2] - roots[:, 2].min()) / (np.ptp(roots[:, 2]) + 1e-9)
+    extra = 0.003 + 0.007 * hz + 0.0015 * rng.random(ng)
     part_x = {'center': 0.0, 'left': 0.028, 'right': -0.028}.get(hs.get('part', 'center'), 0.0)
     side = np.sign(roots[:, 0] - ec[0] - part_x + 1e-6)
     frontness = np.clip(1 - (roots[:, 1] - ec[1]) / 0.12, 0, 1)
@@ -184,6 +196,17 @@ def build_hair(spec, body, L, seed=7):
     for i, r in enumerate(roots):
         kd.insert(r, i)
     kd.balance()
+    # neighbouring guides lie together: average each guide's path with its nearest neighbours, so the
+    # hair reads as one combed surface instead of stacked rows/ridges at the crown and sides
+    sm = hs.get('guide_smooth', 0.6)
+    if sm:
+        nb = np.array([[n[1] for n in kd.find_n(r, 7)] for r in roots])
+        rel = g - roots[:, None, :]
+        avg = rel[nb].mean(axis=1)
+        tw = np.linspace(0, 1, k)[None, :, None]
+        wsm = sm * (1 - 0.6 * tw)   # strongest near the scalp, locks still separate toward the ends
+        g = roots[:, None, :] + rel * (1 - wsm) + avg * wsm
+        g[:, 1:] = np.array([push_out(g[:, i].copy(), extra) for i in range(1, k)]).transpose(1, 0, 2)
     nearest = np.array([kd.find(c)[1] for c in croots])
     off = croots - roots[nearest]
     t = np.linspace(0, 1, k)[None, :, None]
