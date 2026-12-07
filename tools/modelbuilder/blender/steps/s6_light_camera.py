@@ -67,11 +67,13 @@ def studio():
     bg = w.node_tree.nodes['Background']
     bg.inputs['Color'].default_value = (0.32, 0.30, 0.29, 1); bg.inputs['Strength'].default_value = 0.08
     rigs = {
-        # big soft key, real fill (about 3:1, not 8:1) and a low front bounce like a reflector under the face:
+        # big soft key with a real but lower fill (about 4:1): the earlier 3:1 lit her evenly from every side,
+        # which flattened the face and read as CG; real portraits model the face with one dominant light.
+        # big soft key, real fill (not 8:1) and a low front bounce like a reflector under the face:
         # with too little fill the shadow side of the nose went deep red-brown and read as a painted stripe
         'soft-studio': [_area('key', (-1.5, -1.5, 2.0), 2.6, 95, (1.0, 0.96, 0.92)),
-                        _area('fill', (1.6, -1.2, 1.4), 2.6, 40, (0.95, 0.97, 1.0)),
-                        _area('bounce', (0.0, -1.7, 1.0), 2.0, 22, (1.0, 0.97, 0.94), mirror=False),
+                        _area('fill', (1.6, -1.2, 1.4), 2.6, 24, (0.95, 0.97, 1.0)),
+                        _area('bounce', (0.0, -1.7, 1.0), 2.0, 14, (1.0, 0.97, 0.94), mirror=False),
                         _area('rim', (0.9, 1.4, 2.1), 0.8, 70, (1.0, 0.93, 0.85))],
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
                    _area('bounce', (1.2, -1.2, 1.2), 2.0, 20, (1.0, 0.9, 0.85))],
@@ -81,7 +83,16 @@ def studio():
     bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 0, 0))
     floor = bpy.context.active_object
     m = bpy.data.materials.new('backdrop'); m.use_nodes = True
-    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.30, 0.27, 0.245, 1)
+    # not a perfectly even grey: a painted studio backdrop has soft, blotchy light and colour changes,
+    # which the portrait lens blurs; a flat colour behind her is a strong CG cue
+    nt = m.node_tree; pb = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 2.0
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (0.22, 0.20, 0.185, 1)
+    ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (0.38, 0.35, 0.31, 1)
+    nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], pb.inputs['Base Color'])
     m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
     for o in (wall, floor):
         o.data.materials.append(m)
@@ -111,7 +122,7 @@ def camera_for(shot, L):
     off = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
     cam = bpy.data.cameras.new(shot['name']); cam.lens = lens
     cam.dof.use_dof = shot['framing'] in ('eye', 'head')
-    cam.dof.aperture_fstop = 4.5
+    cam.dof.aperture_fstop = 2.8 if shot['framing'] == 'head' else 4.5   # portrait lens wide open: soft background
     cam.dof.focus_distance = off.length - 0.06
     o = bpy.data.objects.new('cam-' + shot['name'], cam); o.location = target + off
     o.rotation_euler = (target - o.location).to_track_quat('-Z', 'Y').to_euler()
