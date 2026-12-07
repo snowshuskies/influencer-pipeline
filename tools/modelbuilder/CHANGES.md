@@ -1,3 +1,7 @@
+1.4.5
+- Final photos are rendered without the noise filter (at 384 samples), which was smoothing away pores, skin texture and single brow hairs. The leftover fine noise reads as film grain. Portfolio renders take longer on the laptop. Previews stay fast and filtered. Settings: render.denoise and render.clean_samples.
+- Camera focus sits exactly on the front of the nearer eye (it was about 1 cm in front of the eyes).
+
 1.4.4
 - Hair: each lock is a little lighter or darker (hair.lowlights, default 0.8), locks drift apart more and gather toward the ends, so the hair has depth instead of hanging as one even sheet.
 
