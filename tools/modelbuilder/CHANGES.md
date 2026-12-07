@@ -5,6 +5,7 @@ Checked against the six new reference photos of the blonde example:
 - Skin: pores are larger (about 0.8 mm apart, as in the close-up reference) and twice as deep, so they show in close-ups.
 - Eye close-ups have no depth blur (even at f/8 only about 6 mm stayed sharp, which blurred the skin).
 - Hair: the hairline comes further down at the temples (hair.temple_drop, default 3.5 cm), so the hair frames her face instead of showing a broad bare forehead.
+- Face: new models start from a face FITTED to the blonde example's reference photos (front and three-quarter together) with a free face-landmark model, instead of hand-tuned sliders. The old start had brows 17% too high, a 15% narrow mouth and a pointed, doll-like chin. The fitting tool is dev/fit_face.py.
 - "Blonde" in Describe is now a lighter honey blonde with a light ash tint (the strong ash turned it olive), and the brows are lighter to match.
 
 1.6.0
