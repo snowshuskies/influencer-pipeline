@@ -198,6 +198,7 @@ def build_hair(spec, body, L, seed=7):
         low = p[:, 2] < shoulder_z + 0.06
         d[:, 1] += np.where(front_strand, -0.035, 0.02) * low   # front lengths fall over the chest, the rest down her back
         d /= np.linalg.norm(d, axis=1)[:, None]
+        prev = p
         p = p + d * seg[:, None]
         p = push_out(p, extra)
         # collide with her body (shoulders, chest, back) so hair rests on her instead of passing through
@@ -212,6 +213,16 @@ def build_hair(spec, body, L, seed=7):
                 if (Vector(np_) - Vector(p[j])).length < 0.015:   # ignore far, wrong-side surfaces
                     p[j] = np_
         g[:, i] = p
+        # the strand keeps heading the way it actually moved: if it kept its old heading after being pushed
+        # aside, it sprang back once the push let go (below the ear, past the cheek) and bent into a loop
+        mv = p - prev
+        mvn = np.linalg.norm(mv, axis=1)[:, None]
+        d = np.where(mvn > 1e-6, mv / (mvn + 1e-12), d)
+    # iron out remaining kinks: a few passes of neighbour averaging along each strand, re-checked against the head
+    for _ in range(hs.get('kink_smooth', 3)):
+        g[:, 1:-1] = 0.5 * g[:, 1:-1] + 0.25 * (g[:, :-2] + g[:, 2:])
+        for i in range(1, k):
+            g[:, i] = push_out(g[:, i].copy(), extra)
 
     # --- children clump around guides
     nc_ = hs['count']
