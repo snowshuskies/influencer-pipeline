@@ -1,3 +1,10 @@
+1.6.1
+Checked against the six new reference photos of the blonde example:
+- Light: the back light is off by default (render.rim, 0 to 1). Shining through the hair on her shoulders it burnt a white patch there and put an orange glow on the side of the nose; the reference photos have no back light.
+- Hair: below the jaw the side hair goes further back, past the neck and onto her back, so her neck and shoulders show.
+- Skin: pores are larger (about 0.8 mm apart, as in the close-up reference) and twice as deep, so they show in close-ups.
+- Eye close-ups have no depth blur (even at f/8 only about 6 mm stayed sharp, which blurred the skin).
+
 1.6.0
 More rounds against the finished photo:
 - Backdrop: brighter warm taupe paper with a soft glow behind her (render.backdrop_glow, default 0.55); the rim, fill and bounce lights are gentler, so the lit side of the hair no longer burns out.

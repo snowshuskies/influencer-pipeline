@@ -55,14 +55,16 @@ def _area(name, loc, size, energy, color, mirror=True):
     if not mirror:   # lights the skin but never shows up as a big grey disc over the pupils
         o.visible_glossy = False
     sc.collection.objects.link(o)
-    d = Vector((0, 0, 1.5)) - Vector(loc)
+    # the rim aims at her head: aimed at chest height its narrow beam burnt the tops of the shoulders white
+    o['aim_z'] = 1.72 if name == 'rim' else 1.5
+    d = Vector((0, 0, o['aim_z'])) - Vector(loc)
     o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     if name == 'rim':   # the rim sits close to the backdrop: a narrow beam keeps it off the wall (it made a bright streak)
         L.spread = math.radians(35)
     return o
 
 
-def studio(bg_glow=0.55):
+def studio(bg_glow=0.55, rim=0.0):
     """Builds both light presets once; set_light() switches between them per shot."""
     sc = bpy.context.scene
     w = bpy.data.worlds.new('world'); sc.world = w; w.use_nodes = True
@@ -77,7 +79,7 @@ def studio(bg_glow=0.55):
                         # finished photo is lit softly from near the camera, with no dark band beside the nose
                         _area('fill', (1.6, -1.2, 1.4), 2.6, 18, (0.95, 0.97, 1.0)),
                         _area('bounce', (0.0, -1.7, 1.0), 2.0, 9, (1.0, 0.97, 0.94), mirror=False),
-                        _area('rim', (0.9, 1.4, 2.1), 0.8, 40, (1.0, 0.93, 0.85))],
+                        _area('rim', (0.9, 1.4, 2.1), 0.8, 40 * rim, (1.0, 0.93, 0.85))],
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
                    _area('bounce', (1.2, -1.2, 1.2), 2.0, 20, (1.0, 0.9, 0.85))],
     }
@@ -128,7 +130,7 @@ def set_light(rigs, name, yaw=0):
             o['home'] = tuple(o.location)
         x, y, z = o['home']
         o.location = (x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot), z)
-        d = Vector((0, 0, 1.5)) - o.location
+        d = Vector((0, 0, o.get('aim_z', 1.5))) - o.location
         o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 
 
@@ -139,8 +141,8 @@ def camera_for(shot, L):
     y, p = math.radians(shot['yaw']), math.radians(shot['pitch'])
     off = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
     cam = bpy.data.cameras.new(shot['name']); cam.lens = lens
-    cam.dof.use_dof = shot['framing'] in ('eye', 'head')
-    cam.dof.aperture_fstop = {'head': 2.8, 'eye': 8.0}.get(shot['framing'], 4.5)   # portrait lens wide open: soft background
+    cam.dof.use_dof = shot['framing'] == 'head'   # eye close-ups: at 35 cm even f/8 kept only ~6 mm sharp, so the skin blurred
+    cam.dof.aperture_fstop = 2.8 if shot['framing'] == 'head' else 4.5   # portrait lens wide open: soft background
     # focus exactly on the front of the nearer eye (it was set 1 cm in front of the eyes, so close-ups
     # and the f/2.8 head shots came out soft and the skin detail was lost in the blur)
     pos = target + off

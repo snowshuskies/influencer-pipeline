@@ -99,7 +99,7 @@ def main():
         else:
             build_top(spec, body, L); build_jeans(spec, body, L)
         build_heels(spec, body, L)
-    rigs = studio(spec.get('render', {}).get('backdrop_glow', 0.55))
+    rigs = studio(spec.get('render', {}).get('backdrop_glow', 0.55), spec.get('render', {}).get('rim', 0.0))   # rim off: shining through the hair on her shoulders it burnt a white patch; the reference photos have no back light
     with open(os.path.join(out, 'marks.json'), 'w', encoding='utf-8') as fh:
         json.dump([{**m, 'xyz_m': [round(c, 5) for c in p]} for m, p in marks], fh, indent=2)
 

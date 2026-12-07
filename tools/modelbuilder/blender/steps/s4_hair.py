@@ -220,7 +220,8 @@ def build_hair(spec, body, L, seed=7):
         if tuck:   # side hair goes BEHIND the jaw and the ear from ear level down (photos show her jawline and neck)
             rz_ = p[:, 2] - ec[2]
             ramp = np.clip((-0.01 - rz_) / 0.05, 0, 1) * np.clip((np.abs(p[:, 0] - ec[0]) - 0.04) / 0.02, 0, 1)
-            ylim2 = ec[1] + 0.02 + tuck * 0.075 * ramp
+            neck_ = np.clip((-0.08 - rz_) / 0.06, 0, 1)   # below the jaw: back past the neck, onto her back
+            ylim2 = ec[1] + 0.02 + tuck * (0.075 + 0.07 * neck_) * ramp
             m_ = ~front_strand & (p[:, 1] < ylim2) & (i >= 3)
             # ease back over several steps (a full jump in one step flung strands up and back into spikes)
             p[m_, 1] = np.minimum(ylim2[m_], p[m_, 1] + 0.5 * seg[m_])
