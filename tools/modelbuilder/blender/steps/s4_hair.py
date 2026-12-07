@@ -163,7 +163,7 @@ def build_hair(spec, body, L, seed=7):
         inface = face & (np.abs(p[:, 0]) < half)
         p[inface, 0] = np.sign(p[inface, 0] + 1e-6) * half[inface]
         # beside the face the hair lies along the cheek, not in a flat curtain out in front of it
-        ylim = ec[1] + 0.02 + 0.03 * np.clip((-0.01 - rz) / 0.03, 0, 1)   # below the eyes the hair falls behind the cheek
+        ylim = ec[1] + 0.02 + 0.03 * np.clip((-0.01 - rz) / 0.07, 0, 1)   # below the eyes the hair eases behind the cheek (a sudden step bent locks into loops)
         p[inface, 1] = np.maximum(p[inface, 1], ylim[inface])   # profile views show her cheek, not a veil of hair
         return p
 

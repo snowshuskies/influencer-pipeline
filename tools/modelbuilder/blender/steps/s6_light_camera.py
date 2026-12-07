@@ -74,8 +74,8 @@ def studio(bg_glow=0.55):
         # big soft key, real fill (not 8:1) and a low front bounce like a reflector under the face:
         # with too little fill the shadow side of the nose went deep red-brown and read as a painted stripe
         'soft-studio': [_area('key', (-1.5, -1.5, 2.0), 2.6, 95, (1.0, 0.96, 0.92)),
-                        _area('fill', (1.6, -1.2, 1.4), 2.6, 24, (0.95, 0.97, 1.0)),
-                        _area('bounce', (0.0, -1.7, 1.0), 2.0, 14, (1.0, 0.97, 0.94), mirror=False),
+                        _area('fill', (1.6, -1.2, 1.4), 2.6, 14, (0.95, 0.97, 1.0)),
+                        _area('bounce', (0.0, -1.7, 1.0), 2.0, 9, (1.0, 0.97, 0.94), mirror=False),
                         _area('rim', (0.9, 1.4, 2.1), 0.8, 40, (1.0, 0.93, 0.85))],
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
                    _area('bounce', (1.2, -1.2, 1.2), 2.0, 20, (1.0, 0.9, 0.85))],

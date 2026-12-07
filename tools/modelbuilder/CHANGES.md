@@ -1,3 +1,12 @@
+1.6.0
+More rounds against the finished photo:
+- Backdrop: brighter warm taupe paper with a soft glow behind her (render.backdrop_glow, default 0.55); the rim, fill and bounce lights are gentler, so the lit side of the hair no longer burns out.
+- Hair: a little less glossy, darker roots fade over a longer stretch, and the hair below the eyes eases behind the cheek.
+- Skin: a touch more sheen; lips are a natural tint instead of a painted colour.
+- Face: rounder, softer chin, fuller cheekbones, a smaller mouth and thinner lips, a shorter nose, eyes set a little lower.
+- Brows: closer to the hair colour (they were much darker than blonde hair).
+- Shoulders: new models start with narrower, softer, sloping shoulders (they read broad, square and padded).
+
 1.5.0
 Five rounds, each checked against the finished photo:
 - Backdrop: warm taupe studio paper; the rim light no longer throws a bright streak on the wall.
