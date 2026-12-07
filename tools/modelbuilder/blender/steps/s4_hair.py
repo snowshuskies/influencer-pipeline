@@ -201,15 +201,29 @@ def build_hair(spec, body, L, seed=7):
     p = roots + nrm * 0.0015
     bvh = bvh_of(body)
     shoulder_z = L['joints']['joint-l-shoulder'][2]
+    tuck = hs.get('tuck', 0.6)
     front_strand = (frontness > 0.6) & (rng.random(ng) < hs.get('front', 0.3))   # a few locks fall in front of the shoulders, most behind (as in the photo)
     for i in range(1, k):
         d = d * 0.76 + np.array([0, 0, -1.0]) * 0.24
         low = p[:, 2] < shoulder_z + 0.06
         d[:, 1] += np.where(front_strand, -0.035, 0.035) * low   # front lengths fall over the chest, the rest down her back
+        # tuck: side hair that is not a front lock sweeps back behind the ear and the neck from ear level down,
+        # so the jaw, neck and collarbones show as in the photos (it hung as a curtain over the side of the face)
+        if tuck:
+            below_ear = np.clip((ec[2] - 0.0 - p[:, 2]) / 0.06, 0, 1)
+            sideish = np.clip((np.abs(p[:, 0] - ec[0]) - 0.03) / 0.03, 0, 1)
+            d[:, 1] += tuck * 0.12 * below_ear * sideish * ~front_strand
         d /= np.linalg.norm(d, axis=1)[:, None]
         prev = p
         p = p + d * seg[:, None]
         p = push_out(p, extra)
+        if tuck:   # side hair goes BEHIND the jaw and the ear from ear level down (photos show her jawline and neck)
+            rz_ = p[:, 2] - ec[2]
+            ramp = np.clip((-0.01 - rz_) / 0.05, 0, 1) * np.clip((np.abs(p[:, 0] - ec[0]) - 0.04) / 0.02, 0, 1)
+            ylim2 = ec[1] + 0.02 + tuck * 0.075 * ramp
+            m_ = ~front_strand & (p[:, 1] < ylim2) & (i >= 3)
+            # ease back over several steps (a full jump in one step flung strands up and back into spikes)
+            p[m_, 1] = np.minimum(ylim2[m_], p[m_, 1] + 0.5 * seg[m_])
         # collide with her body (shoulders, chest, back) so hair rests on her instead of passing through
         for j in range(ng):
             loc, nor, _, dist = bvh.find_nearest(Vector(p[j]))
