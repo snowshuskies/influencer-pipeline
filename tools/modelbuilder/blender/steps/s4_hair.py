@@ -131,6 +131,15 @@ def build_hair(spec, body, L, seed=7):
     ear_x = float(np.abs(rv[ear_box, 0]).max()) if ear_box.any() else 0.085
     head_c = np.array([0.0, ec[1] + 0.085, ec[2] + 0.02])
     head_r = np.array([0.083, 0.105, 0.115])
+    # fit the hair shell to HER skull (top, back and sides): the fixed shell sat 2 cm behind and 1 cm above
+    # the skull and narrower than it, so the hair made a tall, deep dome at the crown ("cone head" in profile)
+    sk = (rv[:, 2] > 0.0) & (np.abs(rv[:, 0]) < 0.12) & (rv[:, 1] > 0.0)
+    if sk.sum() > 50 and hs.get('fit_skull', True):
+        top, back, wide = rv[sk, 2].max() + 0.003, rv[sk, 1].max() + 0.003, np.abs(rv[sk, 0]).max() + 0.002
+        y0, z0 = -0.02, -0.095                     # the shell's front and bottom stay where they were
+        head_c = np.array([0.0, ec[1] + (y0 + back) / 2, ec[2] + (z0 + top) / 2])
+        head_r = np.array([wide, (back - y0) / 2, (top - z0) / 2])
+        print('MB:INFO hair shell fitted to the skull: top %.3f back %.3f half-width %.3f' % (top, back, wide), flush=True)
 
     def push_out(p, extra):
         q = (p - head_c) / (head_r + extra[:, None])

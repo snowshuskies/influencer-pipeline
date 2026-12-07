@@ -106,6 +106,10 @@ STARTING_FACE = {
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded)
     'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6,
     'torso/torso-vshape-decr-incr': -0.3, 'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4,
+    # 1.6.0 head shape: a fuller oval face (it read long, narrow and pinched) and a shorter back of the skull
+    'head/head-scale-horiz-decr-incr': -0.1, 'head/head-scale-vert-decr-incr': 0.0, 'head/head-fat-decr-incr': 0.0,
+    'head/head-invertedtriangular': 0.2, 'head/head-oval': 0.7, 'cheek/cheek-volume-decr-incr': -0.25,
+    'chin/chin-width-decr-incr': -0.15, 'head/head-back-scale-depth-decr-incr': -0.2,
 }
 
 
