@@ -89,30 +89,23 @@ BODY_GROUPS = ['Shoulders and neck', 'Bust', 'Waist and hips', 'Legs']
 # a natural, feminine starting face (every new model starts here, then gets her own sliders)
 STARTING_FACE = {
     'head/head-oval': 0.5, 'head/head-scale-horiz-decr-incr': -0.4, 'head/head-age-decr-incr': 0.25,
-    'nose/nose-scale-horiz-decr-incr': -0.35, 'nose/nose-scale-vert-decr-incr': -0.15, 'nose/nose-point-width-decr-incr': -0.4,
+    'nose/nose-scale-horiz-decr-incr': -0.35, 'nose/nose-scale-vert-decr-incr': 0.15, 'nose/nose-point-width-decr-incr': -0.4,
     'nose/nose-volume-decr-incr': -0.3, 'nose/nose-nostrils-width-decr-incr': -0.3, 'nose/nose-point-down-up': 0.2,
-    'mouth/mouth-upperlip-volume-decr-incr': -0.15, 'mouth/mouth-lowerlip-volume-decr-incr': -0.25,
-    'mouth/mouth-cupidsbow-decr-incr': 0.5, 'mouth/mouth-scale-horiz-decr-incr': -0.2,
-    'chin/chin-width-decr-incr': -0.3, 'chin/chin-bones-decr-incr': -0.6, 'chin/chin-height-decr-incr': -0.1, 'chin/chin-triangle': 0.1,
-    'cheek/cheek-bones-decr-incr': 0.3, 'cheek/cheek-volume-decr-incr': -0.5,
+    'mouth/mouth-upperlip-volume-decr-incr': 0.12, 'mouth/mouth-lowerlip-volume-decr-incr': 0.12,
+    'mouth/mouth-cupidsbow-decr-incr': 0.5, 'mouth/mouth-scale-horiz-decr-incr': -0.12,
+    'chin/chin-width-decr-incr': -0.5, 'chin/chin-bones-decr-incr': -0.6, 'chin/chin-height-decr-incr': -0.1, 'chin/chin-triangle': 0.3,
+    'cheek/cheek-bones-decr-incr': 0.6, 'cheek/cheek-volume-decr-incr': -0.5,
     # adult proportions: longer face, lower forehead, longer chin (the younger settings read as a doll)
-    'head/head-scale-vert-decr-incr': 0.2, 'forehead/forehead-scale-vert-decr-incr': 0.0,
+    'head/head-scale-vert-decr-incr': 0.2, 'forehead/forehead-scale-vert-decr-incr': -0.3,
     'eyebrows/eyebrows-trans-down-up': 0.35, 'eyebrows/eyebrows-angle-down-up': 0.3,
-    'neck/neck-scale-horiz-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5, 'neck/neck-scale-vert-decr-incr': 0.2, 'eyes/eye-scale-decr-incr': 0.0, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.4,
+    'neck/neck-scale-horiz-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5, 'neck/neck-scale-vert-decr-incr': 0.2, 'eyes/eye-scale-decr-incr': 0.12, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.2,
     'eyes/eye-corner2-down-up': 0.2, 'eyes/eye-bag-decr-incr': -0.5,
     # 1.4.0: slimmer, more sculpted face (the old start read wide and flat)
     'head/head-fat-decr-incr': -0.25, 'head/head-invertedtriangular': 0.35, 'forehead/forehead-temple-decr-incr': -0.25,
-    'nose/nose-scale-depth-decr-incr': 0.0, 'nose/nose-width1-decr-incr': -0.3, 'nose/nose-width2-decr-incr': -0.2,
+    'nose/nose-scale-depth-decr-incr': 0.2, 'nose/nose-width1-decr-incr': -0.3, 'nose/nose-width2-decr-incr': -0.2,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded)
     'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6,
     'torso/torso-vshape-decr-incr': -0.3, 'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4,
-    # 1.6.0 head shape, golden-ratio face: hairline-to-chin length is 1.6x the cheek width (it was 1.4x and read
-    # too wide), pupils about half the face width apart, mouth about 1.6x the nose width; shorter back of the skull
-    'head/head-scale-horiz-decr-incr': -1.0, 'head/head-scale-vert-decr-incr': 0.5, 'head/head-fat-decr-incr': -0.5,
-    'head/head-invertedtriangular': 0.2, 'head/head-oval': 0.9, 'cheek/cheek-volume-decr-incr': -0.8,
-    'cheek/cheek-bones-decr-incr': 0.0, 'eyes/eye-trans-in-out': 0.8, 'nose/nose-scale-horiz-decr-incr': -0.1,
-    'chin/chin-width-decr-incr': -0.15, 'head/head-back-scale-depth-decr-incr': -0.2,
-    'ears/ear-wing-decr-incr': -0.7, 'ears/ear-flap-decr-incr': -0.4, 'ears/ear-scale-decr-incr': -0.2,   # smaller ears that lie flat
 }
 
 
