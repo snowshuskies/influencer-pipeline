@@ -582,6 +582,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
         h += '<div class="label">Models</div><div class="cols2">' + MODELS.map((m, i) => '<button class="mcard" data-go="' + (owner() ? 'model:' : 'review:review:') + esc(m.id) + '">' + av(m) + '<span class="t"><b>' + esc(m.name) + '</b><span>' + esc(modelLine(m, sums[i])) + '</span></span>' +
           (sums[i].review ? '<span class="chip warn">' + sums[i].review + ' to review</span>' : !m.active ? '<span class="chip">Setup</span>' : '') + '</button>').join('') +
           (owner() ? '<button class="mcard" data-go="add" style="border-style:dashed;justify-content:center;color:var(--accent);font-weight:600">+ Add a model</button>' : '') + '</div>';
+        if (owner()) h += '<div class="row" style="margin:-4px 0 14px">' + MODELS.map(m => '<button class="small" data-go="photos:' + esc(m.id) + '">' + esc(m.name) + '\'s photos</button>').join('') + '</div>';
       } else {
         const m = model(cur()), s = sums[0];
         h += '<div class="card"><h2>Next post</h2>' + (s.next ? '<p style="margin:0"><b>' + esc(s.next.title || s.next.format) + '</b><br><span class="muted">' + esc(when(s.next.scheduled_at)) + ' · ' + esc(statusText(s.next.status)) + '</span></p>' : '<p class="muted" style="margin:0">Nothing queued yet. Run <b>Plan next week</b> for her in the Run tab.</p>') + '</div>' +
@@ -919,7 +920,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
           '<div class="kv"><span>Queued posts</span><b>' + sums[i] + '</b></div>' +
           '<div class="toggle"><b>Model on</b><button class="switch' + (m.active ? ' on' : '') + '" data-mset="' + esc(m.id) + ':active" aria-label="Model on"></button></div>' +
           '<div class="toggle"><b>Posting</b><button class="switch' + (!m.paused ? ' on' : '') + '" data-mset="' + esc(m.id) + ':paused" aria-label="Posting"></button></div>' +
-          '<div class="row"><button class="small" data-go="model:' + esc(m.id) + '">Open</button></div></div>';
+          '<div class="row"><button class="small" data-go="model:' + esc(m.id) + '">Open</button><button class="small primary" data-go="photos:' + esc(m.id) + '">Photos</button></div></div>';
       });
       h += '</div><p class="muted">Each model has her own face, calendar, Instagram and TikTok logins and switches. Keep a separate email and phone number for each account, and add new models a week or more apart.</p>';
       $app.innerHTML = h;
@@ -994,7 +995,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
       const last = p => (p.post_stats || []).sort((a, b) => a.taken_at < b.taken_at ? -1 : 1).slice(-1)[0] || {};
       const sum = k => pub.reduce((t, p) => t + (last(p)[k] || 0), 0);
       const ig = !!IG[id];
-      let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="models">All models</button></div><div class="cols2"><div>';
+      let h = '<div class="row" style="margin:0 0 14px"><button class="small" data-go="models">All models</button><button class="small primary" data-go="photos:' + esc(id) + '">Her photos</button></div><div class="cols2"><div>';
       h += '<div class="grid"><div class="tile"><b>' + pub.length + '</b><span>Posts, 30 days</span></div><div class="tile"><b>' + fmt(sum('reach')) + '</b><span>Reach, 30 days</span></div><div class="tile"><b>' + fmt(pub.length ? Math.round(sum('reach') / pub.length) : null) + '</b><span>Reach per post</span></div><div class="tile"><b>' + fmt(sum('saves') + sum('shares')) + '</b><span>Saves + shares</span></div></div>';
       h += '<div class="card"><h2>Switches</h2>' +
         '<div class="toggle"><div><b>Model on</b><div class="muted">Off = no images are made and nothing posts for her.</div></div><button class="switch' + (m.active ? ' on' : '') + '" data-mset="' + esc(id) + ':active" aria-label="Model on"></button></div>' +
