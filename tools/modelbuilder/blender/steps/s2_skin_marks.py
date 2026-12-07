@@ -127,14 +127,31 @@ def build_skin(spec, obj, bvh, L):
         link(nt, tex.outputs['Color'], mm.inputs[6]); mm.inputs[7].default_value = (*gain, 1.0)
         amt = node(nt, 'ShaderNodeValue', (-1100, 1100)); amt.outputs[0].default_value = s.get('photo_amount', 1.0)
         col = _mix(nt, amt.outputs[0], col, mm.outputs[2], (-650, 700))
+        # a heavily freckled photo skin speckles the whole body; real freckles gather on the face and shoulders.
+        # Below the collarbones blend to a clean skin from the same pack.
+        body_skin = s.get('photo_body', 'onlytheghosts_young_eurasian_female' if 'freckles' in photo else None)
+        bpath = pick_photo_skin(dict(spec, skin=dict(s, photo=body_skin))) if body_skin else None
+        if bpath and bpath != photo:
+            img2 = bpy.data.images.load(bpath, check_existing=True)
+            tex2 = node(nt, 'ShaderNodeTexImage', (-1100, 1300)); tex2.image = img2; tex2.interpolation = 'Cubic'
+            link(nt, uvn.outputs['UV'], tex2.inputs['Vector'])
+            mm2 = nt.nodes.new('ShaderNodeMix'); mm2.location = (-850, 1300); mm2.data_type = 'RGBA'; mm2.blend_type = 'MULTIPLY'
+            mm2.inputs['Factor'].default_value = 1.0
+            link(nt, tex2.outputs['Color'], mm2.inputs[6]); mm2.inputs[7].default_value = (*_photo_gain(img2, tone), 1.0)
+            sepz = node(nt, 'ShaderNodeSeparateXYZ', (-1100, 1500)); link(nt, co, sepz.inputs[0])
+            fm = node(nt, 'ShaderNodeMapRange', (-950, 1500))
+            fm.inputs['From Min'].default_value = ec[2] - 0.26; fm.inputs['From Max'].default_value = ec[2] - 0.17
+            link(nt, sepz.outputs['Z'], fm.inputs['Value'])
+            both = _mix(nt, fm.outputs['Result'], mm2.outputs[2], mm.outputs[2], (-750, 1300))
+            col = _mix(nt, amt.outputs[0], col, both, (-600, 1100))
         bw = node(nt, 'ShaderNodeRGBToBW', (-850, 1100)); link(nt, tex.outputs['Color'], bw.inputs[0])
         photo_lum = bw.outputs[0]
         print('MB:STAGE Photo skin ' + os.path.basename(os.path.dirname(photo)), flush=True)
 
     # blush on both cheeks
     for i, side in enumerate((1, -1)):
-        loc, _ = surface_from_front(bvh, ec[0] + side * 0.035, ec[2] - 0.03)
-        m = _spot(nt, co, loc, 0.0, 0.03, (-1100, -100 - i * 160))
+        loc, _ = surface_from_front(bvh, ec[0] + side * 0.042, ec[2] - 0.028)
+        m = _spot(nt, co, loc, 0.0, 0.02, (-1100, -100 - i * 160))
         f = node(nt, 'ShaderNodeMath', (-700, -100 - i * 160)); f.operation = 'MULTIPLY'
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = s.get('blush', 0.3) * 0.5
         col = _mix(nt, f.outputs[0], col, (0.78, 0.42, 0.40), (-450, 200 - i * 120))
@@ -158,8 +175,10 @@ def build_skin(spec, obj, bvh, L):
         sc_ = node(nt, 'ShaderNodeMath', (-550, 600)); sc_.operation = 'MAXIMUM'
         link(nt, top.outputs['Result'], sc_.inputs[0]); link(nt, bb.outputs[0], sc_.inputs[1])
         mel = hs.get('root_melanin', hs.get('color_melanin', 0.5))
-        root = (0.32 * (1 - mel) + 0.03, 0.22 * (1 - mel) + 0.02, 0.12 * (1 - mel) + 0.015)
-        col = _mix(nt, sc_.outputs[0], col, root, (-350, 600))
+        root = (0.22 * (1 - mel) + 0.03, 0.17 * (1 - mel) + 0.022, 0.12 * (1 - mel) + 0.016)   # ash, not orange
+        sc2 = node(nt, 'ShaderNodeMath', (-450, 650)); sc2.operation = 'MULTIPLY'
+        link(nt, sc_.outputs[0], sc2.inputs[0]); sc2.inputs[1].default_value = 0.35
+        col = _mix(nt, sc2.outputs[0], col, root, (-350, 600))
 
     # lips: exact lip shape from the UV mask (falls back to an ellipse)
     lip_mask = None
@@ -220,7 +239,7 @@ def build_skin(spec, obj, bvh, L):
         col = _mix(nt, f3.outputs[0], col, (0.52, 0.30, 0.20), (0, -300))
 
     # natural colour zones: warmer nose tip and ears, slightly darker, cooler under the eyes
-    zones = [((0.0, -0.035), 0.012, 0.018, (0.62, 0.32, 0.28), 0.35),           # nose tip
+    zones = [((0.0, -0.035), 0.008, 0.014, (0.62, 0.32, 0.28), 0.15),           # nose tip
              ((0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45), ((-0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45),  # ears
              ((0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28), ((-0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28)]  # under-eye
     for zi, ((zx, zz), r0, soft, zc, amt) in enumerate(zones):
@@ -236,6 +255,14 @@ def build_skin(spec, obj, bvh, L):
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = amt
         col = _mix(nt, f.outputs[0], col, zc, (100, -800 - 120 * zi))
 
+    # the eye socket skin right around the eyeball (visible in the corners) is shaded, moist and pink, not lit skin
+    ey = spec.get('eyes', {})
+    er = ey.get('radius_m', 0.0115)
+    eye_c = [(e[0], e[1] + ey.get('forward_m', 0.0), e[2]) for e in (L['eye_l'], L['eye_r'])]
+    for i, e in enumerate(eye_c):
+        m = _spot(nt, co, e, er + 0.0006, 0.0012, (-300, -2900 - 160 * i))
+        col = _mix(nt, m, col, (0.13, 0.065, 0.06), (100, -1600 - 120 * i))
+
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)
     for i, (mk, p) in enumerate(marks):
@@ -245,8 +272,21 @@ def build_skin(spec, obj, bvh, L):
 
     link(nt, col, bsdf.inputs['Base Color'])
     bsdf.inputs['Subsurface Weight'].default_value = 1.0
-    bsdf.inputs['Subsurface Radius'].default_value = (1.0, 0.42, 0.26)
+    bsdf.inputs['Subsurface Radius'].default_value = (0.9, 0.45, 0.3)   # less red bleed in the shadows
     bsdf.inputs['Subsurface Scale'].default_value = s.get('subsurface', 0.006)
+    # thin skin at the eye corners and lid rims glowed orange: much less scatter right around the eyes
+    near = None
+    for i, e in enumerate(eye_c):
+        m = _spot(nt, co, e, er + 0.0015, 0.004, (1000, 700 + 160 * i))
+        if near is None:
+            near = m
+        else:
+            mx = node(nt, 'ShaderNodeMath', (1150, 700)); mx.operation = 'MAXIMUM'
+            link(nt, near, mx.inputs[0]); link(nt, m, mx.inputs[1]); near = mx.outputs[0]
+    ssm = node(nt, 'ShaderNodeMapRange', (1150, 500))
+    ssm.inputs['To Min'].default_value = s.get('subsurface', 0.006); ssm.inputs['To Max'].default_value = s.get('subsurface', 0.006) * 0.08
+    link(nt, near, ssm.inputs['Value'])
+    link(nt, ssm.outputs['Result'], bsdf.inputs['Subsurface Scale'])
     bsdf.inputs['Roughness'].default_value = 0.48
     # skin is never one roughness: oilier T-zone/nose, glossy lips
     rn = node(nt, 'ShaderNodeTexNoise', (700, 300), Scale=60.0, Detail=3.0)
@@ -275,12 +315,25 @@ def build_skin(spec, obj, bvh, L):
     add = node(nt, 'ShaderNodeMath', (850, -700)); add.operation = 'ADD'
     link(nt, pores.outputs['Distance'], add.inputs[0]); link(nt, fine.outputs['Fac'], add.inputs[1])
     bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=s.get('pore_strength', 0.25), Distance=0.0004)
-    link(nt, add.outputs[0], bump.inputs['Height'])
+    height = add.outputs[0]
     if photo_lum is not None:   # the photo's own pores and creases add to the bump
         pl = node(nt, 'ShaderNodeMath', (850, -900)); pl.operation = 'MULTIPLY_ADD'
         link(nt, photo_lum, pl.inputs[0]); pl.inputs[1].default_value = s.get('photo_bump', 1.5)
-        link(nt, add.outputs[0], pl.inputs[2])
-        link(nt, pl.outputs[0], bump.inputs['Height'])
+        link(nt, height, pl.inputs[2])
+        height = pl.outputs[0]
+    if lip_mask is not None:    # real lips have fine vertical lines, not a smooth rubber surface
+        lmap = node(nt, 'ShaderNodeMapping', (500, -1100))
+        lmap.inputs['Scale'].default_value = (2200.0, 300.0, 70.0)
+        link(nt, co, lmap.inputs['Vector'])
+        lw = node(nt, 'ShaderNodeTexNoise', (650, -1100), Scale=1.0, Detail=4.0, Roughness=0.5)
+        link(nt, lmap.outputs[0], lw.inputs['Vector'])
+        lm3 = node(nt, 'ShaderNodeMath', (800, -1100)); lm3.operation = 'MULTIPLY'
+        link(nt, lw.outputs['Fac'], lm3.inputs[0]); link(nt, lip_mask, lm3.inputs[1])
+        lm4 = node(nt, 'ShaderNodeMath', (950, -1100)); lm4.operation = 'MULTIPLY_ADD'
+        link(nt, lm3.outputs[0], lm4.inputs[0]); lm4.inputs[1].default_value = 2.5
+        link(nt, height, lm4.inputs[2])
+        height = lm4.outputs[0]
+    link(nt, height, bump.inputs['Height'])
     link(nt, bump.outputs['Normal'], bsdf.inputs['Normal'])
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
     obj.data.materials.append(mat)

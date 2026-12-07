@@ -10,7 +10,7 @@ from mathutils import Vector
 from util import surface_from_front, bvh_of
 
 
-def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18):
+def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_len=0.18, ash=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -22,6 +22,8 @@ def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_l
     h.inputs['Radial Roughness'].default_value = 0.4
     h.inputs['Coat'].default_value = 0.1
     h.inputs['Random Color'].default_value = 0.12
+    # ash: cools the warm orange cast that mid melanin gets under warm light (most real blondes/browns are ashier)
+    h.inputs['Tint'].default_value = (1.0 - 0.25 * ash, 1.0 - 0.1 * ash, 1.0, 1)
     h.inputs['Random Roughness'].default_value = 0.2
     if root_melanin is not None and root_melanin != melanin:
         # grown-out roots: darker near the scalp, fading into the lighter lengths
@@ -34,6 +36,19 @@ def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_l
         nt.links.new(ci.outputs['Intercept'], mr.inputs['Value'])
         nt.links.new(mr.outputs['Result'], h.inputs['Melanin'])
     nt.links.new(h.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def _brow_material(melanin, ash=0.5):
+    """Brows as a set colour (the melanin model made them orange at brow-like darkness)."""
+    m = _hair_material('brows', melanin, 0.0, 0.4)
+    h = [n for n in m.node_tree.nodes if n.bl_idname == 'ShaderNodeBsdfHairPrincipled'][0]
+    h.parametrization = 'COLOR'
+    t = max(0.0, min(1.0, melanin))
+    a, b = (0.36, 0.27, 0.19), (0.025, 0.018, 0.014)
+    rgb = [x + (y - x) * t ** 0.35 for x, y in zip(a, b)]
+    rgb = [rgb[0] * (1 - 0.08 * ash), rgb[1] * (1 - 0.03 * ash), rgb[2]]
+    h.inputs['Color'].default_value = (*rgb, 1)
     return m
 
 
@@ -83,6 +98,10 @@ def build_hair(spec, body, L, seed=7):
     # soft hairline: density fades in over ~1.5 cm, like real baby hairs, instead of a hard edge
     w = scalp * np.clip((rel[:, 2] - hairline + 0.006) / 0.015, 0.08, 1.0)
 
+    # ears: hair has to fall OUTSIDE them, otherwise the ear pokes through as a flat pale shape
+    rv = V - ec
+    ear_box = (np.abs(rv[:, 0]) > 0.06) & (rv[:, 2] > -0.05) & (rv[:, 2] < 0.03) & (rv[:, 1] > -0.01) & (rv[:, 1] < 0.08)
+    ear_x = float(np.abs(rv[ear_box, 0]).max()) if ear_box.any() else 0.085
     head_c = np.array([0.0, ec[1] + 0.085, ec[2] + 0.02])
     head_r = np.array([0.083, 0.105, 0.115])
 
@@ -99,12 +118,19 @@ def build_hair(spec, body, L, seed=7):
         lim = 0.075 + extra
         bad = below & (rr < lim)
         p[bad, :2] = nc + v2[bad] / rr[bad, None] * lim[bad, None]
+        rz0 = p[:, 2] - ec[2]; ry0 = p[:, 1] - ec[1]
+        earz = (rz0 > -0.06) & (rz0 < 0.035) & (ry0 > -0.015) & (ry0 < 0.09)
+        lim_e = ear_x + 0.003 + extra
+        inear = earz & (np.abs(p[:, 0] - ec[0]) < lim_e)
+        p[inear, 0] = ec[0] + np.sign(p[inear, 0] - ec[0] + 1e-6) * lim_e[inear]
         # keep the face clear: strands in front of the face are pushed out to the sides
         rz = p[:, 2] - ec[2]
         face = (rz > -0.14) & (rz < 0.05) & (p[:, 1] < ec[1] + 0.02)
-        half = 0.07 + extra
+        half = 0.066 + extra
         inface = face & (np.abs(p[:, 0]) < half)
         p[inface, 0] = np.sign(p[inface, 0] + 1e-6) * half[inface]
+        # beside the face the hair lies along the cheek, not in a flat curtain out in front of it
+        p[inface, 1] = np.maximum(p[inface, 1], ec[1] - 0.01)
         return p
 
     # --- guide strands
@@ -113,7 +139,7 @@ def build_hair(spec, body, L, seed=7):
     length = hs['length_m'] * (0.85 + 0.3 * rng.random(ng))
     # short at the forehead (face-framing), longer at the back
     seg = length / (k - 1)
-    extra = 0.002 + 0.008 * rng.random(ng) ** 1.5
+    extra = 0.003 + 0.009 * rng.random(ng) ** 1.5   # layered volume, not a shell painted on the scalp
     part_x = {'center': 0.0, 'left': 0.028, 'right': -0.028}.get(hs.get('part', 'center'), 0.0)
     side = np.sign(roots[:, 0] - ec[0] - part_x + 1e-6)
     frontness = np.clip(1 - (roots[:, 1] - ec[1]) / 0.12, 0, 1)
@@ -129,7 +155,7 @@ def build_hair(spec, body, L, seed=7):
     p = roots + nrm * 0.0015
     bvh = bvh_of(body)
     shoulder_z = L['joints']['joint-l-shoulder'][2]
-    front_strand = frontness > 0.45
+    front_strand = (frontness > 0.6) & (rng.random(ng) < 0.6)   # some locks fall in front of the shoulders, most behind
     for i in range(1, k):
         d = d * 0.76 + np.array([0, 0, -1.0]) * 0.24
         low = p[:, 2] < shoulder_z + 0.06
@@ -168,12 +194,17 @@ def build_hair(spec, body, L, seed=7):
         phase = rng.random(nc_)[:, None] * 6.28
         kids[:, :, 0] += wave * np.sin(t[..., 0] * 14 + phase) * t[..., 0]
         kids[:, :, 1] += wave * np.cos(t[..., 0] * 14 + phase) * t[..., 0]
+    # each lock gets its own gentle drift, so the hair separates into locks instead of one smooth sheet
+    gk = rng.normal(0, 1, (ng, 2, 3)) * np.array([0.004, 0.003, 0.002])
+    tt = t[..., 0]
+    drift = (gk[:, 0][:, None, :] * np.sin(tt * 3.1)[..., None] + gk[:, 1][:, None, :] * np.sin(tt * 7.3)[..., None])
+    kids += drift[nearest] * tt[..., None]
     kids += rng.normal(0, 0.0012, kids.shape) * t
     # strays / flyaways
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
     mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
-                         root_len=hs.get('root_fade', 0.18))
-    return _make_curves('hair', kids, 0.00005, 0.00002, mat)
+                         root_len=hs.get('root_fade', 0.10), ash=hs.get('ash', 0.8))
+    return _make_curves('hair', kids, 0.00006, 0.000025, mat)
 
 
 def build_brows_lashes(spec, bvh, L, eyes, seed=11):
@@ -197,7 +228,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             pts = [loc + nor * 0.0002 + (dirv * ln * f) + nor * (0.0006 * f) for f in np.linspace(0, 1, 5)]
             strands.append([tuple(p) for p in pts])
     brows = _make_curves('brows', np.array(strands), 0.00006, 0.000015,
-                         _hair_material('brows', bs['melanin'], min(0.15, spec['hair']['redness'] * 0.5), 0.4))
+                         _brow_material(bs['melanin'], spec['hair'].get('ash', 0.8)))
 
     # lashes: find the upper lid edge by scanning down to where the eyeball shows
     lash = []
@@ -213,8 +244,12 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                     break
             if edge is None:
                 continue
+            # root the lashes IN the lid margin (the skin just above the opening), not behind it on the eyeball,
+            # otherwise they poke out above the lid as a floating dark bar
+            lid = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, -1, edge[1] + 0.0009)), Vector((0, 1, 0)))
+            ry = (lid[1].y + 0.0004) if (lid[0] and lid[4].name not in eye_names and not lid[4].name.endswith('-cornea')) else edge[0].y - 0.0006
             for j in range(3):
-                p0 = Vector((x + rng.normal(0, 0.0003), edge[0].y - 0.0006, edge[1] + 0.0006))
+                p0 = Vector((x + rng.normal(0, 0.0003), ry, edge[1] + 0.0007))
                 ln = (0.0065 + 0.002 * rng.random()) * (1 - 0.5 * abs(a) ** 2)
                 out = Vector((side * a * 0.3, -1.0, -0.1)).normalized()
                 up = Vector((0, 0, 1))

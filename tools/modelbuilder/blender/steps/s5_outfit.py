@@ -193,6 +193,12 @@ def build_dress(spec, body, L, bvh):
     # smooth up/down so the fabric skims rather than clings, a touch of ease
     R = _box(np.maximum(_box(R, 7, 0), R), 5, 0) + 0.006
     R = _box(R, 3, 1, wrap=True)
+    # the top edge hugs her (elastic bodice): no gap where you can see inside the dress
+    raw = _box(np.array(rings), 3, 1, wrap=True)
+    for j, z in enumerate(zs):
+        k = np.clip((z - (top_z - 0.05)) / 0.05, 0, 1)
+        if k > 0:
+            R[j] = R[j] * (1 - k) + np.minimum(R[j], raw[j] + 0.0025) * k
     # skirt: straight from the hips down (pencil), slight flare at the hem
     hip_i = int(np.argmax(R[: len(zs) // 2].mean(axis=1)))
     for i in range(hip_i):
@@ -207,6 +213,14 @@ def build_dress(spec, body, L, bvh):
             w = int(np.argmin(col))
             line = np.linspace(col[0], col[w], w + 1)
             R[hip_i:hip_i + w + 1, i] = np.minimum(col[:w + 1], line)
+    # soft vertical folds that open up towards the hem (real fabric hangs in waves, not a perfect tube)
+    rng = np.random.default_rng(5)
+    hz = np.clip((zs[hip_i] - zs) / max(1e-6, zs[hip_i] - zs[0]), 0, 1)[:, None]
+    folds = np.zeros_like(R)
+    for k, a_ in ((7, 0.0035), (11, 0.002), (17, 0.0009)):
+        ph = rng.random() * 6.28
+        folds += a_ * np.sin(k * ang[None, :] + ph + 0.6 * np.sin(zs[:, None] * 9 + k))
+    R = R + folds * hz ** 1.3 * o_spec.get('folds', 1.0)
     verts, faces = [], []
     for j, z in enumerate(zs):
         for i in range(n):

@@ -1,3 +1,19 @@
+1.4.0
+- Face: new models start with a slimmer, more sculpted face (narrower, defined cheekbones and chin, slimmer nose bridge, less full lips).
+- Skin: the eye corners no longer glow orange, blush no longer spreads over the nose, the scalp at the hairline is ash instead of orange.
+- Brows: a natural ash-brown colour a few shades darker than her hair (they were orange).
+- Hair: more volume, separate locks instead of one smooth sheet, short ash roots instead of a wide orange band.
+- Eyes: black pupils (a grey disc covered them), a real-size pupil with a warm ring, softer iris edge; lashes grow from the lid edge instead of floating above it.
+- Light: bigger, softer key light, real fill and a reflector under the face. The harsh red shadow on the side of the nose is gone.
+- Skin is less waxy (less light scatter) with stronger pores; lips have fine vertical lines; richer exposure for new models.
+- Hair falls outside the ears (the ear poked through the hair as a flat pale shape on side views); eye corners are darker and less red.
+- Freckled skins keep the freckles on the face; the body uses a clean skin from the same pack (legs and arms looked dirty).
+- Dress top hugs her (no gap at the neckline). Hair beside the face lies along the cheeks instead of hanging as a flat curtain; fewer locks in front of the shoulders.
+- Dress skirt hangs in soft folds that open towards the hem.
+- Blue eyes are a deeper, greyer blue (they read as bright doll eyes).
+- Natural pose: weight on one leg (free knee bent, hips over the standing leg), forearms turned so the hands rest towards the thighs, fingers gently curled (the hands looked like claws).
+- Eye whites no longer show rings (the clear cornea now ends at the dark iris edge, and the eyeballs are smoother).
+
 1.3.0
 - Real photographed skin: the model now wears free CC0 MakeHuman photo skin textures (downloaded once by the laptop sync to C:\Instahoor\Assets\skins01), matched to her skin tone, with the photo's own pores and creases. Picks a freckled skin when she has freckles. Falls back to the old skin if the pack is missing. Works offline.
 
