@@ -10,6 +10,7 @@
 - Freckled skins keep the freckles on the face; the body uses a clean skin from the same pack (legs and arms looked dirty).
 - Dress top hugs her (no gap at the neckline). Hair beside the face lies along the cheeks instead of hanging as a flat curtain; fewer locks in front of the shoulders.
 - Dress skirt hangs in soft folds that open towards the hem.
+- Blue eyes are a deeper, greyer blue (they read as bright doll eyes).
 - Natural pose: weight on one leg (free knee bent, hips over the standing leg), forearms turned so the hands rest towards the thighs, fingers gently curled (the hands looked like claws).
 - Eye whites no longer show rings (the clear cornea now ends at the dark iris edge, and the eyeballs are smoother).
 
