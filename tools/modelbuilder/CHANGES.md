@@ -7,6 +7,8 @@
 - Light: bigger, softer key light, real fill and a reflector under the face. The harsh red shadow on the side of the nose is gone.
 - Skin is less waxy (less light scatter) with stronger pores; lips have fine vertical lines; richer exposure for new models.
 - Hair falls outside the ears (the ear poked through the hair as a flat pale shape on side views); eye corners are darker and less red.
+- Freckled skins keep the freckles on the face; the body uses a clean skin from the same pack (legs and arms looked dirty).
+- Dress top hugs her (no gap at the neckline). Hair beside the face lies along the cheeks instead of hanging as a flat curtain; fewer locks in front of the shoulders.
 - Eye whites no longer show rings (the clear cornea now ends at the dark iris edge, and the eyeballs are smoother).
 
 1.3.0

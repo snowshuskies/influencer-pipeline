@@ -126,9 +126,11 @@ def build_hair(spec, body, L, seed=7):
         # keep the face clear: strands in front of the face are pushed out to the sides
         rz = p[:, 2] - ec[2]
         face = (rz > -0.14) & (rz < 0.05) & (p[:, 1] < ec[1] + 0.02)
-        half = 0.07 + extra
+        half = 0.066 + extra
         inface = face & (np.abs(p[:, 0]) < half)
         p[inface, 0] = np.sign(p[inface, 0] + 1e-6) * half[inface]
+        # beside the face the hair lies along the cheek, not in a flat curtain out in front of it
+        p[inface, 1] = np.maximum(p[inface, 1], ec[1] - 0.01)
         return p
 
     # --- guide strands
@@ -153,7 +155,7 @@ def build_hair(spec, body, L, seed=7):
     p = roots + nrm * 0.0015
     bvh = bvh_of(body)
     shoulder_z = L['joints']['joint-l-shoulder'][2]
-    front_strand = frontness > 0.45
+    front_strand = (frontness > 0.6) & (rng.random(ng) < 0.6)   # some locks fall in front of the shoulders, most behind
     for i in range(1, k):
         d = d * 0.76 + np.array([0, 0, -1.0]) * 0.24
         low = p[:, 2] < shoulder_z + 0.06

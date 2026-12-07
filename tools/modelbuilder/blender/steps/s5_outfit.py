@@ -193,6 +193,12 @@ def build_dress(spec, body, L, bvh):
     # smooth up/down so the fabric skims rather than clings, a touch of ease
     R = _box(np.maximum(_box(R, 7, 0), R), 5, 0) + 0.006
     R = _box(R, 3, 1, wrap=True)
+    # the top edge hugs her (elastic bodice): no gap where you can see inside the dress
+    raw = _box(np.array(rings), 3, 1, wrap=True)
+    for j, z in enumerate(zs):
+        k = np.clip((z - (top_z - 0.05)) / 0.05, 0, 1)
+        if k > 0:
+            R[j] = R[j] * (1 - k) + np.minimum(R[j], raw[j] + 0.0025) * k
     # skirt: straight from the hips down (pencil), slight flare at the hem
     hip_i = int(np.argmax(R[: len(zs) // 2].mean(axis=1)))
     for i in range(hip_i):

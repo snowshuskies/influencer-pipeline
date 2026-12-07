@@ -127,6 +127,23 @@ def build_skin(spec, obj, bvh, L):
         link(nt, tex.outputs['Color'], mm.inputs[6]); mm.inputs[7].default_value = (*gain, 1.0)
         amt = node(nt, 'ShaderNodeValue', (-1100, 1100)); amt.outputs[0].default_value = s.get('photo_amount', 1.0)
         col = _mix(nt, amt.outputs[0], col, mm.outputs[2], (-650, 700))
+        # a heavily freckled photo skin speckles the whole body; real freckles gather on the face and shoulders.
+        # Below the collarbones blend to a clean skin from the same pack.
+        body_skin = s.get('photo_body', 'onlytheghosts_young_eurasian_female' if 'freckles' in photo else None)
+        bpath = pick_photo_skin(dict(spec, skin=dict(s, photo=body_skin))) if body_skin else None
+        if bpath and bpath != photo:
+            img2 = bpy.data.images.load(bpath, check_existing=True)
+            tex2 = node(nt, 'ShaderNodeTexImage', (-1100, 1300)); tex2.image = img2; tex2.interpolation = 'Cubic'
+            link(nt, uvn.outputs['UV'], tex2.inputs['Vector'])
+            mm2 = nt.nodes.new('ShaderNodeMix'); mm2.location = (-850, 1300); mm2.data_type = 'RGBA'; mm2.blend_type = 'MULTIPLY'
+            mm2.inputs['Factor'].default_value = 1.0
+            link(nt, tex2.outputs['Color'], mm2.inputs[6]); mm2.inputs[7].default_value = (*_photo_gain(img2, tone), 1.0)
+            sepz = node(nt, 'ShaderNodeSeparateXYZ', (-1100, 1500)); link(nt, co, sepz.inputs[0])
+            fm = node(nt, 'ShaderNodeMapRange', (-950, 1500))
+            fm.inputs['From Min'].default_value = ec[2] - 0.26; fm.inputs['From Max'].default_value = ec[2] - 0.17
+            link(nt, sepz.outputs['Z'], fm.inputs['Value'])
+            both = _mix(nt, fm.outputs['Result'], mm2.outputs[2], mm.outputs[2], (-750, 1300))
+            col = _mix(nt, amt.outputs[0], col, both, (-600, 1100))
         bw = node(nt, 'ShaderNodeRGBToBW', (-850, 1100)); link(nt, tex.outputs['Color'], bw.inputs[0])
         photo_lum = bw.outputs[0]
         print('MB:STAGE Photo skin ' + os.path.basename(os.path.dirname(photo)), flush=True)
