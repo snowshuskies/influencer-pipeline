@@ -98,7 +98,7 @@ STARTING_FACE = {
     # adult proportions: longer face, lower forehead, longer chin (the younger settings read as a doll)
     'head/head-scale-vert-decr-incr': 0.2, 'forehead/forehead-scale-vert-decr-incr': -0.3,
     'eyebrows/eyebrows-trans-down-up': 0.35, 'eyebrows/eyebrows-angle-down-up': 0.3,
-    'neck/neck-scale-horiz-decr-incr': -0.4, 'eyes/eye-scale-decr-incr': 0.12, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.2,
+    'neck/neck-scale-horiz-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5, 'neck/neck-scale-vert-decr-incr': 0.2, 'eyes/eye-scale-decr-incr': 0.12, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.2,
     'eyes/eye-corner2-down-up': 0.2, 'eyes/eye-bag-decr-incr': -0.5,
     # 1.4.0: slimmer, more sculpted face (the old start read wide and flat)
     'head/head-fat-decr-incr': -0.25, 'head/head-invertedtriangular': 0.35, 'forehead/forehead-temple-decr-incr': -0.25,

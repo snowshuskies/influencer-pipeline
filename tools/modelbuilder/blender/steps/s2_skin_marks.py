@@ -334,7 +334,42 @@ def build_skin(spec, obj, bvh, L):
         link(nt, height, lm4.inputs[2])
         height = lm4.outputs[0]
     link(nt, height, bump.inputs['Height'])
-    link(nt, bump.outputs['Normal'], bsdf.inputs['Normal'])
+    normal = bump.outputs['Normal']
+    cb = spec['body'].get('collarbones', 1.0)
+    J = L.get('joints', {})
+    if cb and 'joint-l-clavicle' in J:
+        # collarbones, per pixel (the base mesh is too coarse there to sculpt): a soft ridge along each
+        # clavicle and a hollow just above it, so the light picks out the bones like in the photo
+        sep = node(nt, 'ShaderNodeSeparateXYZ', (700, -1400)); link(nt, co, sep.inputs[0])
+        def m(op, a, b=None, loc=(900, -1400)):
+            n_ = node(nt, 'ShaderNodeMath', loc); n_.operation = op
+            for k_, v_ in enumerate((a, b)):
+                if v_ is None:
+                    continue
+                if isinstance(v_, (int, float)):
+                    n_.inputs[k_].default_value = float(v_)
+                else:
+                    link(nt, v_, n_.inputs[k_])
+            return n_.outputs[0]
+        X, Y, Z = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+        total = None
+        for c_, s_ in (('joint-l-clavicle', 'joint-l-shoulder'), ('joint-r-clavicle', 'joint-r-shoulder')):
+            ax, az = float(J[c_][0]), float(J[c_][2]); bx, bz = float(J[s_][0]), float(J[s_][2])
+            ux, uz = bx - ax, bz - az; ll = ux * ux + uz * uz
+            t = m('ADD', m('MULTIPLY', m('SUBTRACT', X, ax), ux / ll), m('MULTIPLY', m('SUBTRACT', Z, az), uz / ll))
+            t = m('MINIMUM', m('MAXIMUM', t, 0.0), 1.0)
+            dz = m('SUBTRACT', m('SUBTRACT', Z, az + 0.012), m('MULTIPLY', t, uz))
+            along = m('POWER', m('SINE', m('MULTIPLY', m('MINIMUM', m('MULTIPLY', t, 1.1), 1.0), np.pi)), 0.7)
+            ridge = m('EXPONENT', m('MULTIPLY', m('POWER', m('DIVIDE', dz, 0.007), 2.0), -1.0))
+            hol = m('EXPONENT', m('MULTIPLY', m('POWER', m('DIVIDE', m('SUBTRACT', dz, 0.02), 0.01), 2.0), -1.0))
+            h = m('MULTIPLY', m('SUBTRACT', m('MULTIPLY', ridge, 0.003), m('MULTIPLY', hol, 0.004)), along)
+            total = h if total is None else m('ADD', total, h)
+        front = m('LESS_THAN', Y, float(J['joint-neck'][1]) - 0.01)
+        total = m('MULTIPLY', m('MULTIPLY', total, front), cb)
+        cbump = node(nt, 'ShaderNodeBump', (1250, -1400), Strength=1.0, Distance=1.0)
+        link(nt, total, cbump.inputs['Height']); link(nt, normal, cbump.inputs['Normal'])
+        normal = cbump.outputs['Normal']
+    link(nt, normal, bsdf.inputs['Normal'])
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
     obj.data.materials.append(mat)
     return marks

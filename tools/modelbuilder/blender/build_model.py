@@ -115,9 +115,13 @@ def main():
                 setattr(sc.cycles, k, v)
             except Exception:
                 pass
-    sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = r.get('exposure', 0.0)
+    # Khronos PBR Neutral keeps skin warm and saturated like a camera does; AgX drained the warmth out of
+    # bright skin (she read pale grey-pink next to the photo). Exposures in saved specs were tuned for AgX,
+    # so the neutral view gets the matching offset.
+    view = r.get('view', 'Khronos PBR Neutral')
+    sc.view_settings.view_transform = view
+    sc.view_settings.look = r.get('look', 'None' if view != 'AgX' else 'AgX - Medium High Contrast')
+    sc.view_settings.exposure = r.get('exposure', 0.0) + (-0.45 if view.startswith('Khronos') and 'view' not in r else 0.0)
     sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.quality = 92
 
