@@ -169,6 +169,39 @@ def build_body(spec, assets):
             V = _rotate(V, piv, np.array([1.0, 0.0, 0.0]), np.radians(elbow) * w)
         J = {g: centre(g) for g in groups if g.startswith('joint-')}
 
+    # palms towards the thighs: twist the forearms so the thumbs point forward (the default pose has the
+    # palms facing the camera, thumbs in, which is what made the hands look like claws)
+    twist = spec["body"].get("forearm_twist_deg", 100)
+    if deg and twist:
+        for side, el, hd in ((1, 'joint-l-elbow', 'joint-l-hand'), (-1, 'joint-r-elbow', 'joint-r-hand')):
+            piv, hand = J[el], J[hd]
+            L_ = np.linalg.norm(hand - piv); ax = (hand - piv) / L_
+            t = (V - piv) @ ax
+            w = _smooth(t / L_) * (arm_w > 0.5) * (np.sign(V[:, 0]) == side)
+            # angle about the forearm axis that turns the thumb (pointing inward) towards the front
+            V = _rotate(V, piv, ax, np.radians(twist) * side * w * np.sign(-ax[2] + 1e-9))
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
+
+    # relaxed hands: fingers curl gently towards the palm (straight, spread fingers read as a mannequin)
+    curl = spec['body'].get('finger_curl_deg', 14)
+    if deg and curl:
+        for side, lr in ((1, 'l'), (-1, 'r')):
+            for f in (2, 3, 4, 5):
+                chain = [J.get(f'joint-{lr}-finger-{f}-{k}') for k in (1, 2, 3, 4)]
+                if any(c is None for c in chain):
+                    continue
+                tip = chain[3]
+                for k in (1, 2):      # bend at the two middle knuckles
+                    piv = chain[k]
+                    d = tip - piv; L_ = np.linalg.norm(d) + 1e-9; d = d / L_
+                    rel = V - piv
+                    t = rel @ d
+                    perp = np.linalg.norm(rel - np.outer(t, d), axis=1)
+                    w = _smooth(t / 0.006) * (t < L_ + 0.012) * (perp < 0.0095) * (arm_w > 0.5) * (np.sign(V[:, 0]) == side)
+                    V = _rotate(V, piv, np.array([0.0, 1.0, 0.0]), np.radians(curl) * side * w)
+                    tip = _rotate(tip[None], piv, np.array([0.0, 1.0, 0.0]), np.radians(curl) * side * np.ones(1))[0]
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
+
     # natural stance: bring the legs in from the wide default pose (rotate each leg at the hip)
     legs = spec['body'].get('legs_in_deg', 4)
     if legs:
@@ -176,6 +209,30 @@ def build_body(spec, assets):
             piv = J[hip]
             w = _smooth((piv[2] - V[:, 2]) / 0.14) * (np.sign(V[:, 0]) == side) * (arm_w < 0.1)
             V = _rotate(V, piv, np.array([0.0, 1.0, 0.0]), np.radians(legs) * side * w)
+        J = {g: centre(g) for g in groups if g.startswith('joint-')}
+
+    # weight on one leg: the free knee bends forward a little, the hips shift over the standing leg.
+    # A model never stands square like a mannequin.
+    shift = spec['body'].get('weight_shift', 0.8)
+    if shift:
+        free = -1 if spec['body'].get('standing_leg', 'left') == 'left' else 1   # x>0 is her left
+        hipj, kneej = J[f"joint-{'l' if free > 0 else 'r'}-upper-leg"], J[f"joint-{'l' if free > 0 else 'r'}-knee"]
+        leg_mask = (np.sign(V[:, 0]) == free) * (arm_w < 0.1)
+        w = _smooth((hipj[2] - V[:, 2]) / 0.12) * leg_mask
+        V = _rotate(V, hipj, np.array([1.0, 0.0, 0.0]), -np.radians(9 * shift) * w)      # thigh forward
+        V = _rotate(V, hipj, np.array([0.0, 1.0, 0.0]), -np.radians(3 * shift) * free * w)   # knee in
+        kneej = _rotate(kneej[None], hipj, np.array([1.0, 0.0, 0.0]), -np.radians(9 * shift) * np.ones(1))[0]
+        w2 = _smooth((kneej[2] - V[:, 2]) / 0.06) * leg_mask
+        V = _rotate(V, kneej, np.array([1.0, 0.0, 0.0]), np.radians(16 * shift) * w2)    # shin back
+        # hips slide over the standing leg (an S-curve: chest and feet stay put)
+        pel = J['joint-pelvis'][2]
+        z = V[:, 2]
+        bump = np.where(z < pel, _smooth((z - J['joint-l-knee'][2]) / (pel - J['joint-l-knee'][2])),
+                        _smooth((J['joint-l-shoulder'][2] - 0.12 - z) / (J['joint-l-shoulder'][2] - 0.12 - pel)))
+        V[:, 0] += -free * 0.022 * shift * bump * (arm_w < 0.5)
+        # the free foot lifts slightly with the bent knee: put her standing foot back on the floor
+        stand = (np.sign(V[:, 0]) == -free) & (V[:, 2] < J['joint-l-knee'][2] - 0.2)
+        V[:, 2] -= V[stand, 2].min() if stand.any() else 0
         J = {g: centre(g) for g in groups if g.startswith('joint-')}
 
     # heels: point the feet (plantar flexion) around the ankle
