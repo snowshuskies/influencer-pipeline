@@ -10,7 +10,7 @@ from mathutils import Vector
 from util import surface_from_front, bvh_of
 
 
-def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0):
+def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -131,6 +131,15 @@ def build_hair(spec, body, L, seed=7):
     ear_x = float(np.abs(rv[ear_box, 0]).max()) if ear_box.any() else 0.085
     head_c = np.array([0.0, ec[1] + 0.085, ec[2] + 0.02])
     head_r = np.array([0.083, 0.105, 0.115])
+    # fit the hair shell to HER skull (top, back and sides): the fixed shell sat 2 cm behind and 1 cm above
+    # the skull and narrower than it, so the hair made a tall, deep dome at the crown ("cone head" in profile)
+    sk = (rv[:, 2] > 0.0) & (np.abs(rv[:, 0]) < 0.12) & (rv[:, 1] > 0.0)
+    if sk.sum() > 50 and hs.get('fit_skull', True):
+        top, back, wide = rv[sk, 2].max() + 0.003, rv[sk, 1].max() + 0.003, np.abs(rv[sk, 0]).max() + 0.002
+        y0, z0 = -0.02, -0.095                     # the shell's front and bottom stay where they were
+        head_c = np.array([0.0, ec[1] + (y0 + back) / 2, ec[2] + (z0 + top) / 2])
+        head_r = np.array([wide, (back - y0) / 2, (top - z0) / 2])
+        print('MB:INFO hair shell fitted to the skull: top %.3f back %.3f half-width %.3f' % (top, back, wide), flush=True)
 
     def push_out(p, extra):
         q = (p - head_c) / (head_r + extra[:, None])
@@ -163,7 +172,7 @@ def build_hair(spec, body, L, seed=7):
         inface = face & (np.abs(p[:, 0]) < half)
         p[inface, 0] = np.sign(p[inface, 0] + 1e-6) * half[inface]
         # beside the face the hair lies along the cheek, not in a flat curtain out in front of it
-        ylim = ec[1] + 0.02 + 0.03 * np.clip((-0.01 - rz) / 0.03, 0, 1)   # below the eyes the hair falls behind the cheek
+        ylim = ec[1] + 0.02 + 0.03 * np.clip((-0.01 - rz) / 0.07, 0, 1)   # below the eyes the hair eases behind the cheek (a sudden step bent locks into loops)
         p[inface, 1] = np.maximum(p[inface, 1], ylim[inface])   # profile views show her cheek, not a veil of hair
         return p
 
@@ -192,14 +201,29 @@ def build_hair(spec, body, L, seed=7):
     p = roots + nrm * 0.0015
     bvh = bvh_of(body)
     shoulder_z = L['joints']['joint-l-shoulder'][2]
-    front_strand = (frontness > 0.6) & (rng.random(ng) < 0.6)   # some locks fall in front of the shoulders, most behind
+    tuck = hs.get('tuck', 0.6)
+    front_strand = (frontness > 0.6) & (rng.random(ng) < hs.get('front', 0.3))   # a few locks fall in front of the shoulders, most behind (as in the photo)
     for i in range(1, k):
         d = d * 0.76 + np.array([0, 0, -1.0]) * 0.24
         low = p[:, 2] < shoulder_z + 0.06
-        d[:, 1] += np.where(front_strand, -0.035, 0.02) * low   # front lengths fall over the chest, the rest down her back
+        d[:, 1] += np.where(front_strand, -0.035, 0.035) * low   # front lengths fall over the chest, the rest down her back
+        # tuck: side hair that is not a front lock sweeps back behind the ear and the neck from ear level down,
+        # so the jaw, neck and collarbones show as in the photos (it hung as a curtain over the side of the face)
+        if tuck:
+            below_ear = np.clip((ec[2] - 0.0 - p[:, 2]) / 0.06, 0, 1)
+            sideish = np.clip((np.abs(p[:, 0] - ec[0]) - 0.03) / 0.03, 0, 1)
+            d[:, 1] += tuck * 0.12 * below_ear * sideish * ~front_strand
         d /= np.linalg.norm(d, axis=1)[:, None]
+        prev = p
         p = p + d * seg[:, None]
         p = push_out(p, extra)
+        if tuck:   # side hair goes BEHIND the jaw and the ear from ear level down (photos show her jawline and neck)
+            rz_ = p[:, 2] - ec[2]
+            ramp = np.clip((-0.01 - rz_) / 0.05, 0, 1) * np.clip((np.abs(p[:, 0] - ec[0]) - 0.04) / 0.02, 0, 1)
+            ylim2 = ec[1] + 0.02 + tuck * 0.075 * ramp
+            m_ = ~front_strand & (p[:, 1] < ylim2) & (i >= 3)
+            # ease back over several steps (a full jump in one step flung strands up and back into spikes)
+            p[m_, 1] = np.minimum(ylim2[m_], p[m_, 1] + 0.5 * seg[m_])
         # collide with her body (shoulders, chest, back) so hair rests on her instead of passing through
         for j in range(ng):
             loc, nor, _, dist = bvh.find_nearest(Vector(p[j]))
@@ -212,6 +236,16 @@ def build_hair(spec, body, L, seed=7):
                 if (Vector(np_) - Vector(p[j])).length < 0.015:   # ignore far, wrong-side surfaces
                     p[j] = np_
         g[:, i] = p
+        # the strand keeps heading the way it actually moved: if it kept its old heading after being pushed
+        # aside, it sprang back once the push let go (below the ear, past the cheek) and bent into a loop
+        mv = p - prev
+        mvn = np.linalg.norm(mv, axis=1)[:, None]
+        d = np.where(mvn > 1e-6, mv / (mvn + 1e-12), d)
+    # iron out remaining kinks: a few passes of neighbour averaging along each strand, re-checked against the head
+    for _ in range(hs.get('kink_smooth', 3)):
+        g[:, 1:-1] = 0.5 * g[:, 1:-1] + 0.25 * (g[:, :-2] + g[:, 2:])
+        for i in range(1, k):
+            g[:, i] = push_out(g[:, i].copy(), extra)
 
     # --- children clump around guides
     nc_ = hs['count']
@@ -251,7 +285,7 @@ def build_hair(spec, body, L, seed=7):
     # strays / flyaways
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
     mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
-                         root_len=hs.get('root_fade', 0.10), ash=hs.get('ash', 0.8),
+                         root_len=hs.get('root_fade', 0.16), ash=hs.get('ash', 0.8),
                          lowlights=hs.get('lowlights', 0.8))
     lock = rng.random(ng) ** 1.3   # more light locks than dark ones
     return _make_curves('hair', kids, 0.00006, 0.000025, mat, lock=lock[nearest])
@@ -305,7 +339,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                     continue
                 p0 = Vector((x + rng.normal(0, 0.00025), ry + j * 0.0003, edge[1] + 0.0006 + j * 0.0002))
                 outer = side * a   # +1 at the outer corner
-                ln = (0.0058 + 0.0022 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
+                ln = (0.0048 + 0.0018 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
                 out = Vector((outer * 0.35 + rng.normal(0, 0.08), -1.0, 0.05 + rng.normal(0, 0.08))).normalized()
                 curl = 0.75 + rng.normal(0, 0.12)
                 clump_c = round(a * 14) / 14.0   # nearby lashes share a clump centre
@@ -333,8 +367,10 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             out = Vector((side * a * 0.3, -0.8, -1.0)).normalized()
             lower.append([tuple(p0 + out * ln * f) for f in np.linspace(0, 1, 6)])
     lash = lash + lower
-    lashes = _make_curves('lashes', np.array(lash), 0.00007, 0.000012,
-                          _hair_material('lashes', 1.0, 0.05, 0.5)) if lash else None
+    # fine lashes a little darker than the brows (a blonde's lashes are mid brown, not black)
+    lash_mel = float(np.clip(bs['melanin'] + 0.15, 0.5, 1.0))
+    lashes = _make_curves('lashes', np.array(lash), 0.00005, 0.00001,
+                          _hair_material('lashes', lash_mel, 0.05, 0.5)) if lash else None
     # tear line: a thin film of water along the lower lid where it meets the eye. Every real eye has this
     # tiny wet highlight; without it the lid edge looks dry and painted.
     for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):

@@ -1,3 +1,18 @@
+1.6.0
+More rounds against the finished photo:
+- Backdrop: brighter warm taupe paper with a soft glow behind her (render.backdrop_glow, default 0.55); the rim, fill and bounce lights are gentler, so the lit side of the hair no longer burns out.
+- Hair: a little less glossy, darker roots fade over a longer stretch, and the hair below the eyes eases behind the cheek.
+- Skin: a touch more sheen; lips are a natural tint instead of a painted colour.
+- Brows: closer to the hair colour (they were much darker than blonde hair).
+- Shoulders: new models start with narrower, softer, sloping shoulders (they read broad, square and padded).
+- Hair: strands keep the path they were pushed onto and are smoothed along their length, which removes the stray loop beside the cheek.
+- Light: the key light is larger and closer to the camera, as in the finished photo; no dark band beside the nose.
+- Expression: the soft smile relaxes the eyes more (they looked wide and staring).
+- Head shape: the hair is fitted to her own skull, so it no longer builds a tall dome on the crown (hair.fit_skull). Most lengths fall behind the shoulders (hair.front, default 0.3).
+- Hair: side hair eases back behind the jaw and ear from ear level down (hair.tuck, default 0.6), so the jawline and neck show as in the reference photos.
+- Eyes, matched to the close-up reference: "blue" is a softer grey-blue, the eye whites are less bright, the lashes are finer, a little shorter and mid brown on blondes (they read as a dark brown fringe), and eye close-ups are shot at f/8 so the nose and lids stay sharp.
+- Skin: pores are small pits instead of soft bumps.
+
 1.5.0
 Five rounds, each checked against the finished photo:
 - Backdrop: warm taupe studio paper; the rim light no longer throws a bright streak on the wall.

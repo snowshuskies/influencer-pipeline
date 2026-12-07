@@ -103,6 +103,9 @@ STARTING_FACE = {
     # 1.4.0: slimmer, more sculpted face (the old start read wide and flat)
     'head/head-fat-decr-incr': -0.25, 'head/head-invertedtriangular': 0.35, 'forehead/forehead-temple-decr-incr': -0.25,
     'nose/nose-scale-depth-decr-incr': 0.2, 'nose/nose-width1-decr-incr': -0.3, 'nose/nose-width2-decr-incr': -0.2,
+    # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded)
+    'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6,
+    'torso/torso-vshape-decr-incr': -0.3, 'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4,
 }
 
 

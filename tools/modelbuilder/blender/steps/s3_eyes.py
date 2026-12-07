@@ -26,7 +26,7 @@ def _eye_material(spec):
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-350, 0)
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.01, 0.01, 0.01, 1)   # pupil
-    cr.elements[1].position = 1.0; cr.elements[1].color = (0.70, 0.66, 0.63, 1)   # sclera (never pure white)
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.62, 0.58, 0.55, 1)   # sclera (never pure white; it read bright white in close-ups)
     ir = tuple(e['iris_rgb'])
     # a real pupil in soft studio light is ~4 mm (about 1/3 of the iris), with a warm collarette around it,
     # a slightly darker, greyer outer iris and a soft limbal ring that blends into the sclera
