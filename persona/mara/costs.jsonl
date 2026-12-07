@@ -278,3 +278,4 @@
 {"at": "2026-12-03T13:10:12+00:00", "stage": "daily content", "kind": "face check", "usd": 0.00197, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 507}
 {"at": "2026-12-03T13:10:33+00:00", "stage": "daily content", "kind": "image", "usd": 0.101, "size": "2K"}
 {"at": "2026-12-03T13:10:46+00:00", "stage": "daily content", "kind": "face check", "usd": 0.00163, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 370}
+{"at": "2026-12-07T04:05:25+00:00", "stage": "daily content", "kind": "claude", "usd": 0.07443, "model": "claude-sonnet-5-5", "tokens_in": 1576, "tokens_out": 4647}
