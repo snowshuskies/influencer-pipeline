@@ -244,7 +244,7 @@ def build_skin(spec, obj, bvh, L):
     eye_c = [(e[0], e[1] + ey.get('forward_m', 0.0), e[2]) for e in (L['eye_l'], L['eye_r'])]
     for i, e in enumerate(eye_c):
         m = _spot(nt, co, e, er + 0.0006, 0.0012, (-300, -2900 - 160 * i))
-        col = _mix(nt, m, col, (0.16, 0.06, 0.055), (100, -1600 - 120 * i))
+        col = _mix(nt, m, col, (0.13, 0.065, 0.06), (100, -1600 - 120 * i))
 
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)
@@ -267,7 +267,7 @@ def build_skin(spec, obj, bvh, L):
             mx = node(nt, 'ShaderNodeMath', (1150, 700)); mx.operation = 'MAXIMUM'
             link(nt, near, mx.inputs[0]); link(nt, m, mx.inputs[1]); near = mx.outputs[0]
     ssm = node(nt, 'ShaderNodeMapRange', (1150, 500))
-    ssm.inputs['To Min'].default_value = s.get('subsurface', 0.006); ssm.inputs['To Max'].default_value = s.get('subsurface', 0.006) * 0.25
+    ssm.inputs['To Min'].default_value = s.get('subsurface', 0.006); ssm.inputs['To Max'].default_value = s.get('subsurface', 0.006) * 0.08
     link(nt, near, ssm.inputs['Value'])
     link(nt, ssm.outputs['Result'], bsdf.inputs['Subsurface Scale'])
     bsdf.inputs['Roughness'].default_value = 0.48

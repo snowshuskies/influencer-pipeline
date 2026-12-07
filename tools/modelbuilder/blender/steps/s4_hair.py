@@ -98,6 +98,10 @@ def build_hair(spec, body, L, seed=7):
     # soft hairline: density fades in over ~1.5 cm, like real baby hairs, instead of a hard edge
     w = scalp * np.clip((rel[:, 2] - hairline + 0.006) / 0.015, 0.08, 1.0)
 
+    # ears: hair has to fall OUTSIDE them, otherwise the ear pokes through as a flat pale shape
+    rv = V - ec
+    ear_box = (np.abs(rv[:, 0]) > 0.06) & (rv[:, 2] > -0.05) & (rv[:, 2] < 0.03) & (rv[:, 1] > -0.01) & (rv[:, 1] < 0.08)
+    ear_x = float(np.abs(rv[ear_box, 0]).max()) if ear_box.any() else 0.085
     head_c = np.array([0.0, ec[1] + 0.085, ec[2] + 0.02])
     head_r = np.array([0.083, 0.105, 0.115])
 
@@ -114,6 +118,11 @@ def build_hair(spec, body, L, seed=7):
         lim = 0.075 + extra
         bad = below & (rr < lim)
         p[bad, :2] = nc + v2[bad] / rr[bad, None] * lim[bad, None]
+        rz0 = p[:, 2] - ec[2]; ry0 = p[:, 1] - ec[1]
+        earz = (rz0 > -0.06) & (rz0 < 0.035) & (ry0 > -0.015) & (ry0 < 0.09)
+        lim_e = ear_x + 0.003 + extra
+        inear = earz & (np.abs(p[:, 0] - ec[0]) < lim_e)
+        p[inear, 0] = ec[0] + np.sign(p[inear, 0] - ec[0] + 1e-6) * lim_e[inear]
         # keep the face clear: strands in front of the face are pushed out to the sides
         rz = p[:, 2] - ec[2]
         face = (rz > -0.14) & (rz < 0.05) & (p[:, 1] < ec[1] + 0.02)

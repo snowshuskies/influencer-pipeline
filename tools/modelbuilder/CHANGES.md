@@ -6,6 +6,7 @@
 - Eyes: black pupils (a grey disc covered them), a real-size pupil with a warm ring, softer iris edge; lashes grow from the lid edge instead of floating above it.
 - Light: bigger, softer key light, real fill and a reflector under the face. The harsh red shadow on the side of the nose is gone.
 - Skin is less waxy (less light scatter) with stronger pores; lips have fine vertical lines; richer exposure for new models.
+- Hair falls outside the ears (the ear poked through the hair as a flat pale shape on side views); eye corners are darker and less red.
 - Eye whites no longer show rings (the clear cornea now ends at the dark iris edge, and the eyeballs are smoother).
 
 1.3.0
