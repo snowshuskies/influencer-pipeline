@@ -257,6 +257,34 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                 lash.append([tuple(p) for p in pts])
     lashes = _make_curves('lashes', np.array(lash), 0.00009, 0.00002,
                           _hair_material('lashes', 1.0, 0.05, 0.5)) if lash else None
+    # tear line: a thin film of water along the lower lid where it meets the eye. Every real eye has this
+    # tiny wet highlight; without it the lid edge looks dry and painted.
+    for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):
+        pts = []
+        for a in np.linspace(-0.85, 0.85, 40):
+            x = eye[0] + a * 0.0115
+            edge = None
+            for zz in np.linspace(eye[2] - 0.012, eye[2] + 0.004, 60):
+                hit = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, -1, zz)), Vector((0, 1, 0)))
+                if hit[0] and (hit[4].name in eye_names or hit[4].name.endswith('-cornea')):
+                    edge = (hit[1], zz)
+                    break
+            if edge is not None:
+                pts.append((x, edge[0].y - 0.0002, edge[1] - 0.0002))
+        if len(pts) > 4:
+            cu = bpy.data.curves.new(f'tearline{side}', 'CURVE'); cu.dimensions = '3D'
+            cu.bevel_depth = 0.00035; cu.bevel_resolution = 3
+            sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+            for k, p in enumerate(pts):
+                sp.points[k].co = (*p, 1)
+            m = bpy.data.materials.new('tearline'); m.use_nodes = True
+            b = m.node_tree.nodes['Principled BSDF']
+            b.inputs['Base Color'].default_value = (0.9, 0.75, 0.72, 1)
+            b.inputs['Roughness'].default_value = 0.02
+            b.inputs['Transmission Weight'].default_value = 0.9
+            b.inputs['IOR'].default_value = 1.336
+            cu.materials.append(m)
+            o = bpy.data.objects.new(f'tearline{side}', cu); bpy.context.scene.collection.objects.link(o)
     line = None
     if 'make_mesh' in L and spec.get('makeup', {}).get('lash_strip'):
         line, _ = L['make_mesh']('lash-line', [g for g in L['groups'] if g.endswith('eyelashes-2')], True, 1)   # upper lids only
