@@ -1,3 +1,6 @@
+1.4.2
+- Hair at full quality: no more stacked ridges at the crown (neighbouring locks now lie together as one combed surface near the scalp and only separate toward the ends), and the darker roots are ash-brown instead of orange.
+
 1.4.1
 - A thin wet tear line along the lower lids (real eyes always have one; the lid edge looked dry).
 
