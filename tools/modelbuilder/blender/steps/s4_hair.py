@@ -128,10 +128,16 @@ def build_hair(spec, body, L, seed=7):
         bad = below & (rr < lim)
         p[bad, :2] = nc + v2[bad] / rr[bad, None] * lim[bad, None]
         rz0 = p[:, 2] - ec[2]; ry0 = p[:, 1] - ec[1]
-        earz = (rz0 > -0.06) & (rz0 < 0.035) & (ry0 > -0.015) & (ry0 < 0.09)
+        # soft ear zone: hair eases out over the ear and back in well below it; a hard box made a step at
+        # the temples and a dark gap under the ear where the hair snapped back in
+        wz = np.clip((rz0 + 0.15) / 0.09, 0, 1) * np.clip((0.075 - rz0) / 0.04, 0, 1)
+        wy = np.clip((ry0 + 0.012) / 0.012, 0, 1) * np.clip((0.11 - ry0) / 0.02, 0, 1)
+        we = wz * wy
+        ax = np.abs(p[:, 0] - ec[0])
         lim_e = ear_x + 0.003 + extra
-        inear = earz & (np.abs(p[:, 0] - ec[0]) < lim_e)
-        p[inear, 0] = ec[0] + np.sign(p[inear, 0] - ec[0] + 1e-6) * lim_e[inear]
+        tgt = ax + (lim_e - ax) * we
+        inear = (we > 0) & (ax < tgt)
+        p[inear, 0] = ec[0] + np.sign(p[inear, 0] - ec[0] + 1e-6) * tgt[inear]
         # keep the face clear: strands in front of the face are pushed out to the sides
         rz = p[:, 2] - ec[2]
         face = (rz > -0.14) & (rz < 0.05) & (p[:, 1] < ec[1] + 0.02)
@@ -139,7 +145,8 @@ def build_hair(spec, body, L, seed=7):
         inface = face & (np.abs(p[:, 0]) < half)
         p[inface, 0] = np.sign(p[inface, 0] + 1e-6) * half[inface]
         # beside the face the hair lies along the cheek, not in a flat curtain out in front of it
-        p[inface, 1] = np.maximum(p[inface, 1], ec[1] - 0.01)
+        ylim = ec[1] + 0.02 + 0.03 * np.clip((-0.01 - rz) / 0.03, 0, 1)   # below the eyes the hair falls behind the cheek
+        p[inface, 1] = np.maximum(p[inface, 1], ylim[inface])   # profile views show her cheek, not a veil of hair
         return p
 
     # --- guide strands

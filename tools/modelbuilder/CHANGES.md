@@ -1,3 +1,8 @@
+1.4.3
+- Face: new models start with adult proportions (longer face and chin, lower forehead, slimmer cheeks, slightly longer nose). The younger settings read as a doll.
+- Hair: the hair over the ears eases out and back in smoothly (no step at the temples, no dark gap under the ear); below the eyes the hair falls behind the cheek.
+- Photo look: every render gets fine sensor grain and a soft lens vignette (render.grain, render.vignette; 0 turns them off).
+
 1.4.2
 - Hair at full quality: no more stacked ridges at the crown (neighbouring locks now lie together as one combed surface near the scalp and only separate toward the ends), and the darker roots are ash-brown instead of orange.
 
