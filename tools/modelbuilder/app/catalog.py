@@ -110,6 +110,7 @@ STARTING_FACE = {
     'head/head-scale-horiz-decr-incr': -0.1, 'head/head-scale-vert-decr-incr': 0.0, 'head/head-fat-decr-incr': 0.0,
     'head/head-invertedtriangular': 0.2, 'head/head-oval': 0.7, 'cheek/cheek-volume-decr-incr': -0.25,
     'chin/chin-width-decr-incr': -0.15, 'head/head-back-scale-depth-decr-incr': -0.2,
+    'ears/ear-wing-decr-incr': -0.7, 'ears/ear-flap-decr-incr': -0.4, 'ears/ear-scale-decr-incr': -0.2,   # smaller ears that lie flat
 }
 
 
