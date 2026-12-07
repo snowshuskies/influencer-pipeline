@@ -123,7 +123,10 @@ def camera_for(shot, L):
     cam = bpy.data.cameras.new(shot['name']); cam.lens = lens
     cam.dof.use_dof = shot['framing'] in ('eye', 'head')
     cam.dof.aperture_fstop = 2.8 if shot['framing'] == 'head' else 4.5   # portrait lens wide open: soft background
-    cam.dof.focus_distance = off.length - 0.06
+    # focus exactly on the front of the nearer eye (it was set 1 cm in front of the eyes, so close-ups
+    # and the f/2.8 head shots came out soft and the skin detail was lost in the blur)
+    pos = target + off
+    cam.dof.focus_distance = min((pos - Vector(L['eye_l'])).length, (pos - Vector(L['eye_r'])).length) - 0.011
     o = bpy.data.objects.new('cam-' + shot['name'], cam); o.location = target + off
     o.rotation_euler = (target - o.location).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.collection.objects.link(o)

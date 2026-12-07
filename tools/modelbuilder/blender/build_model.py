@@ -108,7 +108,13 @@ def main():
     device = use_gpu(sc) if a.gpu else 'CPU'
     say('STAGE Rendering on', device)
     r = spec.get('render', {})
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = True   # previews stay fast; see the portfolio settings below
+    for k, v in (('denoising_prefilter', 'ACCURATE'), ('denoising_quality', 'HIGH')):
+        if hasattr(sc.cycles, k):
+            try:
+                setattr(sc.cycles, k, v)
+            except Exception:
+                pass
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = r.get('exposure', 0.0)
@@ -137,6 +143,11 @@ def main():
     else:
         shots = PORTFOLIO
         sc.cycles.samples = r.get('samples', 64)
+        # the noise filter smooths away pores, skin texture and single brow hairs (a big part of the waxy CG
+        # look). Final photos are rendered clean with more samples instead; the leftover noise reads as grain
+        if not r.get('denoise', False):
+            sc.cycles.use_denoising = False
+            sc.cycles.samples = max(sc.cycles.samples, r.get('clean_samples', 384))
         sc.render.resolution_x, sc.render.resolution_y = r.get('resolution', [1080, 1350])
     if a.shots:
         shots = [SHOTS[n] for n in a.shots.split(',') if n in SHOTS]
