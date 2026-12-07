@@ -213,6 +213,14 @@ def build_dress(spec, body, L, bvh):
             w = int(np.argmin(col))
             line = np.linspace(col[0], col[w], w + 1)
             R[hip_i:hip_i + w + 1, i] = np.minimum(col[:w + 1], line)
+    # soft vertical folds that open up towards the hem (real fabric hangs in waves, not a perfect tube)
+    rng = np.random.default_rng(5)
+    hz = np.clip((zs[hip_i] - zs) / max(1e-6, zs[hip_i] - zs[0]), 0, 1)[:, None]
+    folds = np.zeros_like(R)
+    for k, a_ in ((7, 0.0035), (11, 0.002), (17, 0.0009)):
+        ph = rng.random() * 6.28
+        folds += a_ * np.sin(k * ang[None, :] + ph + 0.6 * np.sin(zs[:, None] * 9 + k))
+    R = R + folds * hz ** 1.3 * o_spec.get('folds', 1.0)
     verts, faces = [], []
     for j, z in enumerate(zs):
         for i in range(n):
