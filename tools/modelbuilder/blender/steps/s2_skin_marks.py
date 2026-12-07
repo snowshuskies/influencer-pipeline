@@ -298,12 +298,25 @@ def build_skin(spec, obj, bvh, L):
     add = node(nt, 'ShaderNodeMath', (850, -700)); add.operation = 'ADD'
     link(nt, pores.outputs['Distance'], add.inputs[0]); link(nt, fine.outputs['Fac'], add.inputs[1])
     bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=s.get('pore_strength', 0.25), Distance=0.0004)
-    link(nt, add.outputs[0], bump.inputs['Height'])
+    height = add.outputs[0]
     if photo_lum is not None:   # the photo's own pores and creases add to the bump
         pl = node(nt, 'ShaderNodeMath', (850, -900)); pl.operation = 'MULTIPLY_ADD'
         link(nt, photo_lum, pl.inputs[0]); pl.inputs[1].default_value = s.get('photo_bump', 1.5)
-        link(nt, add.outputs[0], pl.inputs[2])
-        link(nt, pl.outputs[0], bump.inputs['Height'])
+        link(nt, height, pl.inputs[2])
+        height = pl.outputs[0]
+    if lip_mask is not None:    # real lips have fine vertical lines, not a smooth rubber surface
+        lmap = node(nt, 'ShaderNodeMapping', (500, -1100))
+        lmap.inputs['Scale'].default_value = (2200.0, 300.0, 70.0)
+        link(nt, co, lmap.inputs['Vector'])
+        lw = node(nt, 'ShaderNodeTexNoise', (650, -1100), Scale=1.0, Detail=4.0, Roughness=0.5)
+        link(nt, lmap.outputs[0], lw.inputs['Vector'])
+        lm3 = node(nt, 'ShaderNodeMath', (800, -1100)); lm3.operation = 'MULTIPLY'
+        link(nt, lw.outputs['Fac'], lm3.inputs[0]); link(nt, lip_mask, lm3.inputs[1])
+        lm4 = node(nt, 'ShaderNodeMath', (950, -1100)); lm4.operation = 'MULTIPLY_ADD'
+        link(nt, lm3.outputs[0], lm4.inputs[0]); lm4.inputs[1].default_value = 2.5
+        link(nt, height, lm4.inputs[2])
+        height = lm4.outputs[0]
+    link(nt, height, bump.inputs['Height'])
     link(nt, bump.outputs['Normal'], bsdf.inputs['Normal'])
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
     obj.data.materials.append(mat)

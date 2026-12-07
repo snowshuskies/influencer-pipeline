@@ -42,8 +42,8 @@
       0.31,
       0.23
     ],
-    "pore_strength": 0.35,
-    "subsurface": 0.0035,
+    "pore_strength": 0.5,
+    "subsurface": 0.0025,
     "blush": 0.35
   },
   "eyes": {
@@ -111,7 +111,7 @@
       1080,
       1350
     ],
-    "exposure": -0.2
+    "exposure": -0.45
   },
   "lips": {
     "up_mm": -61,

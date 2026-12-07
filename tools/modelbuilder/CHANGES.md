@@ -5,6 +5,8 @@
 - Hair: more volume, separate locks instead of one smooth sheet, short ash roots instead of a wide orange band.
 - Eyes: black pupils (a grey disc covered them), a real-size pupil with a warm ring, softer iris edge; lashes grow from the lid edge instead of floating above it.
 - Light: bigger, softer key light, real fill and a reflector under the face. The harsh red shadow on the side of the nose is gone.
+- Skin is less waxy (less light scatter) with stronger pores; lips have fine vertical lines; richer exposure for new models.
+- Eye whites no longer show rings (the clear cornea now ends at the dark iris edge, and the eyeballs are smoother).
 
 1.3.0
 - Real photographed skin: the model now wears free CC0 MakeHuman photo skin textures (downloaded once by the laptop sync to C:\Instahoor\Assets\skins01), matched to her skin tone, with the photo's own pores and creases. Picks a freckled skin when she has freckles. Falls back to the old skin if the pack is missing. Works offline.

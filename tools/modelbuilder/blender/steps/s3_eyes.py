@@ -108,7 +108,7 @@ def build_eyes(spec, L):
     radius = spec['eyes'].get('radius_m', 0.0115)
     for key in ('eye_l', 'eye_r'):
         c = L[key]
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.0, location=tuple(c))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=128, radius=1.0, location=tuple(c))   # dense: no banding in the shine
         o = bpy.context.active_object
         o.name = key
         # flatten the iris into a shallow disc behind where the cornea will sit
@@ -121,14 +121,14 @@ def build_eyes(spec, L):
         o.data.materials.append(mat)
         eyes.append(o)
         # cornea: the front cap of a slightly larger sphere, pushed forward into a dome
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.0, location=tuple(o.location))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=128, radius=1.0, location=tuple(o.location))
         k = bpy.context.active_object; k.name = key + '-cornea'
         import bmesh
         bm = bmesh.new(); bm.from_mesh(k.data)
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().y > -0.80], context='FACES')
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().y > -0.845], context='FACES')   # edge hides in the dark limbal ring
         for v in bm.verts:
             v.co.x *= 1.0; v.co.z *= 1.0
-            v.co.y = -0.80 + (v.co.y + 0.80) * 1.45     # bulge
+            v.co.y = -0.845 + (v.co.y + 0.845) * 1.6     # bulge
         bm.to_mesh(k.data); bm.free()
         k.scale = (radius * 1.012, radius * 1.012, radius * 1.012)
         bpy.ops.object.shade_smooth()

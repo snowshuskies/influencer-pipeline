@@ -10,7 +10,7 @@ from mathutils import Vector
 from util import surface_from_front, bvh_of
 
 
-def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18, ash=0.0):
+def _hair_material(name, melanin, redness, rough=0.26, root_melanin=None, root_len=0.18, ash=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -193,7 +193,7 @@ def build_hair(spec, body, L, seed=7):
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
     mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
                          root_len=hs.get('root_fade', 0.10), ash=hs.get('ash', 0.8))
-    return _make_curves('hair', kids, 0.00005, 0.00002, mat)
+    return _make_curves('hair', kids, 0.00006, 0.000025, mat)
 
 
 def build_brows_lashes(spec, bvh, L, eyes, seed=11):
