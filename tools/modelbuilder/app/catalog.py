@@ -106,9 +106,11 @@ STARTING_FACE = {
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded)
     'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6,
     'torso/torso-vshape-decr-incr': -0.3, 'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4,
-    # 1.6.0 head shape: a fuller oval face (it read long, narrow and pinched) and a shorter back of the skull
-    'head/head-scale-horiz-decr-incr': -0.1, 'head/head-scale-vert-decr-incr': 0.0, 'head/head-fat-decr-incr': 0.0,
-    'head/head-invertedtriangular': 0.2, 'head/head-oval': 0.7, 'cheek/cheek-volume-decr-incr': -0.25,
+    # 1.6.0 head shape, golden-ratio face: hairline-to-chin length is 1.6x the cheek width (it was 1.4x and read
+    # too wide), pupils about half the face width apart, mouth about 1.6x the nose width; shorter back of the skull
+    'head/head-scale-horiz-decr-incr': -1.0, 'head/head-scale-vert-decr-incr': 0.5, 'head/head-fat-decr-incr': -0.5,
+    'head/head-invertedtriangular': 0.2, 'head/head-oval': 0.9, 'cheek/cheek-volume-decr-incr': -0.8,
+    'cheek/cheek-bones-decr-incr': 0.0, 'eyes/eye-trans-in-out': 0.8, 'nose/nose-scale-horiz-decr-incr': -0.1,
     'chin/chin-width-decr-incr': -0.15, 'head/head-back-scale-depth-decr-incr': -0.2,
     'ears/ear-wing-decr-incr': -0.7, 'ears/ear-flap-decr-incr': -0.4, 'ears/ear-scale-decr-incr': -0.2,   # smaller ears that lie flat
 }

@@ -9,7 +9,7 @@ More rounds against the finished photo:
 - Hair: strands keep the path they were pushed onto and are smoothed along their length, which removes the stray loop beside the cheek.
 - Light: the key light is larger and closer to the camera, as in the finished photo; no dark band beside the nose.
 - Expression: the soft smile relaxes the eyes more (they looked wide and staring).
-- Head shape: new models start with a fuller oval face and a shorter back of the skull (it read long, narrow and pinched). The hair is fitted to her own skull, so it no longer builds a tall dome on the crown (hair.fit_skull). Most lengths fall behind the shoulders (hair.front, default 0.3).
+- Head shape: golden-ratio face for new models: hairline to chin is 1.6x the cheek width (it was 1.4x and read too wide), pupils about half the face width apart, mouth about 1.6x the nose width, and a shorter back of the skull. The hair is fitted to her own skull, so it no longer builds a tall dome on the crown (hair.fit_skull). Most lengths fall behind the shoulders (hair.front, default 0.3).
 - Ears: smaller and flatter to the head (they stuck out in front views).
 
 1.5.0
