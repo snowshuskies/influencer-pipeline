@@ -1,3 +1,6 @@
+1.4.1
+- A thin wet tear line along the lower lids (real eyes always have one; the lid edge looked dry).
+
 1.4.0
 - Face: new models start with a slimmer, more sculpted face (narrower, defined cheekbones and chin, slimmer nose bridge, less full lips).
 - Skin: the eye corners no longer glow orange, blush no longer spreads over the nose, the scalp at the hairline is ash instead of orange.
