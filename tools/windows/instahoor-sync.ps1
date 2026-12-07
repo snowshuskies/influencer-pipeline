@@ -267,6 +267,25 @@ function Get-ModelBuilderSkins {
 }
 try { Get-ModelBuilderSkins } catch { Say "Model Builder skins skipped: $($_.Exception.Message)" }
 
+# MB-Lab (free Blender character add-on with a more detailed base body and skin), downloaded once for a
+# side-by-side realism test (Doc approved the download, 2026-12-07). Nothing uses it until Doc chooses to.
+# Renders made with it may be used commercially; its 3D data is AGPL-3 (fine for use on this laptop).
+function Get-MBLab {
+  $dest = Join-Path $Root 'Assets\mblab'
+  if (Test-Path (Join-Path $dest '.complete')) { return }
+  if ((Test-Metered) -and -not $Ask) { Say 'MB-Lab test download waits for Wi-Fi'; return }
+  $zip = Join-Path $env:TEMP 'mblab.zip'
+  Invoke-WebRequest -Uri 'https://codeload.github.com/animate1978/MB-Lab/zip/refs/heads/master' -OutFile $zip -UseBasicParsing -TimeoutSec 3600
+  if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+  New-Item -ItemType Directory -Path $dest -Force | Out-Null
+  Expand-Archive -Path $zip -DestinationPath $dest -Force
+  $size = (Get-Item $zip).Length
+  Remove-Item $zip -Force -ErrorAction SilentlyContinue
+  Set-Content -Path (Join-Path $dest '.complete') -Value (Get-Date -Format s)
+  Say "MB-Lab downloaded ($(MB $size)) to $dest"
+}
+try { Get-MBLab } catch { Say "MB-Lab download skipped: $($_.Exception.Message)" }
+
 # Reels: make whatever her posts are waiting for (the Reel Maker also reports the check-in to the hub).
 if (-not $NoReels) {
   $mk = Join-Path $Reel 'make-reels.ps1'
