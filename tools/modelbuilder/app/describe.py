@@ -89,9 +89,10 @@ def parse(text, height_now=1.68):
     hair = hair or next((w for w in ('platinum', 'blonde', 'blond', 'brunette', 'auburn', 'ginger') if _has(t, w)), None)
     if hair:
         ch['hair.color_melanin'], ch['hair.redness'] = HAIR[hair]
+        ch['brows.melanin'] = round(min(0.9, max(0.45, ch['hair.color_melanin'] + 0.4)), 2)   # brows a few shades darker
         notes.append(f'{hair.capitalize()} hair')
     if _has(t, 'dark roots', 'darker roots', 'roots', 'balayage'):
-        ch['hair.root_melanin'] = min(0.95, ch.get('hair.color_melanin', 0.3) + 0.4); notes.append('Darker roots')
+        ch['hair.root_melanin'] = min(0.95, ch.get('hair.color_melanin', 0.3) + 0.3); notes.append('Darker roots')
     elif 'hair.color_melanin' in ch:
         ch['hair.root_melanin'] = None
     for words, ln, label in ((('pixie', 'very short hair'), 0.1, 'Very short hair'), (('bob', 'short hair', 'chin length'), 0.16, 'Short hair'),

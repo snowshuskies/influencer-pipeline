@@ -133,8 +133,8 @@ def build_skin(spec, obj, bvh, L):
 
     # blush on both cheeks
     for i, side in enumerate((1, -1)):
-        loc, _ = surface_from_front(bvh, ec[0] + side * 0.035, ec[2] - 0.03)
-        m = _spot(nt, co, loc, 0.0, 0.03, (-1100, -100 - i * 160))
+        loc, _ = surface_from_front(bvh, ec[0] + side * 0.042, ec[2] - 0.028)
+        m = _spot(nt, co, loc, 0.0, 0.02, (-1100, -100 - i * 160))
         f = node(nt, 'ShaderNodeMath', (-700, -100 - i * 160)); f.operation = 'MULTIPLY'
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = s.get('blush', 0.3) * 0.5
         col = _mix(nt, f.outputs[0], col, (0.78, 0.42, 0.40), (-450, 200 - i * 120))
@@ -158,8 +158,10 @@ def build_skin(spec, obj, bvh, L):
         sc_ = node(nt, 'ShaderNodeMath', (-550, 600)); sc_.operation = 'MAXIMUM'
         link(nt, top.outputs['Result'], sc_.inputs[0]); link(nt, bb.outputs[0], sc_.inputs[1])
         mel = hs.get('root_melanin', hs.get('color_melanin', 0.5))
-        root = (0.32 * (1 - mel) + 0.03, 0.22 * (1 - mel) + 0.02, 0.12 * (1 - mel) + 0.015)
-        col = _mix(nt, sc_.outputs[0], col, root, (-350, 600))
+        root = (0.22 * (1 - mel) + 0.03, 0.17 * (1 - mel) + 0.022, 0.12 * (1 - mel) + 0.016)   # ash, not orange
+        sc2 = node(nt, 'ShaderNodeMath', (-450, 650)); sc2.operation = 'MULTIPLY'
+        link(nt, sc_.outputs[0], sc2.inputs[0]); sc2.inputs[1].default_value = 0.65
+        col = _mix(nt, sc2.outputs[0], col, root, (-350, 600))
 
     # lips: exact lip shape from the UV mask (falls back to an ellipse)
     lip_mask = None
@@ -220,7 +222,7 @@ def build_skin(spec, obj, bvh, L):
         col = _mix(nt, f3.outputs[0], col, (0.52, 0.30, 0.20), (0, -300))
 
     # natural colour zones: warmer nose tip and ears, slightly darker, cooler under the eyes
-    zones = [((0.0, -0.035), 0.012, 0.018, (0.62, 0.32, 0.28), 0.35),           # nose tip
+    zones = [((0.0, -0.035), 0.008, 0.014, (0.62, 0.32, 0.28), 0.15),           # nose tip
              ((0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45), ((-0.072, -0.02), 0.01, 0.03, (0.6, 0.3, 0.27), 0.45),  # ears
              ((0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28), ((-0.032, -0.012), 0.004, 0.012, (0.36, 0.24, 0.24), 0.28)]  # under-eye
     for zi, ((zx, zz), r0, soft, zc, amt) in enumerate(zones):
@@ -236,6 +238,14 @@ def build_skin(spec, obj, bvh, L):
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = amt
         col = _mix(nt, f.outputs[0], col, zc, (100, -800 - 120 * zi))
 
+    # the eye socket skin right around the eyeball (visible in the corners) is shaded, moist and pink, not lit skin
+    ey = spec.get('eyes', {})
+    er = ey.get('radius_m', 0.0115)
+    eye_c = [(e[0], e[1] + ey.get('forward_m', 0.0), e[2]) for e in (L['eye_l'], L['eye_r'])]
+    for i, e in enumerate(eye_c):
+        m = _spot(nt, co, e, er + 0.0006, 0.0012, (-300, -2900 - 160 * i))
+        col = _mix(nt, m, col, (0.16, 0.06, 0.055), (100, -1600 - 120 * i))
+
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)
     for i, (mk, p) in enumerate(marks):
@@ -245,8 +255,21 @@ def build_skin(spec, obj, bvh, L):
 
     link(nt, col, bsdf.inputs['Base Color'])
     bsdf.inputs['Subsurface Weight'].default_value = 1.0
-    bsdf.inputs['Subsurface Radius'].default_value = (1.0, 0.42, 0.26)
+    bsdf.inputs['Subsurface Radius'].default_value = (0.9, 0.45, 0.3)   # less red bleed in the shadows
     bsdf.inputs['Subsurface Scale'].default_value = s.get('subsurface', 0.006)
+    # thin skin at the eye corners and lid rims glowed orange: much less scatter right around the eyes
+    near = None
+    for i, e in enumerate(eye_c):
+        m = _spot(nt, co, e, er + 0.0015, 0.004, (1000, 700 + 160 * i))
+        if near is None:
+            near = m
+        else:
+            mx = node(nt, 'ShaderNodeMath', (1150, 700)); mx.operation = 'MAXIMUM'
+            link(nt, near, mx.inputs[0]); link(nt, m, mx.inputs[1]); near = mx.outputs[0]
+    ssm = node(nt, 'ShaderNodeMapRange', (1150, 500))
+    ssm.inputs['To Min'].default_value = s.get('subsurface', 0.006); ssm.inputs['To Max'].default_value = s.get('subsurface', 0.006) * 0.25
+    link(nt, near, ssm.inputs['Value'])
+    link(nt, ssm.outputs['Result'], bsdf.inputs['Subsurface Scale'])
     bsdf.inputs['Roughness'].default_value = 0.48
     # skin is never one roughness: oilier T-zone/nose, glossy lips
     rn = node(nt, 'ShaderNodeTexNoise', (700, 300), Scale=60.0, Detail=3.0)

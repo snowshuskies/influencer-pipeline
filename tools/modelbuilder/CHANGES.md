@@ -1,3 +1,11 @@
+1.4.0
+- Face: new models start with a slimmer, more sculpted face (narrower, defined cheekbones and chin, slimmer nose bridge, less full lips).
+- Skin: the eye corners no longer glow orange, blush no longer spreads over the nose, the scalp at the hairline is ash instead of orange.
+- Brows: a natural ash-brown colour a few shades darker than her hair (they were orange).
+- Hair: more volume, separate locks instead of one smooth sheet, short ash roots instead of a wide orange band.
+- Eyes: black pupils (a grey disc covered them), a real-size pupil with a warm ring, softer iris edge; lashes grow from the lid edge instead of floating above it.
+- Light: bigger, softer key light, real fill and a reflector under the face. The harsh red shadow on the side of the nose is gone.
+
 1.3.0
 - Real photographed skin: the model now wears free CC0 MakeHuman photo skin textures (downloaded once by the laptop sync to C:\Instahoor\Assets\skins01), matched to her skin tone, with the photo's own pores and creases. Picks a freckled skin when she has freckles. Falls back to the old skin if the pack is missing. Works offline.
 

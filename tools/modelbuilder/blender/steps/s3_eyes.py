@@ -28,8 +28,14 @@ def _eye_material(spec):
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.01, 0.01, 0.01, 1)   # pupil
     cr.elements[1].position = 1.0; cr.elements[1].color = (0.70, 0.66, 0.63, 1)   # sclera (never pure white)
     ir = tuple(e['iris_rgb'])
-    for pos, c in ((0.20, (0.01, 0.01, 0.01)), (0.235, tuple(x * 0.6 for x in ir)), (0.30, tuple(min(1, x * 1.35 + 0.04) for x in ir)),
-                   (iris_r - 0.07, ir), (iris_r - 0.02, tuple(x * 0.25 for x in ir)), (iris_r + 0.05, (0.62, 0.56, 0.52))):
+    # a real pupil in soft studio light is ~4 mm (about 1/3 of the iris), with a warm collarette around it,
+    # a slightly darker, greyer outer iris and a soft limbal ring that blends into the sclera
+    pu = e.get('pupil', 0.165)
+    warm = (ir[0] * 0.9 + 0.04, ir[1] * 0.92 + 0.02, ir[2] * 0.82)
+    for pos, c in ((pu, (0.008, 0.008, 0.008)), (pu + 0.015, tuple(x * 0.5 for x in warm)), (pu + 0.06, warm),
+                   (pu + 0.12, tuple(min(1, x * 1.15 + 0.02) for x in ir)),
+                   (iris_r - 0.08, tuple(x * 0.85 for x in ir)), (iris_r - 0.025, tuple(x * 0.3 for x in ir)),
+                   (iris_r + 0.06, (0.60, 0.55, 0.51))):
         el = cr.elements.new(pos); el.color = (*c, 1)
     link(nt, r.outputs['Value'], ramp.inputs['Fac'])
     # iris fibres: streaks that run outward from the pupil (noise on angle x radius), plus darker crypts
@@ -65,6 +71,19 @@ def _eye_material(spec):
     bsdf.inputs['Subsurface Weight'].default_value = 0.15
     bsdf.inputs['Subsurface Scale'].default_value = 0.0004   # the default 5 cm glowed red at the eye corners
     bsdf.inputs['Roughness'].default_value = 0.3       # the clear cornea in front gives the wet shine
+    # the iris sits behind the cornea and has no shine of its own (it made a grey disc over the pupil)
+    sp = node(nt, 'ShaderNodeMapRange', (600, -300))
+    sp.inputs['To Min'].default_value = 0.5; sp.inputs['To Max'].default_value = 0.0
+    link(nt, irisband.outputs['Result'], sp.inputs['Value'])
+    sp2 = node(nt, 'ShaderNodeMath', (750, -300)); sp2.operation = 'MULTIPLY'
+    link(nt, sp.outputs['Result'], sp2.inputs[0]); link(nt, front.outputs[0], sp2.inputs[1])
+    sp3 = node(nt, 'ShaderNodeMath', (850, -400)); sp3.operation = 'MAXIMUM'
+    inv = node(nt, 'ShaderNodeMath', (750, -450)); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+    link(nt, front.outputs[0], inv.inputs[1])
+    sp4 = node(nt, 'ShaderNodeMath', (800, -500)); sp4.operation = 'MULTIPLY'; sp4.inputs[1].default_value = 0.5
+    link(nt, inv.outputs[0], sp4.inputs[0])
+    link(nt, sp2.outputs[0], sp3.inputs[0]); link(nt, sp4.outputs[0], sp3.inputs[1])
+    link(nt, sp3.outputs[0], bsdf.inputs['Specular IOR Level'])
     link(nt, bsdf.outputs[0], out.inputs['Surface'])
     return mat
 
