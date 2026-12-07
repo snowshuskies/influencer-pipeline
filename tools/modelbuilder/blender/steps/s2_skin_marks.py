@@ -177,7 +177,7 @@ def build_skin(spec, obj, bvh, L):
         mel = hs.get('root_melanin', hs.get('color_melanin', 0.5))
         root = (0.22 * (1 - mel) + 0.03, 0.17 * (1 - mel) + 0.022, 0.12 * (1 - mel) + 0.016)   # ash, not orange
         sc2 = node(nt, 'ShaderNodeMath', (-450, 650)); sc2.operation = 'MULTIPLY'
-        link(nt, sc_.outputs[0], sc2.inputs[0]); sc2.inputs[1].default_value = 0.65
+        link(nt, sc_.outputs[0], sc2.inputs[0]); sc2.inputs[1].default_value = 0.35
         col = _mix(nt, sc2.outputs[0], col, root, (-350, 600))
 
     # lips: exact lip shape from the UV mask (falls back to an ellipse)
