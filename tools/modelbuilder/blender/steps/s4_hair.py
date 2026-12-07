@@ -192,11 +192,11 @@ def build_hair(spec, body, L, seed=7):
     p = roots + nrm * 0.0015
     bvh = bvh_of(body)
     shoulder_z = L['joints']['joint-l-shoulder'][2]
-    front_strand = (frontness > 0.6) & (rng.random(ng) < 0.6)   # some locks fall in front of the shoulders, most behind
+    front_strand = (frontness > 0.6) & (rng.random(ng) < hs.get('front', 0.3))   # a few locks fall in front of the shoulders, most behind (as in the photo)
     for i in range(1, k):
         d = d * 0.76 + np.array([0, 0, -1.0]) * 0.24
         low = p[:, 2] < shoulder_z + 0.06
-        d[:, 1] += np.where(front_strand, -0.035, 0.02) * low   # front lengths fall over the chest, the rest down her back
+        d[:, 1] += np.where(front_strand, -0.035, 0.035) * low   # front lengths fall over the chest, the rest down her back
         d /= np.linalg.norm(d, axis=1)[:, None]
         prev = p
         p = p + d * seg[:, None]
