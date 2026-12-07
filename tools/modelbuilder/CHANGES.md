@@ -1,3 +1,9 @@
+1.4.6
+- Lashes: finer, curled up, uneven in length and angle, gathered into small clumps, longest toward the outer corner, plus sparse short lower lashes (they read as a thick even comb).
+- Hair lies closer to the head (it puffed out like a helmet).
+- "Blonde" in the description means a richer mid blonde (it was nearly platinum).
+- New models start with a narrower face and neck.
+
 1.4.5
 - Final photos are rendered without the noise filter (at 384 samples), which was smoothing away pores, skin texture and single brow hairs. The leftover fine noise reads as film grain. Portfolio renders take longer on the laptop. Previews stay fast and filtered. Settings: render.denoise and render.clean_samples.
 - Camera focus sits exactly on the front of the nearer eye (it was about 1 cm in front of the eyes).

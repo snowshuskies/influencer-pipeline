@@ -176,7 +176,7 @@ def build_hair(spec, body, L, seed=7):
     # layered like real hair: strands from higher roots lie OUTSIDE the ones from lower roots, so the hair
     # from the crown covers where lower hair leaves the scalp (equal or random layers showed as stacked ridges)
     hz = (roots[:, 2] - roots[:, 2].min()) / (np.ptp(roots[:, 2]) + 1e-9)
-    extra = 0.003 + 0.007 * hz + 0.0015 * rng.random(ng)
+    extra = 0.0015 + 0.004 * hz + 0.001 * rng.random(ng)   # lies close to the head; more read as a puffy helmet
     part_x = {'center': 0.0, 'left': 0.028, 'right': -0.028}.get(hs.get('part', 'center'), 0.0)
     side = np.sign(roots[:, 0] - ec[0] - part_x + 1e-6)
     frontness = np.clip(1 - (roots[:, 1] - ec[1]) / 0.12, 0, 1)
@@ -298,14 +298,42 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             # otherwise they poke out above the lid as a floating dark bar
             lid = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, -1, edge[1] + 0.0009)), Vector((0, 1, 0)))
             ry = (lid[1].y + 0.0004) if (lid[0] and lid[4].name not in eye_names and not lid[4].name.endswith('-cornea')) else edge[0].y - 0.0006
-            for j in range(3):
-                p0 = Vector((x + rng.normal(0, 0.0003), ry, edge[1] + 0.0007))
-                ln = (0.0065 + 0.002 * rng.random()) * (1 - 0.5 * abs(a) ** 2)
-                out = Vector((side * a * 0.3, -1.0, -0.1)).normalized()
-                up = Vector((0, 0, 1))
-                pts = [p0 + out * ln * f + up * ln * (f ** 2) * 0.6 for f in np.linspace(0, 1, 5)]
-                lash.append([tuple(p) for p in pts])
-    lashes = _make_curves('lashes', np.array(lash), 0.00009, 0.00002,
+            # real lashes: 2 rows, uneven lengths and angles, longest just past the middle toward the outer
+            # corner, and the tips gather into small clumps (perfectly even fans read as CG)
+            for j in range(2):
+                if rng.random() < 0.08:
+                    continue
+                p0 = Vector((x + rng.normal(0, 0.00025), ry + j * 0.0003, edge[1] + 0.0006 + j * 0.0002))
+                outer = side * a   # +1 at the outer corner
+                ln = (0.0058 + 0.0022 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
+                out = Vector((outer * 0.35 + rng.normal(0, 0.08), -1.0, 0.05 + rng.normal(0, 0.08))).normalized()
+                curl = 0.75 + rng.normal(0, 0.12)
+                clump_c = round(a * 14) / 14.0   # nearby lashes share a clump centre
+                pull = Vector(((eye[0] + clump_c * 0.0115) - x, 0, 0)) * 0.35
+                pts = [p0 + out * ln * f + Vector((0, 0, 1)) * ln * (f ** 2) * curl + pull * f ** 1.5
+                       for f in np.linspace(0, 1, 6)]
+                lash.append([tuple(q) for q in pts])
+    lower = []
+    # sparse short lower lashes, pointing down and out
+    for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):
+        for a in np.linspace(-0.75, 0.85, 34):
+            if rng.random() < 0.3:
+                continue
+            x = eye[0] + a * 0.0115
+            edge = None
+            for zz in np.linspace(eye[2] - 0.012, eye[2] + 0.004, 60):
+                hit = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, -1, zz)), Vector((0, 1, 0)))
+                if hit[0] and (hit[4].name in eye_names or hit[4].name.endswith('-cornea')):
+                    edge = (hit[1], zz)
+                    break
+            if edge is None:
+                continue
+            p0 = Vector((x, edge[0].y - 0.0004, edge[1] - 0.0006))
+            ln = 0.0022 + 0.0015 * rng.random()
+            out = Vector((side * a * 0.3, -0.8, -1.0)).normalized()
+            lower.append([tuple(p0 + out * ln * f) for f in np.linspace(0, 1, 6)])
+    lash = lash + lower
+    lashes = _make_curves('lashes', np.array(lash), 0.00007, 0.000012,
                           _hair_material('lashes', 1.0, 0.05, 0.5)) if lash else None
     # tear line: a thin film of water along the lower lid where it meets the eye. Every real eye has this
     # tiny wet highlight; without it the lid edge looks dry and painted.

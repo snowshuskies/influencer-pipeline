@@ -88,7 +88,7 @@ BODY_GROUPS = ['Shoulders and neck', 'Bust', 'Waist and hips', 'Legs']
 
 # a natural, feminine starting face (every new model starts here, then gets her own sliders)
 STARTING_FACE = {
-    'head/head-oval': 0.5, 'head/head-scale-horiz-decr-incr': -0.25, 'head/head-age-decr-incr': 0.25,
+    'head/head-oval': 0.5, 'head/head-scale-horiz-decr-incr': -0.4, 'head/head-age-decr-incr': 0.25,
     'nose/nose-scale-horiz-decr-incr': -0.35, 'nose/nose-scale-vert-decr-incr': 0.15, 'nose/nose-point-width-decr-incr': -0.4,
     'nose/nose-volume-decr-incr': -0.3, 'nose/nose-nostrils-width-decr-incr': -0.3, 'nose/nose-point-down-up': 0.2,
     'mouth/mouth-upperlip-volume-decr-incr': 0.12, 'mouth/mouth-lowerlip-volume-decr-incr': 0.12,
@@ -98,7 +98,7 @@ STARTING_FACE = {
     # adult proportions: longer face, lower forehead, longer chin (the younger settings read as a doll)
     'head/head-scale-vert-decr-incr': 0.2, 'forehead/forehead-scale-vert-decr-incr': -0.3,
     'eyebrows/eyebrows-trans-down-up': 0.35, 'eyebrows/eyebrows-angle-down-up': 0.3,
-    'neck/neck-scale-horiz-decr-incr': -0.25, 'eyes/eye-scale-decr-incr': 0.12, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.2,
+    'neck/neck-scale-horiz-decr-incr': -0.4, 'eyes/eye-scale-decr-incr': 0.12, 'eyes/eye-height2-decr-incr': -0.15, 'eyes/eye-height1-decr-incr': -0.2,
     'eyes/eye-corner2-down-up': 0.2, 'eyes/eye-bag-decr-incr': -0.5,
     # 1.4.0: slimmer, more sculpted face (the old start read wide and flat)
     'head/head-fat-decr-incr': -0.25, 'head/head-invertedtriangular': 0.35, 'forehead/forehead-temple-decr-incr': -0.25,
