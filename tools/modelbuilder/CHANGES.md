@@ -4,6 +4,8 @@ Checked against the six new reference photos of the blonde example:
 - Hair: below the jaw the side hair goes further back, past the neck and onto her back, so her neck and shoulders show.
 - Skin: pores are larger (about 0.8 mm apart, as in the close-up reference) and twice as deep, so they show in close-ups.
 - Eye close-ups have no depth blur (even at f/8 only about 6 mm stayed sharp, which blurred the skin).
+- Hair: the hairline comes further down at the temples (hair.temple_drop, default 3.5 cm), so the hair frames her face instead of showing a broad bare forehead.
+- "Blonde" in Describe is now a lighter honey blonde with a light ash tint (the strong ash turned it olive), and the brows are lighter to match.
 
 1.6.0
 More rounds against the finished photo:

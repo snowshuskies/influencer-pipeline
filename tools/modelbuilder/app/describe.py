@@ -6,7 +6,7 @@ simply left as it was; the app shows a list of what it picked up.
 import re
 
 HAIR = {  # word: (melanin, redness)
-    'platinum': (0.08, 0.02), 'blonde': (0.25, 0.03), 'blond': (0.25, 0.03), 'honey': (0.3, 0.25),
+    'platinum': (0.08, 0.02), 'blonde': (0.16, 0.14), 'blond': (0.16, 0.14), 'honey': (0.3, 0.25),
     'strawberry': (0.35, 0.75), 'light brown': (0.55, 0.15), 'brunette': (0.8, 0.12), 'brown': (0.75, 0.12),
     'dark brown': (0.88, 0.1), 'black': (0.98, 0.05), 'auburn': (0.6, 0.9), 'red': (0.45, 1.0), 'ginger': (0.4, 1.0),
 }
@@ -90,7 +90,9 @@ def parse(text, height_now=1.68):
     hair = hair or next((w for w in ('platinum', 'blonde', 'blond', 'brunette', 'auburn', 'ginger') if _has(t, w)), None)
     if hair:
         ch['hair.color_melanin'], ch['hair.redness'] = HAIR[hair]
-        ch['brows.melanin'] = round(min(0.9, max(0.45, ch['hair.color_melanin'] + 0.22)), 2)   # brows a shade or two darker
+        ch['brows.melanin'] = round(min(0.9, max(0.35, ch['hair.color_melanin'] + 0.22)), 2)   # brows a shade or two darker
+        if ch['hair.color_melanin'] < 0.3:
+            ch['hair.ash'] = 0.2   # light hair: a strong ash tint turned honey blonde olive
         notes.append(f'{hair.capitalize()} hair')
     if _has(t, 'dark roots', 'darker roots', 'roots', 'balayage'):
         ch['hair.root_melanin'] = min(0.95, ch.get('hair.color_melanin', 0.3) + 0.3); notes.append('Darker roots')

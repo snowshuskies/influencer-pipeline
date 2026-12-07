@@ -119,7 +119,10 @@ def build_hair(spec, body, L, seed=7):
     cen = V[T].mean(axis=1)
     rel = cen - ec
     front = np.clip((rel[:, 1] - 0.02) / 0.13, 0, 1)            # 0 at forehead, 1 at back of head
-    hairline = 0.062 - front * 0.15                               # metres above eye level
+    # metres above eye level; at the temples the hair comes further down (a high, straight hairline showed a
+    # broad bare forehead that read as masculine)
+    side_ = np.clip((np.abs(rel[:, 0]) - 0.035) / 0.03, 0, 1)
+    hairline = hs.get('hairline', 0.062) - front * 0.15 - hs.get('temple_drop', 0.035) * side_ * (1 - front)
     ears = (np.abs(rel[:, 0]) > 0.068) & (rel[:, 2] < 0.025) & (rel[:, 1] < 0.03)
     scalp = (rel[:, 2] > hairline - 0.006) & (rel[:, 2] > -0.10) & ~ears & (rel[:, 2] < 0.2)
     # soft hairline: density fades in over ~1.5 cm, like real baby hairs, instead of a hard edge
