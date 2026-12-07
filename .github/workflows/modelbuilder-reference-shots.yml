@@ -1,0 +1,19 @@
+name: Model Builder reference shots (one-off, 6 photos, cap $1.00)
+on:
+  push:
+    paths: ['tools/modelbuilder/dev/reference-shots/RUN']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Six image calls, no retries
+        env: {GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'}
+        run: python tools/modelbuilder/dev/reference_shots.py
+      - name: Save the results on the branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools/modelbuilder/dev/reference-shots/out
+          git commit -m "Reference shot results" && git push
