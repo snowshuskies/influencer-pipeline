@@ -339,7 +339,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                     continue
                 p0 = Vector((x + rng.normal(0, 0.00025), ry + j * 0.0003, edge[1] + 0.0006 + j * 0.0002))
                 outer = side * a   # +1 at the outer corner
-                ln = (0.0058 + 0.0022 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
+                ln = (0.0048 + 0.0018 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
                 out = Vector((outer * 0.35 + rng.normal(0, 0.08), -1.0, 0.05 + rng.normal(0, 0.08))).normalized()
                 curl = 0.75 + rng.normal(0, 0.12)
                 clump_c = round(a * 14) / 14.0   # nearby lashes share a clump centre
@@ -367,8 +367,10 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             out = Vector((side * a * 0.3, -0.8, -1.0)).normalized()
             lower.append([tuple(p0 + out * ln * f) for f in np.linspace(0, 1, 6)])
     lash = lash + lower
-    lashes = _make_curves('lashes', np.array(lash), 0.00007, 0.000012,
-                          _hair_material('lashes', 1.0, 0.05, 0.5)) if lash else None
+    # fine lashes a little darker than the brows (a blonde's lashes are mid brown, not black)
+    lash_mel = float(np.clip(bs['melanin'] + 0.15, 0.5, 1.0))
+    lashes = _make_curves('lashes', np.array(lash), 0.00005, 0.00001,
+                          _hair_material('lashes', lash_mel, 0.05, 0.5)) if lash else None
     # tear line: a thin film of water along the lower lid where it meets the eye. Every real eye has this
     # tiny wet highlight; without it the lid edge looks dry and painted.
     for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):

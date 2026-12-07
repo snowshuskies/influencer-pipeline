@@ -10,6 +10,8 @@ More rounds against the finished photo:
 - Expression: the soft smile relaxes the eyes more (they looked wide and staring).
 - Head shape: the hair is fitted to her own skull, so it no longer builds a tall dome on the crown (hair.fit_skull). Most lengths fall behind the shoulders (hair.front, default 0.3).
 - Hair: side hair eases back behind the jaw and ear from ear level down (hair.tuck, default 0.6), so the jawline and neck show as in the reference photos.
+- Eyes, matched to the close-up reference: "blue" is a softer grey-blue, the eye whites are less bright, the lashes are finer, a little shorter and mid brown on blondes (they read as a dark brown fringe), and eye close-ups are shot at f/8 so the nose and lids stay sharp.
+- Skin: pores are small pits instead of soft bumps.
 
 1.5.0
 Five rounds, each checked against the finished photo:

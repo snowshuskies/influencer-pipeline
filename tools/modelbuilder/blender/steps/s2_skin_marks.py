@@ -312,8 +312,14 @@ def build_skin(spec, obj, bvh, L):
     link(nt, co, pores.inputs['Vector'])
     fine = node(nt, 'ShaderNodeTexNoise', (600, -850), Scale=900.0, Detail=8.0)
     link(nt, co, fine.inputs['Vector'])
-    add = node(nt, 'ShaderNodeMath', (850, -700)); add.operation = 'ADD'
-    link(nt, pores.outputs['Distance'], add.inputs[0]); link(nt, fine.outputs['Fac'], add.inputs[1])
+    # pores are small PITS at the cell centres (the plain cell distance made soft bumps that vanished in close-ups)
+    pits = node(nt, 'ShaderNodeMapRange', (750, -600))
+    pits.inputs['From Min'].default_value = 0.0; pits.inputs['From Max'].default_value = 0.28
+    pits.inputs['To Min'].default_value = -1.0; pits.inputs['To Max'].default_value = 0.0
+    link(nt, pores.outputs['Distance'], pits.inputs['Value'])
+    add = node(nt, 'ShaderNodeMath', (850, -700)); add.operation = 'MULTIPLY_ADD'
+    link(nt, fine.outputs['Fac'], add.inputs[0]); add.inputs[1].default_value = 0.35
+    link(nt, pits.outputs['Result'], add.inputs[2])
     bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=s.get('pore_strength', 0.25), Distance=0.0004)
     height = add.outputs[0]
     if photo_lum is not None:   # the photo's own pores and creases add to the bump

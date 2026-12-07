@@ -140,7 +140,7 @@ def camera_for(shot, L):
     off = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
     cam = bpy.data.cameras.new(shot['name']); cam.lens = lens
     cam.dof.use_dof = shot['framing'] in ('eye', 'head')
-    cam.dof.aperture_fstop = 2.8 if shot['framing'] == 'head' else 4.5   # portrait lens wide open: soft background
+    cam.dof.aperture_fstop = {'head': 2.8, 'eye': 8.0}.get(shot['framing'], 4.5)   # portrait lens wide open: soft background
     # focus exactly on the front of the nearer eye (it was set 1 cm in front of the eyes, so close-ups
     # and the f/2.8 head shots came out soft and the skin detail was lost in the blur)
     pos = target + off
