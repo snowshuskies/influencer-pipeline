@@ -23,6 +23,29 @@ def say(*a):
     print('MB:' + ' '.join(str(x) for x in a), flush=True)
 
 
+def photo_finish(path, r):
+    """Camera look on the saved frame: fine sensor grain and a soft lens vignette. A perfectly clean,
+    evenly lit frame is one of the things that reads as CG; real photos always carry both."""
+    import numpy as np
+    grain, vig = r.get('grain', 0.014), r.get('vignette', 0.14)
+    if not grain and not vig:
+        return
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32); img.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    yy, xx = np.mgrid[0:h, 0:w]
+    rr = ((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2
+    px[..., :3] *= (1 - vig * np.clip(rr / 2, 0, 1) ** 1.5)[..., None]
+    rng = np.random.default_rng(len(path))
+    lum = rng.normal(0, grain, (h, w, 1)).astype(np.float32)
+    col = rng.normal(0, grain * 0.35, (h, w, 3)).astype(np.float32)
+    px[..., :3] = np.clip(px[..., :3] + (lum + col) * (0.5 + 0.5 * np.sqrt(np.clip(px[..., :3], 0, 1))), 0, 1)
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = path; img.file_format = 'JPEG'; img.save()
+    bpy.data.images.remove(img)
+
+
 def use_gpu(sc):
     prefs = bpy.context.preferences.addons['cycles'].preferences
     for kind in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
@@ -125,6 +148,7 @@ def main():
         sc.camera = camera_for(shot, L)
         sc.render.filepath = os.path.join(folder, shot['name'] + '.jpg')
         bpy.ops.render.render(write_still=True)
+        photo_finish(sc.render.filepath, r)
         say('SHOT', i, shot['name'], sc.render.filepath)
     if a.mode == 'portfolio':
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, spec['model_id'] + '.blend'))
