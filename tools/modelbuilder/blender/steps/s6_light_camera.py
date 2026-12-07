@@ -62,7 +62,7 @@ def _area(name, loc, size, energy, color, mirror=True):
     return o
 
 
-def studio():
+def studio(bg_glow=0.55):
     """Builds both light presets once; set_light() switches between them per shot."""
     sc = bpy.context.scene
     w = bpy.data.worlds.new('world'); sc.world = w; w.use_nodes = True
@@ -76,7 +76,7 @@ def studio():
         'soft-studio': [_area('key', (-1.5, -1.5, 2.0), 2.6, 95, (1.0, 0.96, 0.92)),
                         _area('fill', (1.6, -1.2, 1.4), 2.6, 24, (0.95, 0.97, 1.0)),
                         _area('bounce', (0.0, -1.7, 1.0), 2.0, 14, (1.0, 0.97, 0.94), mirror=False),
-                        _area('rim', (0.9, 1.4, 2.1), 0.8, 70, (1.0, 0.93, 0.85))],
+                        _area('rim', (0.9, 1.4, 2.1), 0.8, 40, (1.0, 0.93, 0.85))],
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
                    _area('bounce', (1.2, -1.2, 1.2), 2.0, 20, (1.0, 0.9, 0.85))],
     }
@@ -92,12 +92,27 @@ def studio():
     nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 2.0
     nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (0.2, 0.165, 0.135, 1)   # warm taupe studio paper
-    ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (0.34, 0.285, 0.235, 1)
+    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (0.3, 0.25, 0.205, 1)   # warm taupe studio paper (as bright as the photo's)
+    ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (0.46, 0.39, 0.32, 1)
     nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], pb.inputs['Base Color'])
     m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
-    for o in (wall, floor):
-        o.data.materials.append(m)
+    floor.data.materials.append(m)
+    # the wall gets a soft background light: a glow behind her head that falls off to the edges, like a
+    # studio background light (the wall was lit only by spill and came out much darker than the photo's)
+    mw = m.copy(); mw.name = 'backdrop-wall'; nt = mw.node_tree; pb = nt.nodes['Principled BSDF']
+    tc2 = nt.nodes.new('ShaderNodeTexCoord')
+    dist = nt.nodes.new('ShaderNodeVectorMath'); dist.operation = 'DISTANCE'
+    dist.inputs[1].default_value = (0.0, 1.55, 0.0)    # wall-local: y is height
+    nt.links.new(tc2.outputs['Object'], dist.inputs[0])
+    fall = nt.nodes.new('ShaderNodeMapRange')
+    fall.inputs['From Min'].default_value = 0.0; fall.inputs['From Max'].default_value = 2.6
+    fall.inputs['To Min'].default_value = 1.0; fall.inputs['To Max'].default_value = 0.25
+    nt.links.new(dist.outputs['Value'], fall.inputs['Value'])
+    st = nt.nodes.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = bg_glow
+    nt.links.new(fall.outputs['Result'], st.inputs[0])
+    nt.links.new(pb.inputs['Base Color'].links[0].from_socket, pb.inputs['Emission Color'])
+    nt.links.new(st.outputs[0], pb.inputs['Emission Strength'])
+    wall.data.materials.append(mw)
     return rigs
 
 

@@ -186,7 +186,7 @@ def build_skin(spec, obj, bvh, L):
         la = node(nt, 'ShaderNodeAttribute', (-900, -500)); la.attribute_name = 'lips'
         lm = la.outputs['Fac']
         lf = node(nt, 'ShaderNodeMath', (-450, -500)); lf.operation = 'MULTIPLY'
-        link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = 0.92
+        link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = 0.6   # natural lips: tinted, not painted
         col = _mix(nt, lf.outputs[0], col, tuple(spec['lips']['rgb']), (-200, 0))
         lip_mask = lf.outputs[0]
     else:
@@ -292,7 +292,7 @@ def build_skin(spec, obj, bvh, L):
     rn = node(nt, 'ShaderNodeTexNoise', (700, 300), Scale=60.0, Detail=3.0)
     link(nt, co, rn.inputs['Vector'])
     rr = node(nt, 'ShaderNodeMapRange', (900, 300))
-    rr.inputs['To Min'].default_value = 0.36; rr.inputs['To Max'].default_value = 0.56
+    rr.inputs['To Min'].default_value = 0.3; rr.inputs['To Max'].default_value = 0.5   # a soft natural sheen, like the photo
     link(nt, rn.outputs['Fac'], rr.inputs['Value'])
     rough = rr.outputs['Result']
     if lip_mask is not None:
@@ -300,7 +300,7 @@ def build_skin(spec, obj, bvh, L):
         link(nt, lip_mask, lm2.inputs['Factor']); link(nt, rough, lm2.inputs[2]); lm2.inputs[3].default_value = 0.22
         rough = lm2.outputs[0]
     link(nt, rough, bsdf.inputs['Roughness'])
-    bsdf.inputs['Specular IOR Level'].default_value = 0.45
+    bsdf.inputs['Specular IOR Level'].default_value = 0.55
     bsdf.inputs['Coat Weight'].default_value = 0.08
     bsdf.inputs['Sheen Weight'].default_value = 0.18      # fine facial fuzz catches the light at the edges
     bsdf.inputs['Sheen Roughness'].default_value = 0.35
