@@ -241,7 +241,7 @@ def build_hair(spec, body, L, seed=7):
         p[inface, 1] = np.maximum(p[inface, 1], ylim[inface])   # profile views show her cheek, not a veil of hair
         # 1.7.4: hair beside the cheek lies back toward the ear, so a profile shows her cheek as in the reference
         # (it hung over the cheek like a veil); seen from the front it still frames the face
-        cc = hs.get('cheek_clear', 0.04)
+        cc = hs.get('cheek_clear', 0.0)   # 1.7.5: off by default; 0.04 puffed the hair out at the temple in front views
         if cc:
             ax2 = np.abs(p[:, 0] - ec[0])
             wv = np.clip((0.03 - rz) / 0.03, 0, 1) * np.clip((rz + 0.15) / 0.04, 0, 1)

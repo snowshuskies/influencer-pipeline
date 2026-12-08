@@ -103,13 +103,13 @@ STARTING_FACE = {
     'nose/nose-point-width-decr-incr': 0.2, 'nose/nose-point-down-up': 0.2,   # 0.4 turned the tip up too far (Doc, round 21)
     'nose/nose-nostrils-width-decr-incr': 0.1,
     'nose/nose-greek-decr-incr': 0.0, 'mouth/mouth-scale-horiz-decr-incr': 0.65, 'mouth/mouth-upperlip-volume-decr-incr': -0.9,
-    'mouth/mouth-lowerlip-volume-decr-incr': -0.4,   # 1.7.3: less pout
+    'mouth/mouth-lowerlip-volume-decr-incr': 0.0,   # 1.7.5: back to 1.7.2 (-0.4 made the mouth read sad)
     # 1.7.4: no extra cupid's bow or lowered corners: 1.7.3 dropped them by accident, and with them back the soft smile read sad
     'mouth/mouth-cupidsbow-decr-incr': 0.0, 'mouth/mouth-angles-down-up': 0.0,
-    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.2, 'cheek/cheek-volume-decr-incr': 0.35,   # 1.7.3: fuller lower cheeks (Doc: face shape still off; the hollow read gaunt)
-    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': 0.3, 'chin/chin-prominent-decr-incr': -0.3,   # 1.7.3: a rounder, softer chin (it was a narrow V)
-    'chin/chin-prognathism-decr-incr': -0.5,   # 1.7.4 (Doc: the chin jutted too far forward in profile)
-    'chin/chin-bones-decr-incr': 0.25, 'chin/chin-jaw-drop-decr-incr': 0.2, 'eyes/eye-trans-down-up': -0.17,
+    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.2, 'cheek/cheek-volume-decr-incr': -0.35,   # 1.7.5: back to 1.7.2 (Doc: 1.7.3's fuller cheeks made it worse; she is slim-faced)
+    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': -0.15,   # 1.7.5: 1.7.2's narrow chin, a little further back
+    'chin/chin-prognathism-decr-incr': -0.3,   # 1.7.4 (Doc: the chin jutted too far forward in profile)
+    'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
     # round 22: a real upper-lid crease and a taller, almond opening (the lid had no fold; a painted crease failed)
     'eyes/eye-eyefold-concave-convex': -0.55, 'eyes/eye-height2-decr-incr': 0.3,

@@ -1,3 +1,9 @@
+1.7.5
+Doc: "It's getting worse". Side by side with the portrait, 1.7.3's fuller cheeks, wider chin and smaller lower lip made her face puffy and the mouth sad.
+- Face: back to 1.7.2's slim face (cheek volume -0.35, chin width -0.19, chin bones -0.14, jaw drop -0.1, lower lip 0). The chin stays a little further back than in 1.7.2 (prominence -0.15, prognathism -0.3).
+- Hair: hair.cheek_clear is off by default. At 0.04 it puffed the hair out at the temple in front and three-quarter views.
+- Kept from 1.7.3 and 1.7.4: the lip shape, the shorter nose, the slimmer hips and the skirt fix.
+
 1.7.4
 Checked in profile against the flat-lit reference:
 - Chin (Doc: "chin juts out too far forward"): pulled back (chin prominence -0.3, prognathism -0.5), so it sits softly behind the lower lip.
