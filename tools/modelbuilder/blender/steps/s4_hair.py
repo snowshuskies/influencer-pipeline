@@ -421,7 +421,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             lower.append([tuple(p0 + out * ln * f) for f in np.linspace(0, 1, 6)])
     lash = lash + lower
     # fine lashes a little darker than the brows (a blonde's lashes are mid brown, not black)
-    lash_mel = float(np.clip(bs['melanin'] + 0.15, 0.5, 1.0))
+    lash_mel = float(np.clip(bs['melanin'] + 0.3, 0.72, 1.0))   # lashes are darker than blonde brows (light ones read as an orange fringe)
     lashes = _make_curves('lashes', np.array(lash), 0.00005, 0.00001,
                           _hair_material('lashes', lash_mel, 0.05, 0.5)) if lash else None
     # tear line: a thin film of water along the lower lid where it meets the eye. Every real eye has this

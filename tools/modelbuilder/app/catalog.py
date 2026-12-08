@@ -97,14 +97,16 @@ STARTING_FACE = {
     'head/head-oval': 0.1, 'head/head-diamond': 0.71, 'head/head-square': 0.08,
     'head/head-scale-horiz-decr-incr': -0.23, 'head/head-scale-vert-decr-incr': 0.23, 'eyes/eye-scale-decr-incr': 0.05,
     'eyes/eye-trans-in-out': 0.14, 'eyes/eye-corner2-down-up': -0.3, 'eyebrows/eyebrows-angle-down-up': -0.28,
-    'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': -0.14, 'nose/nose-hump-decr-incr': 0.3,
-    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.07, 'nose/nose-nostrils-width-decr-incr': 0.1,
+    'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': 0.15, 'nose/nose-hump-decr-incr': 0.3,
+    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.4, 'nose/nose-nostrils-width-decr-incr': 0.1,
     'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.43, 'mouth/mouth-upperlip-volume-decr-incr': -0.04,
     'mouth/mouth-lowerlip-volume-decr-incr': 0.14, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
     'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.06, 'cheek/cheek-volume-decr-incr': -0.1,
     'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
     'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
+    # 1.6.2 (Doc, from the side view): pull in the area under the nose where the upper lip meets; the nose projects more
+    'mouth/mouth-philtrum-volume-decr-incr': -0.5, 'mouth/mouth-trans-backward-forward': -0.7, 'mouth/mouth-scale-depth-decr-incr': -0.4,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded); a slim neck
     'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6, 'torso/torso-vshape-decr-incr': -0.3,
     'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,

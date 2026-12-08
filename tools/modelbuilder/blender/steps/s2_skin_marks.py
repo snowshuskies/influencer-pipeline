@@ -156,6 +156,16 @@ def build_skin(spec, obj, bvh, L):
         link(nt, m, f.inputs[0]); f.inputs[1].default_value = s.get('blush', 0.3) * 0.5
         col = _mix(nt, f.outputs[0], col, (0.78, 0.42, 0.40), (-450, 200 - i * 120))
 
+    # around the mouth real skin is a little redder (thin skin, the smile folds); here it read grey-green next to
+    # the pink lips. A soft warm ring centred on the mouth, about 3.5 cm across.
+    pw = s.get('perioral', 0.35)
+    if pw and 'lips' in spec:
+        mloc, _ = surface_from_front(bvh, 0.0, ec[2] + spec['lips']['up_mm'] / 1000)
+        if mloc is not None:
+            m = _spot(nt, co, mloc, 0.008, 0.022, (-1100, -420))
+            f = node(nt, 'ShaderNodeMath', (-700, -420)); f.operation = 'MULTIPLY'
+            link(nt, m, f.inputs[0]); f.inputs[1].default_value = pw
+            col = _mix(nt, f.outputs[0], col, (0.62, 0.36, 0.3), (-450, -300))
     mk = spec.get('makeup', {})
     # scalp under the hair takes the root colour, so partings never show bare skin
     hs = spec.get('hair', {})
