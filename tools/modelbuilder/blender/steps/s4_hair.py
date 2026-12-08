@@ -370,8 +370,9 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
     # lashes: find the upper lid edge by scanning down to where the eyeball shows
     lash = []
     eye_names = {e.name for e in eyes}
+    ls = spec.get('lashes', {})
     for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):
-        for a in np.linspace(-0.9, 0.9, 110):
+        for a in np.linspace(-0.9, 0.9, int(ls.get('density', 85))):
             x = eye[0] + a * 0.0115
             edge = None
             for zz in np.linspace(eye[2] + 0.012, eye[2] - 0.004, 60):
@@ -393,8 +394,8 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                 p0 = Vector((x + rng.normal(0, 0.00025), ry + j * 0.0003, edge[1] + 0.0006 + j * 0.0002))
                 outer = side * a   # +1 at the outer corner
                 ln = (0.0048 + 0.0018 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
-                out = Vector((outer * 0.35 + rng.normal(0, 0.08), -1.0, 0.05 + rng.normal(0, 0.08))).normalized()
-                curl = 0.75 + rng.normal(0, 0.12)
+                out = Vector((outer * 0.35 + rng.normal(0, 0.08), -1.0, ls.get('tilt', -0.05) + rng.normal(0, 0.08))).normalized()
+                curl = ls.get('curl', 0.6) + rng.normal(0, 0.12)
                 clump_c = round(a * 14) / 14.0   # nearby lashes share a clump centre
                 pull = Vector(((eye[0] + clump_c * 0.0115) - x, 0, 0)) * 0.35
                 pts = [p0 + out * ln * f + Vector((0, 0, 1)) * ln * (f ** 2) * curl + pull * f ** 1.5
@@ -420,9 +421,9 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             out = Vector((side * a * 0.3, -0.8, -1.0)).normalized()
             lower.append([tuple(p0 + out * ln * f) for f in np.linspace(0, 1, 6)])
     lash = lash + lower
-    # fine lashes a little darker than the brows (a blonde's lashes are mid brown, not black)
-    lash_mel = float(np.clip(bs['melanin'] + 0.3, 0.72, 1.0))   # lashes are darker than blonde brows (light ones read as an orange fringe)
-    lashes = _make_curves('lashes', np.array(lash), 0.00005, 0.00001,
+    # lashes are much darker than a blonde's brows: dense mid-brown lashes read as an orange brush (round 21)
+    lash_mel = float(np.clip(bs['melanin'] + 0.3, ls.get('melanin_min', 0.9), 1.0))   # lashes are darker than blonde brows (light ones read as an orange fringe)
+    lashes = _make_curves('lashes', np.array(lash), ls.get('root_r', 0.00006), ls.get('tip_r', 0.00001),
                           _hair_material('lashes', lash_mel, 0.05, 0.5)) if lash else None
     # tear line: a thin film of water along the lower lid where it meets the eye. Every real eye has this
     # tiny wet highlight; without it the lid edge looks dry and painted.
