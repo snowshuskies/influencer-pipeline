@@ -90,7 +90,7 @@ def parse(text, height_now=1.68):
     hair = hair or next((w for w in ('platinum', 'blonde', 'blond', 'brunette', 'auburn', 'ginger') if _has(t, w)), None)
     if hair:
         ch['hair.color_melanin'], ch['hair.redness'] = HAIR[hair]
-        ch['brows.melanin'] = round(min(0.9, max(0.45, ch['hair.color_melanin'] + 0.25)), 2)   # brows a shade or two darker
+        ch['brows.melanin'] = round(min(0.9, max(0.5, ch['hair.color_melanin'] + 0.3)), 2)   # brows a shade or two darker (0.45 read washed out)
         if ch['hair.color_melanin'] < 0.3:
             ch['hair.ash'] = 0.2   # light hair: a strong ash tint turned honey blonde olive
         notes.append(f'{hair.capitalize()} hair')

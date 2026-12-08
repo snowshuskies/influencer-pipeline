@@ -1,3 +1,8 @@
+1.6.4
+Close-ups compared with the reference photos:
+- Eyes: a real upper-lid crease and a slightly taller, almond-shaped opening (new starting face: eyelid fold concave 0.55, eye opening +0.3). Before, the lid had no fold at all.
+- Brows: a narrower band of shorter hairs (brows.spread, default 0.9 mm; brows.hair_len, default 5 mm), set a little closer to the eye, and a shade darker for blonde hair. Before, they read as a fuzzy smudge.
+
 1.6.3
 Close-ups compared with the reference photos (Doc: "the eyeball lacks depth", "shadows across the nose", "less upturn of the tip of the nose"):
 - Eyes: the iris is lit through the cornea. The clear dome blocked direct light, so the iris looked dull and painted on. The lids and socket also shade the eyeball now (eyes.socket_shadow_m), so it reads as a ball set back in the head.
