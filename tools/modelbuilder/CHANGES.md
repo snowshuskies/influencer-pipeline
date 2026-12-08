@@ -1,3 +1,6 @@
+1.8.3
+- Describe understands "dark blonde", "dirty blonde" and "ash blonde". Before, they all became plain light blonde. Dark blonde is deeper and ashier (melanin 0.36, ash 0.3), with brows to match.
+
 1.8.2
 Doc: "The nose and upper lip are way off". Measured on face landmarks against the flat-lit front reference (lengths as a share of the eye distance):
 - Nose tip: fuller and pointing a little down (tip width 0.6, tip down 0.35, septum angle -0.4, depth -0.4). The nose now reaches the photo's length (0.718 vs 0.716; it was 0.691), so the upper lip is no longer about 13% too long.

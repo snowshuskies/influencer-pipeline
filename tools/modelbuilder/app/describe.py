@@ -7,6 +7,7 @@ import re
 
 HAIR = {  # word: (melanin, redness)
     'platinum': (0.08, 0.02), 'blonde': (0.16, 0.14), 'blond': (0.16, 0.14), 'honey': (0.3, 0.25),
+    'dark blonde': (0.36, 0.1), 'dark blond': (0.36, 0.1), 'dirty blonde': (0.36, 0.1), 'ash blonde': (0.2, 0.04),
     'strawberry': (0.35, 0.75), 'light brown': (0.55, 0.15), 'brunette': (0.8, 0.12), 'brown': (0.75, 0.12),
     'dark brown': (0.88, 0.1), 'black': (0.98, 0.05), 'auburn': (0.6, 0.9), 'red': (0.45, 1.0), 'ginger': (0.4, 1.0),
 }
@@ -87,12 +88,12 @@ def parse(text, height_now=1.68):
         ch['body.cup'] = CUPS[m.group(1)]; notes.append(f'{m.group(1).upper()} cup')
     # hair
     hair = next((w for w in sorted(HAIR, key=len, reverse=True) if _has(t, w + ' hair', w + ' haired')), None)
-    hair = hair or next((w for w in ('platinum', 'blonde', 'blond', 'brunette', 'auburn', 'ginger') if _has(t, w)), None)
+    hair = hair or next((w for w in ('dark blonde', 'dark blond', 'dirty blonde', 'ash blonde', 'platinum', 'blonde', 'blond', 'brunette', 'auburn', 'ginger') if _has(t, w)), None)
     if hair:
         ch['hair.color_melanin'], ch['hair.redness'] = HAIR[hair]
         ch['brows.melanin'] = round(min(0.9, max(0.5, ch['hair.color_melanin'] + 0.3)), 2)   # brows a shade or two darker (0.45 read washed out)
-        if ch['hair.color_melanin'] < 0.3:
-            ch['hair.ash'] = 0.2   # light hair: a strong ash tint turned honey blonde olive
+        if ch['hair.color_melanin'] < 0.4:
+            ch['hair.ash'] = 0.3 if 'ash' in hair or 'dark' in hair or 'dirty' in hair else 0.2   # light hair: a strong ash tint turned honey blonde olive
         notes.append(f'{hair.capitalize()} hair')
     if _has(t, 'dark roots', 'darker roots', 'roots', 'balayage'):
         ch['hair.root_melanin'] = min(0.95, ch.get('hair.color_melanin', 0.3) + 0.3); notes.append('Darker roots')
