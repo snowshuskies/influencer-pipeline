@@ -253,8 +253,8 @@ def build_hair(spec, body, L, seed=7):
     p = roots + nrm * 0.0015
     bvh = bvh_of(body)
     shoulder_z = L['joints']['joint-l-shoulder'][2]
-    tuck = hs.get('tuck', 0.6)
-    front_strand = (frontness > 0.6) & (rng.random(ng) < hs.get('front', 0.3))   # a few locks fall in front of the shoulders, most behind (as in the photo)
+    tuck = hs.get('tuck', 0.3)
+    front_strand = (frontness > hs.get('front_depth', 0.35)) & (rng.random(ng) < hs.get('front', 0.9))   # the front half of the hair falls in front of the shoulders, as in the photo (round 23; most went behind)
     for i in range(1, k):
         d = d * 0.76 + np.array([0, 0, -1.0]) * 0.24
         low = p[:, 2] < shoulder_z + 0.06

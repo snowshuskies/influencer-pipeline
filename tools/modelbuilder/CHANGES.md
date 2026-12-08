@@ -1,3 +1,6 @@
+1.6.5
+- Hair: the front half of the hair now falls in front of her shoulders and onto the chest, framing the neck as in the half-body reference. Before, nearly all of it went behind the shoulders. New defaults: hair.front_depth 0.35 (how far back on the head the front locks start), hair.front 0.9 and hair.tuck 0.3.
+
 1.6.4
 Close-ups compared with the reference photos:
 - Eyes: a real upper-lid crease and a slightly taller, almond-shaped opening (new starting face: eyelid fold concave 0.55, eye opening +0.3). Before, the lid had no fold at all.
