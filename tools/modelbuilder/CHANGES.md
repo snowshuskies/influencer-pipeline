@@ -1,3 +1,14 @@
+1.6.3
+Close-ups compared with the reference photos (Doc: "the eyeball lacks depth", "shadows across the nose", "less upturn of the tip of the nose"):
+- Eyes: the iris is lit through the cornea. The clear dome blocked direct light, so the iris looked dull and painted on. The lids and socket also shade the eyeball now (eyes.socket_shadow_m), so it reads as a ball set back in the head.
+- Eyes: the smile squints less (eye slit 0.2, was 0.42), so the eyes are open like in the photo. Eye whites are lighter (they read grey-beige), and the rim around the eye is less red.
+- Lashes are finer, sparser and darker (spec "lashes": density, curl, tilt, melanin_min, root_r, tip_r). Before, they read as an orange brush.
+- Light: a bigger key light (4.5 m) and a stronger fill (40 W). The old key drew a dark band down the shadow side of the nose.
+- Nose: the tip points forward instead of up (tip slider 0, was 0.4).
+- Skin: pores show in colour and sheen as well as in the bump (skin.pore_cavity, skin.pore_depth).
+- Skin: the photo skin fades out around the mouth (skin.photo_mouth_fade, skin.photo_mouth_r). The scan's own mouth area left a pale grey ring around her lips.
+- New spec option "expression_units" fine-tunes single expression units on top of an expression.
+
 1.6.2
 Close-ups compared with the reference photos:
 - Profile (Doc): the area under the nose where the upper lip meets is pulled in (philtrum, mouth depth and mouth position), and the nose projects a little more with a slightly lifted tip.

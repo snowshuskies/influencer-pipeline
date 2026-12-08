@@ -126,6 +126,18 @@ def build_skin(spec, obj, bvh, L):
         mm.inputs['Factor'].default_value = 1.0
         link(nt, tex.outputs['Color'], mm.inputs[6]); mm.inputs[7].default_value = (*gain, 1.0)
         amt = node(nt, 'ShaderNodeValue', (-1100, 1100)); amt.outputs[0].default_value = s.get('photo_amount', 1.0)
+        # the scan's own mouth sits elsewhere on our mesh and left a pale grey ring around her lips
+        # ("milk moustache"); fade the photo out there and let the plain tone and perioral warmth show
+        pm = s.get('photo_mouth_fade', 0.9)
+        if pm and 'lips' in spec:
+            mloc0, _ = surface_from_front(bvh, 0.0, ec[2] + spec['lips']['up_mm'] / 1000)
+            if mloc0 is not None:
+                ms = _spot(nt, co, mloc0, s.get('photo_mouth_r', 0.024), 0.02, (-1500, 1100))
+                mf = node(nt, 'ShaderNodeMath', (-1300, 1200)); mf.operation = 'MULTIPLY_ADD'
+                link(nt, ms, mf.inputs[0]); mf.inputs[1].default_value = -pm; mf.inputs[2].default_value = 1.0
+                ma = node(nt, 'ShaderNodeMath', (-1200, 1200)); ma.operation = 'MULTIPLY'
+                link(nt, mf.outputs[0], ma.inputs[0]); link(nt, amt.outputs[0], ma.inputs[1])
+                amt = ma
         col = _mix(nt, amt.outputs[0], col, mm.outputs[2], (-650, 700))
         # a heavily freckled photo skin speckles the whole body; real freckles gather on the face and shoulders.
         # Below the collarbones blend to a clean skin from the same pack.
