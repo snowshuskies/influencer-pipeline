@@ -1,3 +1,6 @@
+1.6.7
+- Camera: head shots are taken at f/8 instead of f/2.8. Wide open, only about 2 cm was sharp, so the hair beside her face blurred into a soft, painted-looking sheet. At f/8 single strands show, as in the reference photos.
+
 1.6.6
 - Face/hair: in the new starting face the ears lie closer to the head (ear wing -1, flap -0.5, size -0.3). The hair now falls close over them, as in the reference, instead of being pushed out into a wide helmet at ear level with the ears poking through.
 

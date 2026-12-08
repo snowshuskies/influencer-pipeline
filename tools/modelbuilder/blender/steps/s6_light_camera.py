@@ -172,7 +172,9 @@ def camera_for(shot, L):
     off = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
     cam = bpy.data.cameras.new(shot['name']); cam.lens = lens
     cam.dof.use_dof = shot['framing'] == 'head'   # eye close-ups: at 35 cm even f/8 kept only ~6 mm sharp, so the skin blurred
-    cam.dof.aperture_fstop = 2.8 if shot['framing'] == 'head' else 4.5   # portrait lens wide open: soft background
+    # f/8 (round 26): at f/2.8 only ~2 cm stayed sharp, so the hair beside the face melted into a soft sheet;
+    # the reference photos keep single strands sharp. The backdrop is far enough behind to stay soft.
+    cam.dof.aperture_fstop = 8.0 if shot['framing'] == 'head' else 4.5
     # focus exactly on the front of the nearer eye (it was set 1 cm in front of the eyes, so close-ups
     # and the f/2.8 head shots came out soft and the skin detail was lost in the blur)
     pos = target + off
