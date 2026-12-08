@@ -18,7 +18,8 @@ def hair_rgb(hs):
     m = hs.get('color_melanin', 0.5)
     if m > 0.3 or not hs.get('direct_color', True):
         return None
-    pts = [(0.05, (0.5, 0.4, 0.28)), (0.16, (0.3, 0.19, 0.1)), (0.3, (0.18, 0.1, 0.045))]
+    # round 27: warmer and more golden (0.3, 0.19, 0.1 read olive-grey next to the photo's honey blonde)
+    pts = [(0.05, (0.52, 0.38, 0.22)), (0.16, (0.37, 0.195, 0.078)), (0.3, (0.2, 0.1, 0.04))]
     m = max(0.05, m)
     for (m0, c0), (m1, c1) in zip(pts, pts[1:]):
         if m <= m1:
@@ -337,7 +338,7 @@ def build_hair(spec, body, L, seed=7):
     kids += rng.normal(0, 0.0012, kids.shape) * t
     # strays / flyaways
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
-    mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
+    mat = _hair_material('hair', hs['color_melanin'], hs['redness'], rough=hs.get('roughness', 0.22), root_melanin=hs.get('root_melanin'),
                          root_len=hs.get('root_fade', 0.16), ash=hs.get('ash', 0.8),
                          lowlights=hs.get('lowlights', 0.8), rgb=hair_rgb(hs))
     lock = rng.random(ng) ** 1.3   # more light locks than dark ones

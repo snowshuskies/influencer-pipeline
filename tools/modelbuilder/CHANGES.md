@@ -1,3 +1,6 @@
+1.6.8
+- Hair colour: blonde is warmer and more golden (melanin 0.16 now gives 0.37, 0.195, 0.078), and the hair is a little shinier (hair.roughness, default 0.22). The old colour read olive-grey next to the photo's honey blonde.
+
 1.6.7
 - Camera: head shots are taken at f/8 instead of f/2.8. Wide open, only about 2 cm was sharp, so the hair beside her face blurred into a soft, painted-looking sheet. At f/8 single strands show, as in the reference photos.
 
