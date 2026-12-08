@@ -1,3 +1,8 @@
+1.8.2
+Doc: "The nose and upper lip are way off". Measured on face landmarks against the flat-lit front reference (lengths as a share of the eye distance):
+- Nose tip: fuller and pointing a little down (tip width 0.6, tip down 0.35, septum angle -0.4, depth -0.4). The nose now reaches the photo's length (0.718 vs 0.716; it was 0.691), so the upper lip is no longer about 13% too long.
+- Mouth: a little higher (mouth down 0.25, was 0.35), and the lower lip less thin (lower lip height -0.2, was -0.5; it measured 13% thinner than the photo).
+
 1.8.1
 Doc: "The nose and upper lip are way off". Measured from the front, the nose and lips are within about 5% of the photo in length and width. The problem was the skin colour, not the shape:
 - The skin fixes for around the mouth were placed at a fixed 61 mm below the eyes, but her mouth is now 79 mm down. The scan skin's own mouth area therefore showed on her upper lip as a grey-green "milk moustache". These fixes now follow her actual mouth, found on the finished face, and the scan's mouth area is faded out from the nose down.
