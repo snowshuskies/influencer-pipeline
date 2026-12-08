@@ -73,9 +73,12 @@ body, L = build(x0)
 me = body.data; Vb = np.array([v.co[:] for v in me.vertices]); ids_body = np.array(L['ids_of']('body'))
 dg = bpy.context.evaluated_depsgraph_get()
 views = []
-for k, (rp, yaw) in enumerate(VIEWS):
+for k, view in enumerate(VIEWS):
+    rp, yaw = view[0], view[1]
     ref = landmarks(rp)[:468]
-    cam = clay(body, L, yaw, OUT + '/clay0_v%d.png' % k); mod = landmarks(OUT + '/clay0_v%d.png' % k)[:468]
+    cam = clay(body, L, yaw, OUT + '/clay0_v%d.png' % k)
+    # landmarks of her real render (skin, brows, lashes) when given: MediaPipe reads a plain clay face differently
+    mod = landmarks(view[2] if len(view) > 2 else OUT + '/clay0_v%d.png' % k)[:468]
     P2, _ = project(cam, Vb); co = cam.matrix_world.translation
     cand = np.where((Vb[:, 2] > L['eye_l'][2] - 0.16) & (np.abs(Vb[:, 0]) < 0.1))[0]; vis = np.zeros(len(Vb), bool)
     for i in cand:
@@ -138,7 +141,8 @@ ch = {k: (x0.get(k, 0), xv.get(k, 0)) for k in set(x0) | set(xv) if abs(x0.get(k
 for k, (o, n) in sorted(ch.items(), key=lambda kv: -abs(kv[1][1] - kv[1][0])): print('%-45s %+.2f -> %+.2f' % (k, o, n))
 json.dump(xv, open(OUT + '/sliders.json', 'w'), indent=1)
 body, L = build(xv); cam = None
-for k, (rp, yaw) in enumerate(VIEWS):
+for k, view in enumerate(VIEWS):
+    rp, yaw = view[0], view[1]
     if cam: bpy.data.objects.remove(cam)
     cam = clay(body, L, yaw, OUT + '/clay1_v%d.png' % k); m1 = landmarks(OUT + '/clay1_v%d.png' % k)
     v = views[k]

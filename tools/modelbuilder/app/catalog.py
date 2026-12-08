@@ -90,18 +90,21 @@ BODY_GROUPS = ['Shoulders and neck', 'Bust', 'Waist and hips', 'Legs']
 # 1.6.1: the face is FITTED to the blonde example's reference photos (front and three-quarter) with a free,
 # offline face-landmark model (dev/fit_face.py): every slider moved until her landmarks matched the photos.
 # The hand-tuned face it replaces had brows 17% too high, a 15% narrow mouth and a pointed, doll-like chin.
+# Then refit on landmarks of her real render (a plain clay face misreads the nose and mouth), and the lower face
+# lengthened: the mouth and chin sat 6% too high.
 STARTING_FACE = {
     'head/head-age-decr-incr': -0.4, 'neck/neck-scale-horiz-decr-incr': -0.25, 'eyes/eye-bag-decr-incr': -0.5,
-    'head/head-oval': 0.12, 'head/head-diamond': 0.42, 'head/head-scale-horiz-decr-incr': -0.15,
-    'head/head-scale-vert-decr-incr': 0.16, 'eyes/eye-scale-decr-incr': -0.06, 'eyes/eye-trans-in-out': 0.03,
-    'eyes/eye-corner2-down-up': -0.29, 'eyes/eye-height2-decr-incr': 0.21, 'nose/nose-scale-horiz-decr-incr': -0.24,
-    'nose/nose-hump-decr-incr': 0.3, 'nose/nose-point-width-decr-incr': -0.41, 'nose/nose-point-down-up': 0.14,
-    'nose/nose-nostrils-width-decr-incr': -0.29, 'mouth/mouth-scale-horiz-decr-incr': 0.49, 'mouth/mouth-upperlip-volume-decr-incr': 0.3,
-    'mouth/mouth-lowerlip-volume-decr-incr': 0.02, 'mouth/mouth-cupidsbow-decr-incr': 0.58, 'mouth/mouth-dimples-in-out': -0.28,
-    'cheek/cheek-bones-decr-incr': 0.06, 'chin/chin-width-decr-incr': -0.07, 'chin/chin-prominent-decr-incr': 0.17,
-    'chin/chin-height-decr-incr': -0.2, 'chin/chin-bones-decr-incr': -0.14, 'nose/nose-volume-decr-incr': -0.15,
-    'mouth/mouth-upperlip-width-decr-incr': 0.07, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.42,
-    'eyes/eye-height1-decr-incr': -0.13,
+    'head/head-oval': 0.1, 'head/head-diamond': 0.71, 'head/head-square': 0.08,
+    'head/head-scale-horiz-decr-incr': -0.23, 'head/head-scale-vert-decr-incr': 0.23, 'eyes/eye-scale-decr-incr': 0.05,
+    'eyes/eye-trans-in-out': 0.14, 'eyes/eye-corner2-down-up': -0.3, 'eyebrows/eyebrows-angle-down-up': -0.28,
+    'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': -0.14, 'nose/nose-hump-decr-incr': 0.3,
+    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.07, 'nose/nose-nostrils-width-decr-incr': 0.1,
+    'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.43, 'mouth/mouth-upperlip-volume-decr-incr': -0.04,
+    'mouth/mouth-lowerlip-volume-decr-incr': 0.14, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
+    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.06, 'cheek/cheek-volume-decr-incr': -0.1,
+    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
+    'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
+    'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded); a slim neck
     'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6, 'torso/torso-vshape-decr-incr': -0.3,
     'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,

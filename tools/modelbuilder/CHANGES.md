@@ -6,6 +6,7 @@ Checked against the six new reference photos of the blonde example:
 - Eye close-ups have no depth blur (even at f/8 only about 6 mm stayed sharp, which blurred the skin).
 - Hair: the hairline comes further down at the temples (hair.temple_drop, default 3.5 cm), so the hair frames her face instead of showing a broad bare forehead.
 - Face: new models start from a face FITTED to the blonde example's reference photos (front and three-quarter together) with a free face-landmark model, instead of hand-tuned sliders. The old start had brows 17% too high, a 15% narrow mouth and a pointed, doll-like chin. The fitting tool is dev/fit_face.py.
+- Face, second pass: refit on landmarks of her real render. The brows sit about 3 mm lower (brows.lift), the closed-mouth smile is stronger, the upper lip is thinner and the lower face is longer; the mouth and chin now sit within 2% of the photo (they were 6% too high).
 - "Blonde" in Describe is now a lighter honey blonde with a light ash tint (the strong ash turned it olive), and the brows are lighter to match.
 
 1.6.0

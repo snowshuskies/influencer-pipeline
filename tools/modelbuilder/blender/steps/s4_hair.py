@@ -305,7 +305,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
         u = rng.random(n)                                  # 0 = inner end, 1 = tail
         x = eye[0] + side * (-0.019 + 0.040 * u)
         arch = 0.0055 * np.sin(np.clip(u, 0, 1) * np.pi * 0.85)
-        z = eye[2] + 0.0165 + arch + rng.normal(0, 0.0016 * (1.2 - u * 0.6), n) - 0.004 * u
+        z = eye[2] + bs.get('lift', 0.0135) + arch + rng.normal(0, 0.0016 * (1.2 - u * 0.6), n) - 0.004 * u
         for xi, zi, ui in zip(x, z, u):
             loc, nor = surface_from_front(bvh, xi, zi)
             if loc is None:
