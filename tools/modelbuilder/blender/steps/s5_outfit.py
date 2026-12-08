@@ -229,6 +229,13 @@ def build_dress(spec, body, L, bvh):
         env = np.exp(-((zs - zc) / width) ** 2)[:, None]
         crease = np.sin(zs[:, None] * 260 + 0.8 * np.sin(ang[None, :] * 3)) * (0.6 + 0.4 * np.sin(ang[None, :] * 2 + 1.0))
         R = R + amp * env * crease * o_spec.get('folds', 1.0)
+    # 1.7.3: folds never cut into her: a fuller calf or thigh poked through the skirt as a skin-coloured hole
+    legs = V[(aw < 0.5) & (L['foot_w'] < 0.1)]
+    for j in range(hip_i + 1):
+        band = legs[np.abs(legs[:, 2] - zs[j]) < 0.03][:, :2]   # the base mesh rows are ~2.5 cm apart on the legs
+        if len(band) > 2:
+            R[j] = np.maximum(R[j], _hull_ring(band, centre, n) + 0.008)
+    print('MB:INFO skirt clears the legs below the hips', flush=True)
     verts, faces = [], []
     for j, z in enumerate(zs):
         for i in range(n):

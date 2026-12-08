@@ -96,6 +96,85 @@ def resolve_marks(spec, bvh, L):
     return pts
 
 
+def find_mouth(bvh, ec, ipd):
+    """The lip seam on HER final mesh (after face sliders and the smile): scan the mouth area from the front and
+    find, at each x, the groove (or gap) where the lips meet. Returns the seam as z = a + b*dx^2, the half width
+    of the mouth (corners) and the depth of the lip surface, or None when no seam is found."""
+    xs = np.linspace(-0.6 * ipd, 0.6 * ipd, 25)
+    zs = np.arange(ec[2] - 1.45 * ipd, ec[2] - 0.95 * ipd, 0.00025)
+    pts = []
+    for x in xs:
+        ys = []
+        for z in zs:
+            hit = bvh.ray_cast(Vector((ec[0] + x, ec[1] - 1.0, z)), Vector((0, 1, 0)))
+            ys.append(hit[0].y if hit[0] is not None else np.nan)
+        ys = np.array(ys)
+        if np.isnan(ys).all():
+            continue
+        ys = np.where(np.isnan(ys), np.nanmax(ys), ys)
+        k = 12   # 3 mm either side
+        prom = np.full(len(ys), -1.0)
+        prom[k:-k] = ys[k:-k] - 0.5 * (ys[:-2 * k] + ys[2 * k:])
+        i = int(np.argmax(prom))
+        if prom[i] > 0.0003:
+            pts.append((x, zs[i], min(ys[i], np.median(ys))))
+    if len(pts) < 5:
+        return None
+    P = np.array(pts)
+    W = float(np.abs(P[:, 0]).max())
+    A = np.stack([np.ones(len(P)), P[:, 0] ** 2], 1)
+    a, b = np.linalg.lstsq(A, P[:, 1], rcond=None)[0]
+    return {'a': float(a), 'b': float(b), 'W': W, 'y': float(np.median(P[:, 2])), 'n': len(P)}
+
+
+def lip_shape_mask(nt, co, ec, ipd, m, upper=0.105, lower=0.155, edge=0.00035, loc=(-1500, -1500)):
+    """A crisp, smooth lip shape (cupid's bow on top, a rounded lower lip) drawn in the shader around the lip seam
+    found by find_mouth. The vertex weights from MakeHuman's lip shapes also covered skin around the mouth, so the
+    lip colour sat below the lips as a soft stain; per-vertex masks came out jagged on this coarse mesh."""
+    x0, y0 = loc
+    def M(op, a, b=None, dx=0, dy=0):
+        n = node(nt, 'ShaderNodeMath', (x0 + dx, y0 + dy)); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                link(nt, v, n.inputs[i])
+        return n.outputs[0]
+    def SS(lo, hi, v, dy):
+        n = node(nt, 'ShaderNodeMapRange', (x0 + 900, y0 + dy)); n.interpolation_type = 'SMOOTHSTEP'
+        for nm, val in (('From Min', lo), ('From Max', hi)):
+            if isinstance(val, (int, float)):
+                n.inputs[nm].default_value = val
+            else:
+                link(nt, val, n.inputs[nm])
+        link(nt, v, n.inputs['Value'])
+        return n.outputs['Result']
+    sep = node(nt, 'ShaderNodeSeparateXYZ', (x0, y0)); link(nt, co, sep.inputs[0])
+    X, Y, Z = sep.outputs['X'], sep.outputs['Y'], sep.outputs['Z']
+    W = m['W']
+    dx = M('SUBTRACT', X, float(ec[0]), 150)
+    ax = M('ABSOLUTE', dx, None, 300)
+    u = M('MINIMUM', M('DIVIDE', ax, W, 450), 1.0, 600)
+    zs = M('ADD', M('MULTIPLY', M('MULTIPLY', dx, dx, 450, -150), m['b'], 600, -150), m['a'], 750, -150)
+    # upper lip: tallest a little off centre (the two peaks of the cupid's bow), a small dip in the middle
+    fu = M('POWER', M('SUBTRACT', 1.0, M('POWER', u, 2.2, 750, -300), 900, -300), 0.6, 1050, -300)
+    g = M('EXPONENT', M('MULTIPLY', -1.0, M('POWER', M('DIVIDE', ax, 0.14 * W, 450, -450), 2.0, 600, -450), 750, -450), None, 900, -450)
+    bow = M('SUBTRACT', 1.0, M('MULTIPLY', g, 0.22, 1050, -450), 1200, -450)
+    top = M('ADD', zs, M('MULTIPLY', M('MULTIPLY', fu, bow, 1200, -300), upper * ipd, 1350, -300), 1500, -300)
+    fl = M('POWER', M('SUBTRACT', 1.0, M('POWER', u, 2.0, 750, -600), 900, -600), 0.55, 1050, -600)
+    bot = M('SUBTRACT', zs, M('MULTIPLY', fl, lower * ipd, 1200, -600), 1350, -600)
+    m1 = SS(M('SUBTRACT', bot, edge, 1500, -650), M('ADD', bot, edge, 1500, -700), Z, -650)
+    m2 = SS(M('SUBTRACT', top, edge, 1650, -350), M('ADD', top, edge, 1650, -400), Z, -350)
+    m3 = SS(0.96 * W, 1.0 * W, ax, -800)
+    m4 = SS(m['y'] + 0.008, m['y'] + 0.012, Y, -950)
+    k = M('MULTIPLY', m1, M('SUBTRACT', 1.0, m2, 1800, -350), 1950, -500)
+    k = M('MULTIPLY', k, M('SUBTRACT', 1.0, m3, 1800, -800), 2100, -600)
+    k = M('MULTIPLY', k, M('SUBTRACT', 1.0, m4, 1800, -950), 2250, -700)
+    return k
+
+
 def build_skin(spec, obj, bvh, L):
     s = spec['skin']
     ec = (L['eye_l'] + L['eye_r']) / 2
@@ -210,7 +289,7 @@ def build_skin(spec, obj, bvh, L):
         col = _mix(nt, sc2.outputs[0], col, root, (-350, 600))
 
     # lips: exact lip shape from the UV mask (falls back to an ellipse)
-    lip_mask = None
+    lip_mask = lip_full = None
     if 'lips' in obj.data.attributes:
         la = node(nt, 'ShaderNodeAttribute', (-900, -500)); la.attribute_name = 'lips'
         # a defined lip edge (vermilion border): the soft vertex weights spread the lip colour into the skin
@@ -220,10 +299,19 @@ def build_skin(spec, obj, bvh, L):
         le.inputs['From Max'].default_value = s.get('lip_edge', (0.25, 0.75))[1]
         link(nt, la.outputs['Fac'], le.inputs['Value'])
         lm = le.outputs['Result']
+        # 1.7.3: the lip colour follows a drawn lip shape around HER lip seam (Doc: "lips don't look right")
+        shp = s.get('lip_shape', {'upper': 0.15, 'lower': 0.165})
+        if shp:
+            ipd = float(np.linalg.norm(np.array(L['eye_l']) - np.array(L['eye_r'])))
+            mth = find_mouth(bvh, ec, ipd)
+            if mth is not None:
+                print('MB:INFO lip seam found at %d points, mouth half width %.1f mm' % (mth['n'], mth['W'] * 1000), flush=True)
+                lm = lip_shape_mask(nt, co, ec, ipd, mth, shp.get('upper', 0.15), shp.get('lower', 0.165))
         lf = node(nt, 'ShaderNodeMath', (-450, -500)); lf.operation = 'MULTIPLY'
-        link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = 0.6   # natural lips: tinted, not painted
+        link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = s.get('lip_amount', 0.7)   # natural lips: tinted, not painted
         col = _mix(nt, lf.outputs[0], col, tuple(spec['lips']['rgb']), (-200, 0))
         lip_mask = lf.outputs[0]
+        lip_full = lm
     else:
         mouth, _ = surface_from_front(bvh, 0.0, ec[2] + spec['lips']['up_mm'] / 1000)
         lips_map = node(nt, 'ShaderNodeMapping', (-1100, -500))
@@ -332,7 +420,8 @@ def build_skin(spec, obj, bvh, L):
     rough = rr.outputs['Result']
     if lip_mask is not None:
         lm2 = node(nt, 'ShaderNodeMix', (1100, 300)); lm2.data_type = 'FLOAT'
-        link(nt, lip_mask, lm2.inputs['Factor']); link(nt, rough, lm2.inputs[2]); lm2.inputs[3].default_value = 0.22
+        link(nt, lip_full if lip_full is not None else lip_mask, lm2.inputs['Factor']); link(nt, rough, lm2.inputs[2])
+        lm2.inputs[3].default_value = s.get('lip_rough', 0.22)   # 1.7.3: the whole lip shape gets the moist sheen (the tint amount had halved it)
         rough = lm2.outputs[0]
     link(nt, rough, bsdf.inputs['Roughness'])
     bsdf.inputs['Specular IOR Level'].default_value = 0.55

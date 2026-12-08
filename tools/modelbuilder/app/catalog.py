@@ -98,14 +98,15 @@ STARTING_FACE = {
     'head/head-square': 0.08,
     'head/head-scale-horiz-decr-incr': 0.27, 'head/head-scale-vert-decr-incr': 0.66, 'head/head-scale-depth-decr-incr': 0.5, 'eyes/eye-scale-decr-incr': 0.05,   # 1.7.2: head ~10% bigger (full-body reference)
     'eyes/eye-trans-in-out': 0.14, 'eyes/eye-corner2-down-up': -0.3, 'eyebrows/eyebrows-angle-down-up': -0.28,
-    'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': 0.15, 'nose/nose-hump-decr-incr': 0.3,
-    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.0,   # 0.4 turned the tip up (Doc, round 21)
+    'nose/nose-scale-vert-decr-incr': 0.1, 'nose/nose-scale-depth-decr-incr': -0.6, 'nose/nose-hump-decr-incr': 0.0,   # 1.7.3: shorter, less projecting nose (three-quarter view)
+    'nose/nose-trans-backward-forward': -0.3, 'nose/nose-curve-concave-convex': -0.3,
+    'nose/nose-point-width-decr-incr': 0.2, 'nose/nose-point-down-up': 0.2,   # 0.4 turned the tip up too far (Doc, round 21)
     'nose/nose-nostrils-width-decr-incr': 0.1,
-    'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.65, 'mouth/mouth-upperlip-volume-decr-incr': -0.9,
-    'mouth/mouth-lowerlip-volume-decr-incr': 0.0, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
-    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.2, 'cheek/cheek-volume-decr-incr': -0.35,   # 1.7.2: 0.2 (0.6 pushed them too far out); the hollow under them stays
-    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
-    'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
+    'nose/nose-greek-decr-incr': 0.0, 'mouth/mouth-scale-horiz-decr-incr': 0.65, 'mouth/mouth-upperlip-volume-decr-incr': -0.9,
+    'mouth/mouth-lowerlip-volume-decr-incr': -0.4,   # 1.7.3: less pout 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
+    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.2, 'cheek/cheek-volume-decr-incr': 0.35,   # 1.7.3: fuller lower cheeks (Doc: face shape still off; the hollow read gaunt)
+    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': 0.3, 'chin/chin-prominent-decr-incr': 0.4,   # 1.7.3: a rounder, softer chin (it was a narrow V)
+    'chin/chin-bones-decr-incr': 0.25, 'chin/chin-jaw-drop-decr-incr': 0.2, 'eyes/eye-trans-down-up': -0.17,
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
     # round 22: a real upper-lid crease and a taller, almond opening (the lid had no fold; a painted crease failed)
     'eyes/eye-eyefold-concave-convex': -0.55, 'eyes/eye-height2-decr-incr': 0.3,
@@ -127,6 +128,8 @@ STARTING_FACE = {
     'mouth/mouth-upperlip-height-decr-incr': -1.0, 'mouth/mouth-lowerlip-height-decr-incr': -0.5,
     # 1.7.1: a slimmer nose bridge, as in the photo (the wide bridge shaded as a brown band beside the nose)
     'nose/nose-width1-decr-incr': -1.0, 'nose/nose-width2-decr-incr': -0.6,
+    # 1.7.3 (Doc: legs and hips need work): slimmer hips, so the dress falls as a straight column as in the full-body reference
+    'torso/measure-hips-circ-decr-incr': -0.6, 'hip/hip-scale-horiz-decr-incr': -0.4,
 }
 
 
