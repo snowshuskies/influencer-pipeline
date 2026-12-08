@@ -26,7 +26,7 @@ def _eye_material(spec):
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-350, 0)
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.01, 0.01, 0.01, 1)   # pupil
-    cr.elements[1].position = 1.0; cr.elements[1].color = (0.62, 0.58, 0.55, 1)   # sclera (never pure white; it read bright white in close-ups)
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.8, 0.77, 0.75, 1)   # sclera: 0.62 read grey-beige under the neutral view; never pure white
     ir = tuple(e['iris_rgb'])
     # a real pupil in soft studio light is ~4 mm (about 1/3 of the iris), with a warm collarette around it,
     # a slightly darker, greyer outer iris and a soft limbal ring that blends into the sclera
@@ -35,7 +35,7 @@ def _eye_material(spec):
     for pos, c in ((pu, (0.008, 0.008, 0.008)), (pu + 0.015, tuple(x * 0.5 for x in warm)), (pu + 0.06, warm),
                    (pu + 0.12, tuple(min(1, x * 1.15 + 0.02) for x in ir)),
                    (iris_r - 0.08, tuple(x * 0.85 for x in ir)), (iris_r - 0.025, tuple(x * 0.3 for x in ir)),
-                   (iris_r + 0.06, (0.60, 0.55, 0.51))):
+                   (iris_r + 0.06, (0.76, 0.73, 0.71))):
         el = cr.elements.new(pos); el.color = (*c, 1)
     link(nt, r.outputs['Value'], ramp.inputs['Fac'])
     # iris fibres: streaks that run outward from the pupil (noise on angle x radius), plus darker crypts
@@ -65,7 +65,7 @@ def _eye_material(spec):
     # back of the eye is just sclera
     sel = node(nt, 'ShaderNodeMix', (300, 0)); sel.data_type = 'RGBA'
     link(nt, front.outputs[0], sel.inputs['Factor'])
-    sel.inputs[6].default_value = (0.66, 0.58, 0.55, 1)
+    sel.inputs[6].default_value = (0.8, 0.77, 0.75, 1)
     link(nt, mixf.outputs[2], sel.inputs[7])
     link(nt, sel.outputs[2], bsdf.inputs['Base Color'])
     bsdf.inputs['Subsurface Weight'].default_value = 0.15

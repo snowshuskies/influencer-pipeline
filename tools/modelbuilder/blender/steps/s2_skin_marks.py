@@ -272,7 +272,7 @@ def build_skin(spec, obj, bvh, L):
     eye_c = [(e[0], e[1] + ey.get('forward_m', 0.0), e[2]) for e in (L['eye_l'], L['eye_r'])]
     for i, e in enumerate(eye_c):
         m = _spot(nt, co, e, er + 0.0006, 0.0012, (-300, -2900 - 160 * i))
-        col = _mix(nt, m, col, (0.13, 0.065, 0.06), (100, -1600 - 120 * i))
+        col = _mix(nt, m, col, (0.32, 0.18, 0.16), (100, -1600 - 120 * i))   # darker read as a red-brown outline round the eye
 
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)
@@ -328,10 +328,23 @@ def build_skin(spec, obj, bvh, L):
     pits.inputs['From Min'].default_value = 0.0; pits.inputs['From Max'].default_value = 0.22
     pits.inputs['To Min'].default_value = -1.0; pits.inputs['To Max'].default_value = 0.0
     link(nt, pores.outputs['Distance'], pits.inputs['Value'])
+    # pores also show in colour and sheen: slightly darker and less shiny in the pits (bump alone stayed faint)
+    cav = node(nt, 'ShaderNodeMapRange', (900, -500))
+    cav.inputs['From Min'].default_value = -1.0; cav.inputs['From Max'].default_value = 0.0
+    cav.inputs['To Min'].default_value = 1.0 - s.get('pore_cavity', 0.12); cav.inputs['To Max'].default_value = 1.0
+    link(nt, pits.outputs['Result'], cav.inputs['Value'])
+    cavm = nt.nodes.new('ShaderNodeMix'); cavm.location = (1100, 100); cavm.data_type = 'RGBA'; cavm.blend_type = 'MULTIPLY'
+    cavm.inputs['Factor'].default_value = 1.0
+    link(nt, col, cavm.inputs[6]); link(nt, cav.outputs['Result'], cavm.inputs[7])
+    link(nt, cavm.outputs[2], bsdf.inputs['Base Color'])
+    rp = node(nt, 'ShaderNodeMath', (1150, 300)); rp.operation = 'MULTIPLY_ADD'
+    link(nt, pits.outputs['Result'], rp.inputs[0]); rp.inputs[1].default_value = -0.1
+    link(nt, rough, rp.inputs[2])
+    link(nt, rp.outputs[0], bsdf.inputs['Roughness'])
     add = node(nt, 'ShaderNodeMath', (850, -700)); add.operation = 'MULTIPLY_ADD'
     link(nt, fine.outputs['Fac'], add.inputs[0]); add.inputs[1].default_value = 0.35
     link(nt, pits.outputs['Result'], add.inputs[2])
-    bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=min(1.0, 2.0 * s.get('pore_strength', 0.25)), Distance=0.0012)   # 0.4 mm left pores invisible even in eye close-ups
+    bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=min(1.0, 2.0 * s.get('pore_strength', 0.25)), Distance=s.get('pore_depth', 0.002))   # 0.4 and 1.2 mm left pores faint even in eye close-ups
     height = add.outputs[0]
     if photo_lum is not None:   # the photo's own pores and creases add to the bump
         pl = node(nt, 'ShaderNodeMath', (850, -900)); pl.operation = 'MULTIPLY_ADD'

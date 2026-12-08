@@ -81,7 +81,7 @@ EXPRESSIONS = {   # friendly expression -> MakeHuman expression units (FACS-like
     'smile': {'mouth-corner-puller': 0.55, 'eye-left-slit': 0.22, 'eye-right-slit': 0.22, 'mouth-upward-retraction': 0.15},
     # closed-mouth smile: corners up, lips pressed a little thinner, a hint of smile in the eyes
     # 1.6.1: stronger (x1.4): the reference's closed-mouth smile lifts the corners clearly; at 0.45 the mouth read flat
-    'soft-smile': {'mouth-corner-puller': 0.63, 'mouth-compression': 0.21, 'eye-left-slit': 0.42, 'eye-right-slit': 0.42},
+    'soft-smile': {'mouth-corner-puller': 0.63, 'mouth-compression': 0.21, 'eye-left-slit': 0.2, 'eye-right-slit': 0.2},   # 0.42 squinted the eyes into slits
     'lips-parted': {'mouth-parling': 0.35},
     'brows-relaxed': {'eyebrows-left-down': 0.12, 'eyebrows-right-down': 0.12},
 }
@@ -99,6 +99,11 @@ def expression_targets(spec):
                 if rw:
                     k = f'expression/units/{race}/{unit}'
                     out[k] = out.get(k, 0) + amt * w * rw / tot
+    for unit, w in spec.get('expression_units', {}).items():   # fine-tuning on top, e.g. {'eye-left-slit': -0.2}
+        for race, rw in eth.items():
+            if rw:
+                k = f'expression/units/{race}/{unit}'
+                out[k] = out.get(k, 0) + w * rw / tot
     return out
 
 
