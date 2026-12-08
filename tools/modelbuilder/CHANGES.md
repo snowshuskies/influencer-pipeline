@@ -1,3 +1,9 @@
+1.8.0
+Measured face (Doc: "use whatever free tools you can"):
+- New: a model can carry face_warp, a measured face shape. dev/warp_fit.py finds 468 face points (MediaPipe, free, offline) in the reference photos and in her own renders from the same angles (front and both three-quarters). It solves each point's 3D move from all the angles together, so depth is measured as well as the outline, and turns the moves into a smooth field that the body build applies after the sliders. Each run refines the one before.
+- The blonde example, fitted twice against the flat-lit references: the landmark gap fell from 5.1% to 2.6% of the eye width from the front and from 4.3% to 2.8% at three-quarter. It stays about the same (1.7% to 2.2%) on the other three-quarter side. Her measured spec is blonde-example/model_spec-measured-face.json in the project files.
+- The slider-only fit (dev/fit_face.py) could only close about 3% of the front gap. The sliders can't reach her exact shape; the warp can.
+
 1.7.5
 Doc: "It's getting worse". Side by side with the portrait, 1.7.3's fuller cheeks, wider chin and smaller lower lip made her face puffy and the mouth sad.
 - Face: back to 1.7.2's slim face (cheek volume -0.35, chin width -0.19, chin bones -0.14, jaw drop -0.1, lower lip 0). The chin stays a little further back than in 1.7.2 (prominence -0.15, prognathism -0.3).
