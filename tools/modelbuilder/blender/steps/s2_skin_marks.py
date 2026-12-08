@@ -162,7 +162,8 @@ def build_skin(spec, obj, bvh, L):
     if hs:
         sep = node(nt, 'ShaderNodeSeparateXYZ', (-1100, 700)); link(nt, co, sep.inputs[0])
         top = node(nt, 'ShaderNodeMapRange', (-900, 700))
-        top.inputs['From Min'].default_value = ec[2] + 0.068; top.inputs['From Max'].default_value = ec[2] + 0.085
+        hl = hs.get('hairline', 0.062)   # follow the hair's own hairline, with a soft 2.5 cm fade (a hard band showed)
+        top.inputs['From Min'].default_value = ec[2] + hl - 0.006; top.inputs['From Max'].default_value = ec[2] + hl + 0.019
         link(nt, sep.outputs['Z'], top.inputs['Value'])
         back = node(nt, 'ShaderNodeMapRange', (-900, 550))
         back.inputs['From Min'].default_value = ec[1] + 0.10; back.inputs['From Max'].default_value = ec[1] + 0.12

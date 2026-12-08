@@ -237,7 +237,7 @@ def build_hair(spec, body, L, seed=7):
     # layered like real hair: strands from higher roots lie OUTSIDE the ones from lower roots, so the hair
     # from the crown covers where lower hair leaves the scalp (equal or random layers showed as stacked ridges)
     hz = (roots[:, 2] - roots[:, 2].min()) / (np.ptp(roots[:, 2]) + 1e-9)
-    extra = 0.0015 + 0.004 * hz + 0.001 * rng.random(ng)   # lies close to the head; more read as a puffy helmet
+    extra = 0.0015 + hs.get('crown_lift', 0.0028) * hz + 0.001 * rng.random(ng)   # lies close to the head; more read as a puffy helmet
     part_x = {'center': 0.0, 'left': 0.028, 'right': -0.028}.get(hs.get('part', 'center'), 0.0)
     side = np.sign(roots[:, 0] - ec[0] - part_x + 1e-6)
     frontness = np.clip(1 - (roots[:, 1] - ec[1]) / 0.12, 0, 1)
