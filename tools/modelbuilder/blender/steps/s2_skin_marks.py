@@ -207,7 +207,13 @@ def build_skin(spec, obj, bvh, L):
     lip_mask = None
     if 'lips' in obj.data.attributes:
         la = node(nt, 'ShaderNodeAttribute', (-900, -500)); la.attribute_name = 'lips'
-        lm = la.outputs['Fac']
+        # a defined lip edge (vermilion border): the soft vertex weights spread the lip colour into the skin
+        # around the mouth as a wide pink band
+        le = node(nt, 'ShaderNodeMapRange', (-700, -560)); le.interpolation_type = 'SMOOTHSTEP'
+        le.inputs['From Min'].default_value = s.get('lip_edge', (0.25, 0.75))[0]
+        le.inputs['From Max'].default_value = s.get('lip_edge', (0.25, 0.75))[1]
+        link(nt, la.outputs['Fac'], le.inputs['Value'])
+        lm = le.outputs['Result']
         lf = node(nt, 'ShaderNodeMath', (-450, -500)); lf.operation = 'MULTIPLY'
         link(nt, lm, lf.inputs[0]); lf.inputs[1].default_value = 0.6   # natural lips: tinted, not painted
         col = _mix(nt, lf.outputs[0], col, tuple(spec['lips']['rgb']), (-200, 0))
