@@ -10,7 +10,24 @@ from mathutils import Vector
 from util import surface_from_front, bvh_of
 
 
-def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0):
+def hair_rgb(hs):
+    """Light hair (melanin 0.3 or less) uses a direct colour: melanin makes blonde a saturated orange-olive, while
+    real blonde (the reference photo) is a soft golden beige. Darker hair keeps the melanin model."""
+    if hs.get('rgb'):
+        return hs['rgb']
+    m = hs.get('color_melanin', 0.5)
+    if m > 0.3 or not hs.get('direct_color', True):
+        return None
+    pts = [(0.05, (0.5, 0.4, 0.28)), (0.16, (0.3, 0.19, 0.1)), (0.3, (0.18, 0.1, 0.045))]
+    m = max(0.05, m)
+    for (m0, c0), (m1, c1) in zip(pts, pts[1:]):
+        if m <= m1:
+            t = (m - m0) / (m1 - m0)
+            return tuple(round(a + (b - a) * t, 3) for a, b in zip(c0, c1))
+    return pts[-1][1]
+
+
+def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0, rgb=None):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -59,6 +76,28 @@ def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_l
             prod.inputs[0].default_value = melanin
         nt.links.new(mul.outputs[0], prod.inputs[1])
         nt.links.new(prod.outputs[0], h.inputs['Melanin'])
+    if rgb:
+        # direct colour: melanin always gives saturated yellow-orange blonde; the photo's blonde is a soft beige
+        for l in list(h.inputs['Tint'].links): nt.links.remove(l)
+        h.inputs['Tint'].default_value = (1, 1, 1, 1)
+        h.parametrization = 'COLOR'
+        col = nt.nodes.new('ShaderNodeRGB'); col.outputs[0].default_value = (*rgb, 1)
+        src = col.outputs[0]
+        if lowlights:
+            at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'lock'
+            f = nt.nodes.new('ShaderNodeMapRange'); f.inputs['To Min'].default_value = 1 - 0.6 * lowlights; f.inputs['To Max'].default_value = 1 + 0.25 * lowlights
+            nt.links.new(at.outputs['Fac'], f.inputs['Value'])
+            mm = nt.nodes.new('ShaderNodeMix'); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'; mm.inputs['Factor'].default_value = 1
+            nt.links.new(src, mm.inputs[6]); nt.links.new(f.outputs['Result'], mm.inputs[7]); src = mm.outputs[2]
+        if root_melanin is not None and root_melanin > melanin:
+            ci = nt.nodes.new('ShaderNodeHairInfo')
+            rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['From Max'].default_value = root_len
+            rr.inputs['To Min'].default_value = 1.0; rr.inputs['To Max'].default_value = 0.0
+            nt.links.new(ci.outputs['Intercept'], rr.inputs['Value'])
+            dk = nt.nodes.new('ShaderNodeMix'); dk.data_type = 'RGBA'
+            nt.links.new(rr.outputs['Result'], dk.inputs['Factor']); nt.links.new(src, dk.inputs[6])
+            dk.inputs[7].default_value = (rgb[0] * 0.42, rgb[1] * 0.4, rgb[2] * 0.4, 1); src = dk.outputs[2]
+        nt.links.new(src, h.inputs['Color'])
     nt.links.new(h.outputs[0], out.inputs['Surface'])
     return m
 
@@ -149,6 +188,16 @@ def build_hair(spec, body, L, seed=7):
         d = np.linalg.norm(q, axis=1)
         inside = d < 1.0
         p[inside] = head_c + (q[inside] / d[inside, None]) * (head_r + extra[inside, None])
+        # below the cheekbones the lengths fall close to her head and neck, as in the photos; without this they
+        # kept the width they had at the ears and hung as a wide tent around the face
+        nw = hs.get('narrow', 0.35)
+        if nw:
+            rzn = p[:, 2] - ec[2]; ryn = p[:, 1] - ec[1]
+            wn = nw * np.clip((-0.03 - rzn) / 0.08, 0, 1) * np.clip((0.10 - ryn) / 0.04, 0, 1)
+            limx = hs.get('narrow_x', 0.092) + extra
+            axn = np.abs(p[:, 0] - ec[0])
+            over = axn > limx
+            p[over, 0] = ec[0] + np.sign(p[over, 0] - ec[0]) * (axn[over] - (axn[over] - limx[over]) * wn[over])
         # neck / shoulders: keep strands out of a soft cylinder around the neck
         nc = np.array([0.0, ec[1] + 0.07])
         below = p[:, 2] < ec[2] - 0.06
@@ -290,7 +339,7 @@ def build_hair(spec, body, L, seed=7):
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
     mat = _hair_material('hair', hs['color_melanin'], hs['redness'], root_melanin=hs.get('root_melanin'),
                          root_len=hs.get('root_fade', 0.16), ash=hs.get('ash', 0.8),
-                         lowlights=hs.get('lowlights', 0.8))
+                         lowlights=hs.get('lowlights', 0.8), rgb=hair_rgb(hs))
     lock = rng.random(ng) ** 1.3   # more light locks than dark ones
     return _make_curves('hair', kids, 0.00006, 0.000025, mat, lock=lock[nearest])
 
