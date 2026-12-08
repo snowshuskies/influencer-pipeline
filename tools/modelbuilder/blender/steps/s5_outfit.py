@@ -180,7 +180,7 @@ def build_dress(spec, body, L, bvh):
     # straight neckline well above the bust (modest), never above the armpits
     # 1.7.0: 3 cm higher by default; the half-body reference's neckline sits close under the shoulders
     top_z = min(bust_z + 0.085, sh_z - 0.065) - o_spec.get('neckline_drop_m', -0.03)
-    hem_z = J['joint-l-knee'][2] - o_spec.get('hem_below_knee_m', 0.08)
+    hem_z = J['joint-l-knee'][2] - o_spec.get('hem_below_knee_m', 0.18)   # 1.7.2: mid-calf midi, as in the full-body reference (0.08 sat just under the knee)
     torso = V[(aw < 0.15) & (L['foot_w'] < 0.1)]
     n, step = 160, 0.008
     zs = np.arange(hem_z, top_z + 1e-6, step)

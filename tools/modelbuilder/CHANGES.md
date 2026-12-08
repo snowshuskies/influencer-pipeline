@@ -1,3 +1,10 @@
+1.7.2
+- Face (Doc: "too far out on the cheekbones"): cheekbones 0.2 (1.7.0 had 0.6) and a less diamond-shaped face (diamond 0.3, oval 0.5), so the cheeks no longer stick out at the sides. The slight hollow under them stays.
+- Head: about 10% bigger (face width +0.27, length +0.66, depth +0.5). Measured on the full-body reference, her head was 15% too short and 10% too narrow for her body, which also made the shoulders look broad.
+- Eyes: the cornea reflects (wet shine, catchlight) but no longer bends light. The glass dome bent the white of the eye at its rim into a bright ring round the iris, which was the main doll-eye look in close-ups. The iris now shows its texture and dark outer ring.
+- Dress: mid-calf length (outfit.hem_below_knee_m, default 0.18 m), as in the full-body reference.
+- Camera: the full-body camera is a little closer (4.2 m instead of 4.6 m), so she fills the frame as in the reference.
+
 1.7.1
 Close-ups compared with the portrait:
 - Lips: a thinner upper lip and a slightly wider mouth. On face landmarks, mouth width / eye distance is now 0.92 (photo 0.93), upper lip 0.106 (0.099) and lower lip 0.170 (0.181). The upper lip had been 43% too full.

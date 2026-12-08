@@ -94,15 +94,16 @@ BODY_GROUPS = ['Shoulders and neck', 'Bust', 'Waist and hips', 'Legs']
 # lengthened: the mouth and chin sat 6% too high.
 STARTING_FACE = {
     'head/head-age-decr-incr': -0.4, 'neck/neck-scale-horiz-decr-incr': -0.25, 'eyes/eye-bag-decr-incr': -0.5,
-    'head/head-oval': 0.1, 'head/head-diamond': 0.71, 'head/head-square': 0.08,
-    'head/head-scale-horiz-decr-incr': -0.23, 'head/head-scale-vert-decr-incr': 0.23, 'eyes/eye-scale-decr-incr': 0.05,
+    'head/head-oval': 0.5, 'head/head-diamond': 0.3,   # 1.7.2: less diamond (Doc: cheekbones too far out)
+    'head/head-square': 0.08,
+    'head/head-scale-horiz-decr-incr': 0.27, 'head/head-scale-vert-decr-incr': 0.66, 'head/head-scale-depth-decr-incr': 0.5, 'eyes/eye-scale-decr-incr': 0.05,   # 1.7.2: head ~10% bigger (full-body reference)
     'eyes/eye-trans-in-out': 0.14, 'eyes/eye-corner2-down-up': -0.3, 'eyebrows/eyebrows-angle-down-up': -0.28,
     'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': 0.15, 'nose/nose-hump-decr-incr': 0.3,
     'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.0,   # 0.4 turned the tip up (Doc, round 21)
     'nose/nose-nostrils-width-decr-incr': 0.1,
     'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.65, 'mouth/mouth-upperlip-volume-decr-incr': -0.9,
     'mouth/mouth-lowerlip-volume-decr-incr': 0.0, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
-    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.6, 'cheek/cheek-volume-decr-incr': -0.35,   # 1.7.0 (Doc: cheekbones lacked definition)
+    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.2, 'cheek/cheek-volume-decr-incr': -0.35,   # 1.7.2: 0.2 (0.6 pushed them too far out); the hollow under them stays
     'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
     'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
