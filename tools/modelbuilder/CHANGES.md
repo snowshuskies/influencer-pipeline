@@ -1,3 +1,8 @@
+1.6.9
+- Body (Doc: "shoulders and chest too broad"): the new starting body has the narrowest shoulders, a narrower ribcage and chest, and a smaller bust circumference (cup size still follows the description).
+- Lips: a defined lip edge (skin.lip_edge). The soft lip weights had spread the colour into a wide pink band around the mouth.
+- Hair colour: 1.6.8's golden blonde came out too orange; it is now a softer golden beige (0.36, 0.22, 0.11 at melanin 0.16).
+
 1.6.8
 - Hair colour: blonde is warmer and more golden (melanin 0.16 now gives 0.37, 0.195, 0.078), and the hair is a little shinier (hair.roughness, default 0.22). The old colour read olive-grey next to the photo's honey blonde.
 

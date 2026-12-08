@@ -114,8 +114,11 @@ STARTING_FACE = {
     # 1.6.2 (Doc, from the side view): pull in the area under the nose where the upper lip meets; the nose projects more
     'mouth/mouth-philtrum-volume-decr-incr': -0.5, 'mouth/mouth-trans-backward-forward': -0.7, 'mouth/mouth-scale-depth-decr-incr': -0.4,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded); a slim neck
-    'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6, 'torso/torso-vshape-decr-incr': -0.3,
-    'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,
+    'torso/measure-shoulder-dist-decr-incr': -1.0, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6, 'torso/torso-vshape-decr-incr': -0.3,
+    'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4,
+    # round 28 (Doc: shoulders and chest too broad): a narrower ribcage and chest; the cup still follows the description
+    'torso/measure-bust-circ-decr-incr': -0.8, 'torso/torso-scale-horiz-decr-incr': -0.6,
+    'torso/measure-frontchest-dist-decr-incr': -0.6, 'torso/measure-underbust-circ-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,
     'neck/neck-scale-vert-decr-incr': 0.2,
 }
 
