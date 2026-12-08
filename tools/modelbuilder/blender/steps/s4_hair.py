@@ -239,6 +239,16 @@ def build_hair(spec, body, L, seed=7):
         # beside the face the hair lies along the cheek, not in a flat curtain out in front of it
         ylim = ec[1] + 0.02 + 0.03 * np.clip((-0.01 - rz) / 0.07, 0, 1)   # below the eyes the hair eases behind the cheek (a sudden step bent locks into loops)
         p[inface, 1] = np.maximum(p[inface, 1], ylim[inface])   # profile views show her cheek, not a veil of hair
+        # 1.7.4: hair beside the cheek lies back toward the ear, so a profile shows her cheek as in the reference
+        # (it hung over the cheek like a veil); seen from the front it still frames the face
+        cc = hs.get('cheek_clear', 0.04)
+        if cc:
+            ax2 = np.abs(p[:, 0] - ec[0])
+            wv = np.clip((0.03 - rz) / 0.03, 0, 1) * np.clip((rz + 0.15) / 0.04, 0, 1)
+            beside = (wv > 0) & (ax2 >= half) & (ax2 < half + 0.045)
+            ylim3 = ec[1] + 0.02 + cc * wv
+            mc = beside & (p[:, 1] < ylim3)
+            p[mc, 1] = ylim3[mc]
         return p
 
     # --- guide strands
