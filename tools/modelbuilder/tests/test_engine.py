@@ -107,6 +107,14 @@ class DescribeTest(unittest.TestCase):
         self.assertEqual(ch['shoes.heel_cm'], 0)
         self.assertEqual(ch['hair.part'], 'left')
 
+    def test_blonde_shades(self):
+        import describe
+        dark, notes = describe.parse('dark blonde shoulder length hair')
+        light, _ = describe.parse('blonde hair')
+        self.assertIn('Dark blonde hair', notes)
+        self.assertGreater(dark['hair.color_melanin'], light['hair.color_melanin'])
+        self.assertGreater(dark['hair.ash'], light['hair.ash'])
+
     def test_apply_keeps_old_models_working(self):
         import engine
         spec = json.load(open(os.path.join(engine.BLENDER_DIR, 'example_spec.json')))
