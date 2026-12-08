@@ -11,7 +11,7 @@ from mathutils import Vector
 
 # framing: distance m, lens mm, aim height relative to the eyes (m)
 FRAMING = {'eye': (0.35, 100, 0.0), 'head': (0.95, 85, -0.035), 'half': (1.32, 70, -0.155),
-           'full': (4.6, 70, -0.74), 'feet': (1.1, 70, -1.55)}
+           'full': (4.2, 70, -0.74), 'feet': (1.1, 70, -1.55)}
 
 
 def _shots():
