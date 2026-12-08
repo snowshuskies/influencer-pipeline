@@ -1,3 +1,8 @@
+1.7.4
+Checked in profile against the flat-lit reference:
+- Chin (Doc: "chin juts out too far forward"): pulled back (chin prominence -0.3, prognathism -0.5), so it sits softly behind the lower lip.
+- Hair: the hair beside her cheek lies back toward the ear (hair.cheek_clear, 4 cm), so a profile shows her cheek and jawline, as in the reference. It used to hang over the cheek like a veil. From the front it still frames her face.
+
 1.7.3
 Checked against new flat-lit reference photos, which show the shapes without heavy shadows:
 - Lips (Doc: "lips don't look right"): the lip colour now follows a drawn lip shape around her own lip seam, with a cupid's bow, a rounded lower lip and clean corners. The colour used to come from the lip-volume weights of the mesh, which also cover the skin under the lower lip, so it sat below the mouth as a stain and the upper lip had almost none. The colour is a little pinker (0.55, 0.25, 0.24) for new models, and there is a little less pout. Settings: skin.lip_shape, skin.lip_amount, skin.lip_rough.
