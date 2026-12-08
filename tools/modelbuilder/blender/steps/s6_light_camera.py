@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Vector
 
 # framing: distance m, lens mm, aim height relative to the eyes (m)
-FRAMING = {'eye': (0.35, 100, 0.0), 'head': (0.95, 85, -0.035), 'half': (1.7, 70, -0.20),
+FRAMING = {'eye': (0.35, 100, 0.0), 'head': (0.95, 85, -0.035), 'half': (1.32, 70, -0.155),
            'full': (4.6, 70, -0.74), 'feet': (1.1, 70, -1.55)}
 
 
@@ -104,10 +104,11 @@ def studio(bg_glow=0.55, rim=0.0, catch=1.0):
         # big soft key, real fill (not 8:1) and a low front bounce like a reflector under the face:
         # with too little fill the shadow side of the nose went deep red-brown and read as a painted stripe
         # round 21: key 4.5 m and fill 40 W; the 3.2 m key with 26 W fill drew a dark band down the shadow side of the nose
-        'soft-studio': [_area('key', (-1.0, -1.9, 2.1), 4.5, 130, (1.0, 0.96, 0.92)),   # more frontal and larger: the
-                        # finished photo is lit softly from near the camera, with no dark band beside the nose
-                        _area('fill', (1.6, -1.2, 1.4), 2.6, 40, (1.0, 0.97, 0.94)),
-                        _area('bounce', (0.0, -1.7, 1.0), 2.0, 16, (1.0, 0.95, 0.9), mirror=False),
+        # round 28: a smaller key further to the side plus a warm, low fill. The photo's lit cheek is ~237 and
+        # its shadow cheek ~172 and warm; the big frontal key gave ~200 on both sides (flat, CG). Now 234 / 173.
+        'soft-studio': [_area('key', (-1.4, -1.7, 2.3), 2.0, 120, (1.0, 0.96, 0.92)),
+                        _area('fill', (1.6, -1.2, 1.4), 2.6, 24, (1.0, 0.8, 0.66)),
+                        _area('bounce', (0.0, -1.7, 1.0), 2.0, 10, (1.0, 0.95, 0.9), mirror=False),
                         _area('rim', (0.9, 1.4, 2.1), 0.8, 40 * rim, (1.0, 0.93, 0.85))]
                        + ([_catchlight('catchlight', (-1.05, -1.35, 2.35), 0.8, 400 * catch)] if catch else []),
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),

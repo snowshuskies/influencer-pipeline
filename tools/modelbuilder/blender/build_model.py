@@ -129,7 +129,7 @@ def main():
     view = r.get('view', 'Khronos PBR Neutral')
     sc.view_settings.view_transform = view
     sc.view_settings.look = r.get('look', 'None' if view != 'AgX' else 'AgX - Medium High Contrast')
-    sc.view_settings.exposure = r.get('exposure', 0.0) + (-0.45 if view.startswith('Khronos') and 'view' not in r else 0.0)
+    sc.view_settings.exposure = r.get('exposure', 0.0) + (-0.3 if view.startswith('Khronos') and 'view' not in r else 0.0)   # -0.3 with the round 28 side key (was -0.45)
     sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.quality = 92
 

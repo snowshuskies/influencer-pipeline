@@ -1,3 +1,12 @@
+1.7.0
+Compared side by side with the reference photos:
+- Light: the key light is smaller and further to the side, with a warm, low fill. Her lit cheek now measures 235 and the shadow cheek 171 (the photo: 237 and 172). Before, both sides were about 200, which looked flat and CG.
+- Hair: hair from lower roots lies underneath and is a little darker (hair.under, default 0.6), so the gaps between the outer locks show depth. The blonde itself is a touch lighter to make up for it.
+- Parting: the scalp takes the full root colour from 3 cm above the hairline. Before, the parting showed as a pale stripe of bare skin.
+- Face (Doc: "cheekbones lack definition"): stronger cheekbones (0.6, was 0.06) with a slight hollow under them (cheek volume -0.35). 1.0 made a lump at the side of the face.
+- Body: a shorter neck (neck length -0.4), and the dress neckline sits 3 cm higher, as in the half-body reference.
+- Camera: half-body shots are framed tighter (1.32 m instead of 1.7 m), so she fills the frame as in the reference.
+
 1.6.9
 - Body (Doc: "shoulders and chest too broad"): the new starting body has the narrowest shoulders, a narrower ribcage and chest, and a smaller bust circumference (cup size still follows the description).
 - Lips: a defined lip edge (skin.lip_edge). The soft lip weights had spread the colour into a wide pink band around the mouth.

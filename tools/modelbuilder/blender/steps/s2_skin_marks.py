@@ -200,7 +200,13 @@ def build_skin(spec, obj, bvh, L):
         mel = hs.get('root_melanin', hs.get('color_melanin', 0.5))
         root = (0.22 * (1 - mel) + 0.03, 0.17 * (1 - mel) + 0.022, 0.12 * (1 - mel) + 0.016)   # ash, not orange
         sc2 = node(nt, 'ShaderNodeMath', (-450, 650)); sc2.operation = 'MULTIPLY'
-        link(nt, sc_.outputs[0], sc2.inputs[0]); sc2.inputs[1].default_value = 0.35
+        link(nt, sc_.outputs[0], sc2.inputs[0])
+        # round 28: 0.35 at the hairline (a soft edge), rising to full root colour 3 cm higher; at 0.35 the
+        # parting showed as a pale stripe of bare skin running up from the forehead
+        sa = node(nt, 'ShaderNodeMapRange', (-700, 800))
+        sa.inputs['From Min'].default_value = ec[2] + hl; sa.inputs['From Max'].default_value = ec[2] + hl + 0.03
+        sa.inputs['To Min'].default_value = 0.35; sa.inputs['To Max'].default_value = hs.get('scalp_tint', 1.0)
+        link(nt, sep.outputs['Z'], sa.inputs['Value']); link(nt, sa.outputs['Result'], sc2.inputs[1])
         col = _mix(nt, sc2.outputs[0], col, root, (-350, 600))
 
     # lips: exact lip shape from the UV mask (falls back to an ellipse)

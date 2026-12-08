@@ -19,7 +19,8 @@ def hair_rgb(hs):
     if m > 0.3 or not hs.get('direct_color', True):
         return None
     # round 27-28: golden beige (0.3, 0.19, 0.1 read olive-grey; 0.37, 0.195, 0.078 read orange)
-    pts = [(0.05, (0.52, 0.38, 0.22)), (0.16, (0.36, 0.22, 0.11)), (0.3, (0.2, 0.1, 0.04))]
+    # round 28: lifted to (0.42, 0.27, 0.15) because the darker under-layers (hair.under) pull the overall shade down
+    pts = [(0.05, (0.52, 0.38, 0.22)), (0.16, (0.42, 0.27, 0.15)), (0.3, (0.2, 0.1, 0.04))]
     m = max(0.05, m)
     for (m0, c0), (m1, c1) in zip(pts, pts[1:]):
         if m <= m1:
@@ -28,7 +29,7 @@ def hair_rgb(hs):
     return pts[-1][1]
 
 
-def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0, rgb=None):
+def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_len=0.18, ash=0.0, lowlights=0.0, rgb=None, under=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
@@ -98,6 +99,14 @@ def _hair_material(name, melanin, redness, rough=0.32, root_melanin=None, root_l
             dk = nt.nodes.new('ShaderNodeMix'); dk.data_type = 'RGBA'
             nt.links.new(rr.outputs['Result'], dk.inputs['Factor']); nt.links.new(src, dk.inputs[6])
             dk.inputs[7].default_value = (rgb[0] * 0.42, rgb[1] * 0.4, rgb[2] * 0.4, 1); src = dk.outputs[2]
+        if under:
+            # round 28: hair from lower roots lies underneath and is darker, so the gaps between the outer locks
+            # show depth (the photo's blonde has darker under-layers; one shade everywhere read as a flat sheet)
+            ua = nt.nodes.new('ShaderNodeAttribute'); ua.attribute_name = 'under'
+            ur = nt.nodes.new('ShaderNodeMapRange'); ur.inputs['To Min'].default_value = 1.0; ur.inputs['To Max'].default_value = 1 - under
+            nt.links.new(ua.outputs['Fac'], ur.inputs['Value'])
+            um = nt.nodes.new('ShaderNodeMix'); um.data_type = 'RGBA'; um.blend_type = 'MULTIPLY'; um.inputs['Factor'].default_value = 1
+            nt.links.new(src, um.inputs[6]); nt.links.new(ur.outputs['Result'], um.inputs[7]); src = um.outputs[2]
         nt.links.new(src, h.inputs['Color'])
     nt.links.new(h.outputs[0], out.inputs['Surface'])
     return m
@@ -116,7 +125,7 @@ def _brow_material(melanin, ash=0.5):
     return m
 
 
-def _make_curves(name, strands, radius_root, radius_tip, mat, lock=None):
+def _make_curves(name, strands, radius_root, radius_tip, mat, lock=None, under=None):
     """strands: array (n, k, 3) of points; lock: optional 0..1 value per strand (shade of its lock)."""
     n, k, _ = strands.shape
     hc = bpy.data.hair_curves.new(name)
@@ -128,6 +137,9 @@ def _make_curves(name, strands, radius_root, radius_tip, mat, lock=None):
     if lock is not None:
         la = hc.attributes.new('lock', 'FLOAT', 'CURVE')
         la.data.foreach_set('value', lock.astype(np.float32))
+    if under is not None:
+        ua = hc.attributes.new('under', 'FLOAT', 'CURVE')
+        ua.data.foreach_set('value', under.astype(np.float32))
     hc.materials.append(mat)
     o = bpy.data.objects.new(name, hc)
     bpy.context.scene.collection.objects.link(o)
@@ -340,9 +352,9 @@ def build_hair(spec, body, L, seed=7):
     kids[:, :, :] += rng.normal(0, 0.003, (nc_, 1, 3)) * (rng.random((nc_, 1, 1)) < 0.03) * t
     mat = _hair_material('hair', hs['color_melanin'], hs['redness'], rough=hs.get('roughness', 0.22), root_melanin=hs.get('root_melanin'),
                          root_len=hs.get('root_fade', 0.16), ash=hs.get('ash', 0.8),
-                         lowlights=hs.get('lowlights', 0.8), rgb=hair_rgb(hs))
+                         lowlights=hs.get('lowlights', 0.8), rgb=hair_rgb(hs), under=hs.get('under', 0.6))
     lock = rng.random(ng) ** 1.3   # more light locks than dark ones
-    return _make_curves('hair', kids, 0.00006, 0.000025, mat, lock=lock[nearest])
+    return _make_curves('hair', kids, 0.00006, 0.000025, mat, lock=lock[nearest], under=(1 - hz)[nearest])
 
 
 def build_brows_lashes(spec, bvh, L, eyes, seed=11):

@@ -102,7 +102,7 @@ STARTING_FACE = {
     'nose/nose-nostrils-width-decr-incr': 0.1,
     'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.43, 'mouth/mouth-upperlip-volume-decr-incr': -0.04,
     'mouth/mouth-lowerlip-volume-decr-incr': 0.14, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
-    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.06, 'cheek/cheek-volume-decr-incr': -0.1,
+    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.6, 'cheek/cheek-volume-decr-incr': -0.35,   # 1.7.0 (Doc: cheekbones lacked definition)
     'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
     'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
@@ -119,7 +119,8 @@ STARTING_FACE = {
     # round 28 (Doc: shoulders and chest too broad): a narrower ribcage and chest; the cup still follows the description
     'torso/measure-bust-circ-decr-incr': -0.8, 'torso/torso-scale-horiz-decr-incr': -0.6,
     'torso/measure-frontchest-dist-decr-incr': -0.6, 'torso/measure-underbust-circ-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,
-    'neck/neck-scale-vert-decr-incr': 0.2,
+    # 1.7.0: a shorter neck (0.2 made the half-body shots read long-necked next to the reference)
+    'neck/neck-scale-vert-decr-incr': -0.4,
 }
 
 
