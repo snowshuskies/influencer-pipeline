@@ -120,6 +120,27 @@ def _rotate(P, piv, axis, ang):
     return piv + r * c + np.cross(k, r) * s + np.outer(r @ k, k) * (1 - c)
 
 
+def apply_face_warp(V, fw):
+    """1.8.0: measured face shape. fw = {'c': control points, 'd': displacements (m), 'sigma', 'kappa'}, fitted by
+    dev/warp_fit.py so her face landmarks land where the reference photos put them (triangulated from several views).
+    A smooth Gaussian field moves every vertex near the controls (eyes and other helpers too) and nothing far away."""
+    if isinstance(fw, list):   # successive refinements, each fitted on top of the ones before
+        for f in fw:
+            V = apply_face_warp(V, f)
+        return V
+    if not fw or not fw.get('c'):
+        return V
+    C = np.asarray(fw['c'], float); D = np.asarray(fw['d'], float) * fw.get('amount', 1.0)
+    s2 = fw.get('sigma', 0.012) ** 2; kap = fw.get('kappa', 0.3)
+    near = np.where(np.linalg.norm(V - C.mean(0), axis=1) < np.linalg.norm(C - C.mean(0), axis=1).max() + 0.05)[0]
+    out = V.copy()
+    for k in range(0, len(near), 4000):
+        P = V[near[k:k + 4000]]
+        g = np.exp(-((P[:, None, :] - C[None]) ** 2).sum(-1) / s2)
+        out[near[k:k + 4000]] += (g @ D) / (g.sum(1, keepdims=True) + kap)
+    return out
+
+
 def build_body(spec, assets):
     v, faces, groups, uvs, fuv = _read_obj(os.path.join(assets, 'base.obj'))
     morphs = dict(spec.get('face', {}))
@@ -143,6 +164,7 @@ def build_body(spec, assets):
     V[:, 2] -= floor
     h = V[body_ids, 2].max()
     V *= spec['body'].get('height_m', h) / h
+    V = apply_face_warp(V, spec.get('face_warp'))
     centre = lambda g: V[ids_of(g)].mean(axis=0)
     J = {g: centre(g) for g in groups if g.startswith('joint-')}
 
