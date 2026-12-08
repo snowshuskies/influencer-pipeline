@@ -6,6 +6,7 @@ consistent.
 """
 import math
 import bpy
+import numpy as np
 from mathutils import Vector
 
 # framing: distance m, lens mm, aim height relative to the eyes (m)
@@ -64,7 +65,34 @@ def _area(name, loc, size, energy, color, mirror=True):
     return o
 
 
-def studio(bg_glow=0.55, rim=0.0):
+def _catchlight(name, loc, size, strength):
+    """A softbox face seen ONLY in reflections. A real softbox is far brighter to look at than a big Cycles area
+    light of the same power, so the eyes had no catchlight at all (the photo has a clear white one) and looked dead."""
+    sc = bpy.context.scene
+    me = bpy.data.meshes.new(name)
+    r = size / 2   # round with a soft edge: a hard square read as a white box stuck on the pupil
+    vs = [(0, 0, 0)] + [(r * math.cos(a), r * math.sin(a), 0) for a in np.linspace(0, 2 * math.pi, 33)[:-1]]
+    me.from_pydata(vs, [], [(0, i, i % 32 + 1) for i in range(1, 33)])
+    o = bpy.data.objects.new(name, me)
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.97, 0.93, 1)
+    tc = nt.nodes.new('ShaderNodeTexCoord'); ln = nt.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'
+    nt.links.new(tc.outputs['Object'], ln.inputs[0])
+    fall = nt.nodes.new('ShaderNodeMapRange'); fall.inputs['From Min'].default_value = 0.35 * r
+    fall.inputs['From Max'].default_value = r; fall.inputs['To Min'].default_value = strength; fall.inputs['To Max'].default_value = 0.0
+    nt.links.new(ln.outputs['Value'], fall.inputs['Value']); nt.links.new(fall.outputs['Result'], em.inputs['Strength'])
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs['Surface'])
+    me.materials.append(m)
+    o.visible_camera = False; o.visible_diffuse = False; o.visible_shadow = False
+    o.visible_transmission = False; o.visible_volume_scatter = False
+    o.location = loc; o['aim_z'] = 1.6
+    sc.collection.objects.link(o)
+    d = Vector((0, 0, 1.6)) - Vector(loc)
+    o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    return o
+
+
+def studio(bg_glow=0.55, rim=0.0, catch=1.0):
     """Builds both light presets once; set_light() switches between them per shot."""
     sc = bpy.context.scene
     w = bpy.data.worlds.new('world'); sc.world = w; w.use_nodes = True
@@ -79,7 +107,8 @@ def studio(bg_glow=0.55, rim=0.0):
                         # finished photo is lit softly from near the camera, with no dark band beside the nose
                         _area('fill', (1.6, -1.2, 1.4), 2.6, 26, (1.0, 0.97, 0.94)),
                         _area('bounce', (0.0, -1.7, 1.0), 2.0, 16, (1.0, 0.95, 0.9), mirror=False),
-                        _area('rim', (0.9, 1.4, 2.1), 0.8, 40 * rim, (1.0, 0.93, 0.85))],
+                        _area('rim', (0.9, 1.4, 2.1), 0.8, 40 * rim, (1.0, 0.93, 0.85))]
+                       + ([_catchlight('catchlight', (-1.05, -1.35, 2.35), 0.8, 400 * catch)] if catch else []),
         'window': [_area('window', (-1.6, -0.6, 1.7), 2.2, 110, (1.0, 0.92, 0.82)),
                    _area('bounce', (1.2, -1.2, 1.2), 2.0, 20, (1.0, 0.9, 0.85))],
     }

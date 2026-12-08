@@ -1,3 +1,10 @@
+1.6.2
+Close-ups compared with the reference photos:
+- Profile (Doc): the area under the nose where the upper lip meets is pulled in (philtrum, mouth depth and mouth position), and the nose projects a little more with a slightly lifted tip.
+- Eyes: a catchlight, the soft round reflection of the key light up and to the left of the pupil (render.catchlight, 0 to 1). A big Cycles area light is too dim to show in the eyes, so the eyes looked dead; this is a softbox seen only in reflections, and only by the eyes (light linking); seen by the skin it made her look oily.
+- Lashes are darker than blonde brows (they read as an orange fringe). Brows are fuller (1400 hairs) and a light brown for blonde hair.
+- Skin: a soft warm tint around the mouth (skin.perioral); the skin there read grey-green next to the lips.
+
 1.6.1
 Checked against the six new reference photos of the blonde example:
 - Light: the back light is off by default (render.rim, 0 to 1). Shining through the hair on her shoulders it burnt a white patch there and put an orange glow on the side of the nose; the reference photos have no back light.
