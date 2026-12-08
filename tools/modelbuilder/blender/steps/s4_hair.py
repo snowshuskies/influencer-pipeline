@@ -18,8 +18,8 @@ def hair_rgb(hs):
     m = hs.get('color_melanin', 0.5)
     if m > 0.3 or not hs.get('direct_color', True):
         return None
-    # round 27: warmer and more golden (0.3, 0.19, 0.1 read olive-grey next to the photo's honey blonde)
-    pts = [(0.05, (0.52, 0.38, 0.22)), (0.16, (0.37, 0.195, 0.078)), (0.3, (0.2, 0.1, 0.04))]
+    # round 27-28: golden beige (0.3, 0.19, 0.1 read olive-grey; 0.37, 0.195, 0.078 read orange)
+    pts = [(0.05, (0.52, 0.38, 0.22)), (0.16, (0.36, 0.22, 0.11)), (0.3, (0.2, 0.1, 0.04))]
     m = max(0.05, m)
     for (m0, c0), (m1, c1) in zip(pts, pts[1:]):
         if m <= m1:
