@@ -1,3 +1,9 @@
+1.8.1
+Doc: "The nose and upper lip are way off". Measured from the front, the nose and lips are within about 5% of the photo in length and width. The problem was the skin colour, not the shape:
+- The skin fixes for around the mouth were placed at a fixed 61 mm below the eyes, but her mouth is now 79 mm down. The scan skin's own mouth area therefore showed on her upper lip as a grey-green "milk moustache". These fixes now follow her actual mouth, found on the finished face, and the scan's mouth area is faded out from the nose down.
+- The skin around the mouth is warmer (skin.perioral 0.8), and the painted upper lip is thinner (lip_shape upper 0.12), as in the photo.
+- Tried and dropped: wider nostril wings and a fuller upper lip barely showed, and they made the nostrils show more from the front.
+
 1.8.0
 Measured face (Doc: "use whatever free tools you can"):
 - New: a model can carry face_warp, a measured face shape. dev/warp_fit.py finds 468 face points (MediaPipe, free, offline) in the reference photos and in her own renders from the same angles (front and both three-quarters). It solves each point's 3D move from all the angles together, so depth is measured as well as the outline, and turns the moves into a smooth field that the body build applies after the sliders. Each run refines the one before.
