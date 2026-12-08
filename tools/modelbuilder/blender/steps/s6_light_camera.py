@@ -103,9 +103,10 @@ def studio(bg_glow=0.55, rim=0.0, catch=1.0):
         # which flattened the face and read as CG; real portraits model the face with one dominant light.
         # big soft key, real fill (not 8:1) and a low front bounce like a reflector under the face:
         # with too little fill the shadow side of the nose went deep red-brown and read as a painted stripe
-        'soft-studio': [_area('key', (-1.0, -1.9, 2.1), 3.2, 130, (1.0, 0.96, 0.92)),   # more frontal and larger: the
+        # round 21: key 4.5 m and fill 40 W; the 3.2 m key with 26 W fill drew a dark band down the shadow side of the nose
+        'soft-studio': [_area('key', (-1.0, -1.9, 2.1), 4.5, 130, (1.0, 0.96, 0.92)),   # more frontal and larger: the
                         # finished photo is lit softly from near the camera, with no dark band beside the nose
-                        _area('fill', (1.6, -1.2, 1.4), 2.6, 26, (1.0, 0.97, 0.94)),
+                        _area('fill', (1.6, -1.2, 1.4), 2.6, 40, (1.0, 0.97, 0.94)),
                         _area('bounce', (0.0, -1.7, 1.0), 2.0, 16, (1.0, 0.95, 0.9), mirror=False),
                         _area('rim', (0.9, 1.4, 2.1), 0.8, 40 * rim, (1.0, 0.93, 0.85))]
                        + ([_catchlight('catchlight', (-1.05, -1.35, 2.35), 0.8, 400 * catch)] if catch else []),

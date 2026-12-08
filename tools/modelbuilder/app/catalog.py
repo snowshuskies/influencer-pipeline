@@ -98,7 +98,8 @@ STARTING_FACE = {
     'head/head-scale-horiz-decr-incr': -0.23, 'head/head-scale-vert-decr-incr': 0.23, 'eyes/eye-scale-decr-incr': 0.05,
     'eyes/eye-trans-in-out': 0.14, 'eyes/eye-corner2-down-up': -0.3, 'eyebrows/eyebrows-angle-down-up': -0.28,
     'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': 0.15, 'nose/nose-hump-decr-incr': 0.3,
-    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.4, 'nose/nose-nostrils-width-decr-incr': 0.1,
+    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.0,   # 0.4 turned the tip up (Doc, round 21)
+    'nose/nose-nostrils-width-decr-incr': 0.1,
     'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.43, 'mouth/mouth-upperlip-volume-decr-incr': -0.04,
     'mouth/mouth-lowerlip-volume-decr-incr': 0.14, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
     'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.06, 'cheek/cheek-volume-decr-incr': -0.1,
