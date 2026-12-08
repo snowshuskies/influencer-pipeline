@@ -106,6 +106,8 @@ STARTING_FACE = {
     'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
     'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
+    # round 22: a real upper-lid crease and a taller, almond opening (the lid had no fold; a painted crease failed)
+    'eyes/eye-eyefold-concave-convex': -0.55, 'eyes/eye-height2-decr-incr': 0.3,
     # 1.6.2 (Doc, from the side view): pull in the area under the nose where the upper lip meets; the nose projects more
     'mouth/mouth-philtrum-volume-decr-incr': -0.5, 'mouth/mouth-trans-backward-forward': -0.7, 'mouth/mouth-scale-depth-decr-incr': -0.4,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded); a slim neck
