@@ -67,7 +67,19 @@ def _eye_material(spec):
     link(nt, front.outputs[0], sel.inputs['Factor'])
     sel.inputs[6].default_value = (0.8, 0.77, 0.75, 1)
     link(nt, mixf.outputs[2], sel.inputs[7])
-    link(nt, sel.outputs[2], bsdf.inputs['Base Color'])
+    # the lids and the socket shade the eyeball (corners and under the upper lid); without it the eye looked
+    # like a flat painted disc pasted into the opening
+    ao = node(nt, 'ShaderNodeAmbientOcclusion', (300, 250)); ao.samples = 8
+    ao.inputs['Distance'].default_value = e.get('socket_shadow_m', 0.004)
+    aop = node(nt, 'ShaderNodeMath', (450, 250)); aop.operation = 'POWER'; aop.inputs[1].default_value = 1.5
+    link(nt, ao.outputs['AO'], aop.inputs[0])
+    aoc = node(nt, 'ShaderNodeCombineColor', (600, 250))
+    for ch in ('Red', 'Green', 'Blue'):
+        link(nt, aop.outputs[0], aoc.inputs[ch])
+    aom = node(nt, 'ShaderNodeMix', (700, 100)); aom.data_type = 'RGBA'; aom.blend_type = 'MULTIPLY'
+    aom.inputs['Factor'].default_value = 1.0
+    link(nt, sel.outputs[2], aom.inputs[6]); link(nt, aoc.outputs[0], aom.inputs[7])
+    link(nt, aom.outputs[2], bsdf.inputs['Base Color'])
     bsdf.inputs['Subsurface Weight'].default_value = 0.15
     bsdf.inputs['Subsurface Scale'].default_value = 0.0004   # the default 5 cm glowed red at the eye corners
     bsdf.inputs['Roughness'].default_value = 0.3       # the clear cornea in front gives the wet shine
@@ -133,4 +145,7 @@ def build_eyes(spec, L):
         k.scale = (radius * 1.012, radius * 1.012, radius * 1.012)
         bpy.ops.object.shade_smooth()
         k.data.materials.append(cmat)
+        # shadow rays can't bend through the glass dome, so the cornea blacked out direct light on the iris and
+        # it looked dull and flat; the real eye's iris is lit through the cornea
+        k.visible_shadow = False
     return eyes
