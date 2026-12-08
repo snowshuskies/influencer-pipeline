@@ -1,6 +1,7 @@
 1.7.4
 Checked in profile against the flat-lit reference:
 - Chin (Doc: "chin juts out too far forward"): pulled back (chin prominence -0.3, prognathism -0.5), so it sits softly behind the lower lip.
+- Mouth: restores the cupid's bow (0.41) and the slightly lowered mouth corners (-0.12), which a code comment had accidentally switched off in 1.7.3. A new test catches this.
 - Hair: the hair beside her cheek lies back toward the ear (hair.cheek_clear, 4 cm), so a profile shows her cheek and jawline, as in the reference. It used to hang over the cheek like a veil. From the front it still frames her face.
 
 1.7.3
