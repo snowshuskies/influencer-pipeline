@@ -108,6 +108,9 @@ STARTING_FACE = {
     'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
     # round 22: a real upper-lid crease and a taller, almond opening (the lid had no fold; a painted crease failed)
     'eyes/eye-eyefold-concave-convex': -0.55, 'eyes/eye-height2-decr-incr': 0.3,
+    # round 24: ears lie closer to the head, so the hair falls close over them (sticking-out ears pushed the hair
+    # out into a wide helmet at ear level)
+    'ears/ear-wing-decr-incr': -1.0, 'ears/ear-flap-decr-incr': -0.5, 'ears/ear-scale-decr-incr': -0.3,
     # 1.6.2 (Doc, from the side view): pull in the area under the nose where the upper lip meets; the nose projects more
     'mouth/mouth-philtrum-volume-decr-incr': -0.5, 'mouth/mouth-trans-backward-forward': -0.7, 'mouth/mouth-scale-depth-decr-incr': -0.4,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded); a slim neck

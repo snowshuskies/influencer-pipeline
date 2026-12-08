@@ -1,3 +1,6 @@
+1.6.6
+- Face/hair: in the new starting face the ears lie closer to the head (ear wing -1, flap -0.5, size -0.3). The hair now falls close over them, as in the reference, instead of being pushed out into a wide helmet at ear level with the ears poking through.
+
 1.6.5
 - Hair: the front half of the hair now falls in front of her shoulders and onto the chest, framing the neck as in the half-body reference. Before, nearly all of it went behind the shoulders. New defaults: hair.front_depth 0.35 (how far back on the head the front locks start), hair.front 0.9 and hair.tuck 0.3.
 
