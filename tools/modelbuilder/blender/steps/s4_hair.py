@@ -363,12 +363,13 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
     bs = spec['brows']
     strands = []
     for side, eye in ((1, L['eye_l']), (-1, L['eye_r'])):
-        n = bs['count'] // 2
+        # 1.7.1: fuller (x1.3 hairs), lower and a bit darker brows (x1.85 and melanin 0.68 read as drawn-on bars), as in the reference close-up; 1300 hairs read thin and faint
+        n = int(bs['count'] * bs.get('density', 1.3)) // 2
         u = rng.random(n)                                  # 0 = inner end, 1 = tail
         # round 22: a narrower band (spread 0.9 mm) of shorter hairs (5-8 mm); wider and longer read as a fuzzy smudge
         x = eye[0] + side * (-0.019 + 0.040 * u)
         arch = 0.0055 * np.sin(np.clip(u, 0, 1) * np.pi * 0.85)
-        z = eye[2] + bs.get('lift', 0.0125) + arch + rng.normal(0, bs.get('spread', 0.0009) * (1.2 - u * 0.6), n) - 0.004 * u
+        z = eye[2] + bs.get('lift', 0.009) + arch + rng.normal(0, bs.get('spread', 0.0011) * (1.2 - u * 0.6), n) - 0.004 * u
         for xi, zi, ui in zip(x, z, u):
             loc, nor = surface_from_front(bvh, xi, zi)
             if loc is None:
@@ -379,7 +380,7 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
             pts = [loc + nor * 0.0002 + (dirv * ln * f) + nor * (0.0006 * f) for f in np.linspace(0, 1, 5)]
             strands.append([tuple(p) for p in pts])
     brows = _make_curves('brows', np.array(strands), 0.00006, 0.000015,
-                         _brow_material(bs['melanin'], spec['hair'].get('ash', 0.8)))
+                         _brow_material(max(bs['melanin'], bs.get('melanin_min', 0.55)), spec['hair'].get('ash', 0.8)))
 
     # lashes: find the upper lid edge by scanning down to where the eyeball shows
     lash = []

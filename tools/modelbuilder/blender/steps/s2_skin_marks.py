@@ -296,7 +296,7 @@ def build_skin(spec, obj, bvh, L):
     eye_c = [(e[0], e[1] + ey.get('forward_m', 0.0), e[2]) for e in (L['eye_l'], L['eye_r'])]
     for i, e in enumerate(eye_c):
         m = _spot(nt, co, e, er + 0.0006, 0.0012, (-300, -2900 - 160 * i))
-        col = _mix(nt, m, col, (0.32, 0.18, 0.16), (100, -1600 - 120 * i))   # darker read as a red-brown outline round the eye
+        col = _mix(nt, m, col, tuple(ey.get('rim_rgb', (0.5, 0.34, 0.3))), (100, -1600 - 120 * i))   # 1.7.1: lighter; (0.32, 0.18, 0.16) drew a dark ring round the eye
 
     # identity marks (moles) - exact, pinned, identical in every render
     marks = resolve_marks(spec, bvh, L)

@@ -1,3 +1,10 @@
+1.7.1
+Close-ups compared with the portrait:
+- Lips: a thinner upper lip and a slightly wider mouth. On face landmarks, mouth width / eye distance is now 0.92 (photo 0.93), upper lip 0.106 (0.099) and lower lip 0.170 (0.181). The upper lip had been 43% too full.
+- Brows: fuller (1.3x the hairs, brows.density), sitting lower (lift 9 mm) and a little darker (melanin at least 0.55, brows.melanin_min). They read thin and faint before; 1.85x at melanin 0.68 looked drawn on.
+- Eyes: the skin right round the eye is lighter (eyes.rim_rgb, now 0.5, 0.34, 0.3). The old colour drew a dark ring round each eye.
+- Nose: a slimmer bridge (nose width1 -1.0, width2 -0.6), as in the photo.
+
 1.7.0
 Compared side by side with the reference photos:
 - Light: the key light is smaller and further to the side, with a warm, low fill. Her lit cheek now measures 235 and the shadow cheek 171 (the photo: 237 and 172). Before, both sides were about 200, which looked flat and CG.
