@@ -1,3 +1,19 @@
+1.6.1
+Checked against the six new reference photos of the blonde example:
+- Light: the back light is off by default (render.rim, 0 to 1). Shining through the hair on her shoulders it burnt a white patch there and put an orange glow on the side of the nose; the reference photos have no back light.
+- Hair: below the jaw the side hair goes further back, past the neck and onto her back, so her neck and shoulders show.
+- Skin: pores are larger (about 0.8 mm apart, as in the close-up reference) and twice as deep, so they show in close-ups.
+- Eye close-ups have no depth blur (even at f/8 only about 6 mm stayed sharp, which blurred the skin).
+- Hair: the hairline comes further down at the temples (hair.temple_drop, default 3.5 cm), so the hair frames her face instead of showing a broad bare forehead.
+- Face: new models start from a face FITTED to the blonde example's reference photos (front and three-quarter together) with a free face-landmark model, instead of hand-tuned sliders. The old start had brows 17% too high, a 15% narrow mouth and a pointed, doll-like chin. The fitting tool is dev/fit_face.py.
+- Hair colour: light hair (melanin 0.3 or less) uses a direct golden-beige colour (hair.rgb, or derived from the melanin). The melanin model made blonde a saturated orange-olive; the photo's blonde is soft and beige.
+- Hair shape: below the cheekbones the lengths fall close to her jaw and neck (hair.narrow 0.35, hair.narrow_x 9.2 cm) instead of flaring out from the ears like a tent.
+- Hairline: the root-coloured scalp under the hair follows the hairline with a soft 2.5 cm fade (a hard band showed at the forehead), and the crown lies a little flatter (hair.crown_lift).
+- Smile: the closed-mouth smile is 1.4x the old strength (1.8x showed a crease ring around the mouth).
+- Light and skin: the key, fill and bounce lights are brighter and the fill is warm, not cool. New models start with a lighter, less orange skin tone. Her cheeks now measure within about 5% of the photo's brightness and colour (they were about 18% darker and too orange, and the shadows went grey).
+- Face, second pass: refit on landmarks of her real render. The brows sit about 3 mm lower (brows.lift), the closed-mouth smile is stronger (see below), the upper lip is thinner and the lower face is longer; the mouth and chin now sit within 2% of the photo (they were 6% too high).
+- "Blonde" in Describe is now a lighter honey blonde with a light ash tint (the strong ash turned it olive), and the brows are lighter to match.
+
 1.6.0
 More rounds against the finished photo:
 - Backdrop: brighter warm taupe paper with a soft glow behind her (render.backdrop_glow, default 0.55); the rim, fill and bounce lights are gentler, so the lit side of the hair no longer burns out.

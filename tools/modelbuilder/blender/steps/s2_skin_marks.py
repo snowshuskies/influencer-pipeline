@@ -162,7 +162,8 @@ def build_skin(spec, obj, bvh, L):
     if hs:
         sep = node(nt, 'ShaderNodeSeparateXYZ', (-1100, 700)); link(nt, co, sep.inputs[0])
         top = node(nt, 'ShaderNodeMapRange', (-900, 700))
-        top.inputs['From Min'].default_value = ec[2] + 0.068; top.inputs['From Max'].default_value = ec[2] + 0.085
+        hl = hs.get('hairline', 0.062)   # follow the hair's own hairline, with a soft 2.5 cm fade (a hard band showed)
+        top.inputs['From Min'].default_value = ec[2] + hl - 0.006; top.inputs['From Max'].default_value = ec[2] + hl + 0.019
         link(nt, sep.outputs['Z'], top.inputs['Value'])
         back = node(nt, 'ShaderNodeMapRange', (-900, 550))
         back.inputs['From Min'].default_value = ec[1] + 0.10; back.inputs['From Max'].default_value = ec[1] + 0.12
@@ -308,19 +309,19 @@ def build_skin(spec, obj, bvh, L):
     bsdf.inputs['Coat Roughness'].default_value = 0.35
 
     # pores + fine wrinkles as bump
-    pores = node(nt, 'ShaderNodeTexVoronoi', (600, -600), Scale=2600.0)
+    pores = node(nt, 'ShaderNodeTexVoronoi', (600, -600), Scale=1300.0)   # pores ~0.8 mm apart, like the reference close-up
     link(nt, co, pores.inputs['Vector'])
     fine = node(nt, 'ShaderNodeTexNoise', (600, -850), Scale=900.0, Detail=8.0)
     link(nt, co, fine.inputs['Vector'])
     # pores are small PITS at the cell centres (the plain cell distance made soft bumps that vanished in close-ups)
     pits = node(nt, 'ShaderNodeMapRange', (750, -600))
-    pits.inputs['From Min'].default_value = 0.0; pits.inputs['From Max'].default_value = 0.28
+    pits.inputs['From Min'].default_value = 0.0; pits.inputs['From Max'].default_value = 0.22
     pits.inputs['To Min'].default_value = -1.0; pits.inputs['To Max'].default_value = 0.0
     link(nt, pores.outputs['Distance'], pits.inputs['Value'])
     add = node(nt, 'ShaderNodeMath', (850, -700)); add.operation = 'MULTIPLY_ADD'
     link(nt, fine.outputs['Fac'], add.inputs[0]); add.inputs[1].default_value = 0.35
     link(nt, pits.outputs['Result'], add.inputs[2])
-    bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=s.get('pore_strength', 0.25), Distance=0.0004)
+    bump = node(nt, 'ShaderNodeBump', (1050, -600), Strength=min(1.0, 2.0 * s.get('pore_strength', 0.25)), Distance=0.0012)   # 0.4 mm left pores invisible even in eye close-ups
     height = add.outputs[0]
     if photo_lum is not None:   # the photo's own pores and creases add to the bump
         pl = node(nt, 'ShaderNodeMath', (850, -900)); pl.operation = 'MULTIPLY_ADD'
