@@ -1,3 +1,12 @@
+1.7.3
+Checked against new flat-lit reference photos, which show the shapes without heavy shadows:
+- Lips (Doc: "lips don't look right"): the lip colour now follows a drawn lip shape around her own lip seam, with a cupid's bow, a rounded lower lip and clean corners. The colour used to come from the lip-volume weights of the mesh, which also cover the skin under the lower lip, so it sat below the mouth as a stain and the upper lip had almost none. The colour is a little pinker (0.55, 0.25, 0.24) for new models, and there is a little less pout. Settings: skin.lip_shape, skin.lip_amount, skin.lip_rough.
+- Face (Doc: "face shape is still off"): fuller lower cheeks and a rounder, softer chin. The lower face was a narrow V with hollow cheeks.
+- Nose: shorter and less projecting in the three-quarter view, with a straight bridge and the tip turned up very slightly.
+- Hips (Doc: "legs and hips need work"): slimmer, so the dress falls as a straight column, as in the full-body reference, instead of a pear shape.
+- Dress: the skirt always clears her legs. The coarse base mesh let a fuller calf or knee show through near the hem as a skin-coloured hole.
+- Lashes: new optional settings lashes.len, lashes.clumps and lashes.clump. The defaults are unchanged.
+
 1.7.2
 - Face (Doc: "too far out on the cheekbones"): cheekbones 0.2 (1.7.0 had 0.6) and a less diamond-shaped face (diamond 0.3, oval 0.5), so the cheeks no longer stick out at the sides. The slight hollow under them stays.
 - Head: about 10% bigger (face width +0.27, length +0.66, depth +0.5). Measured on the full-body reference, her head was 15% too short and 10% too narrow for her body, which also made the shoulders look broad.

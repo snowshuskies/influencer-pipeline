@@ -408,11 +408,11 @@ def build_brows_lashes(spec, bvh, L, eyes, seed=11):
                     continue
                 p0 = Vector((x + rng.normal(0, 0.00025), ry + j * 0.0003, edge[1] + 0.0006 + j * 0.0002))
                 outer = side * a   # +1 at the outer corner
-                ln = (0.0048 + 0.0018 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
+                ln = ls.get('len', 1.0) * (0.0048 + 0.0018 * rng.random()) * (1 - 0.55 * abs(a) ** 2.2) * (1 + 0.15 * max(outer, 0))
                 out = Vector((outer * 0.35 + rng.normal(0, 0.08), -1.0, ls.get('tilt', -0.05) + rng.normal(0, 0.08))).normalized()
                 curl = ls.get('curl', 0.6) + rng.normal(0, 0.12)
-                clump_c = round(a * 14) / 14.0   # nearby lashes share a clump centre
-                pull = Vector(((eye[0] + clump_c * 0.0115) - x, 0, 0)) * 0.35
+                cn = ls.get('clumps', 14.0); clump_c = round(a * cn) / cn   # nearby lashes share a clump centre
+                pull = Vector(((eye[0] + clump_c * 0.0115) - x, 0, 0)) * ls.get('clump', 0.35)
                 pts = [p0 + out * ln * f + Vector((0, 0, 1)) * ln * (f ** 2) * curl + pull * f ** 1.5
                        for f in np.linspace(0, 1, 6)]
                 lash.append([tuple(q) for q in pts])
