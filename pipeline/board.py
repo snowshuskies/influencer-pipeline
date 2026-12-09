@@ -8,6 +8,7 @@
 import io
 from PIL import Image, ImageDraw
 from . import gemini, persona, store, archive
+from .config import ROOT
 
 ANGLES = [
     ("Left profile", "Generate a side profile image of this woman, facing left. Keep the exact same face, hair and plain white background."),
@@ -24,17 +25,34 @@ def base_prompt(p):
             "head and shoulders in frame.")
 
 
+def reference(p):
+    """A model built in the Model Builder carries her Blender render (look.reference): it sets her face."""
+    ref = (p.get("look") or {}).get("reference")
+    return (ROOT / ref).read_bytes() if ref else None
+
+
+def ref_prompt(p):
+    return (f"The reference image is a 3D render of a woman: {persona.identity(p)}. Create a photorealistic studio "
+            "portrait photograph of this same woman, as if photographed by a professional with a real camera: "
+            "keep her face shape, eyes, nose, lips, freckles, mole position and hair colour, length and parting "
+            "from the render, with real skin texture, real hair strands and natural eyes. She is clearly an adult. "
+            "She wears a plain white crew-neck t-shirt. Plain white background, soft even lighting, relaxed natural expression, "
+            "looking straight at the camera, head and shoulders in frame. It must not look like a 3D render or CGI.")
+
+
 def candidates(n=4):
     p = persona.load()
     d = persona.board_dir() / "candidates"
     d.mkdir(exist_ok=True)
     paths = []
+    ref = reference(p)
     for i in range(1, n + 1):
-        img = gemini.image(base_prompt(p), aspect="1:1", size="1K")
+        img = (gemini.image(ref_prompt(p), refs=[ref], aspect="1:1", size="1K") if ref
+               else gemini.image(base_prompt(p), aspect="1:1", size="1K"))
         path = d / f"face-{i}.jpg"
         path.write_bytes(img)
         paths.append(path)
-    archive.record("face options", files=[x.name for x in paths], prompt=base_prompt(p), aspect="1:1", size="1K")
+    archive.record("face options", files=[x.name for x in paths], prompt=ref_prompt(p) if ref else base_prompt(p), reference=(p.get("look") or {}).get("reference"), aspect="1:1", size="1K")
     return paths
 
 

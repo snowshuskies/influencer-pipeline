@@ -123,8 +123,11 @@ def shot_prompt(p, shot, n_refs):
            if n_refs > 1 else "the woman in the reference image (her character board)")
     prompt = (f"Create a photorealistic photo of {who}. It must be exactly the same person: same face shape, "
               f"eyes, nose, lips, freckles, skin tone, hair colour and length ({persona.identity(p)}). "
-              "Keep her one small mole exactly where it is in the reference photos, on the same side of her face; "
-              "do not mirror her. She is clearly an adult. ")
+              + ("Keep her one small mole exactly where it is in the reference photos, on the same side of her face; "
+                 "do not mirror her. " if "mole" in look.get("marks", "").replace("no moles", "") else "Do not mirror her. ")
+              + "She is clearly an adult. ")
+    if group == "life":  # a model's own places (persona portfolio_life); Mara's Lisbon set is the default
+        text = (p.get("portfolio_life") or {}).get(shot[0], text)
     prompt += text + " "
     if text.startswith("Head and shoulders"):  # Nano Banana 2.1 tends to pull back to waist-up or full body
         prompt += ("Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just "
