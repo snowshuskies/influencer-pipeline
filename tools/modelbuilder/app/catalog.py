@@ -94,47 +94,21 @@ BODY_GROUPS = ['Shoulders and neck', 'Bust', 'Waist and hips', 'Legs']
 # lengthened: the mouth and chin sat 6% too high.
 STARTING_FACE = {
     'head/head-age-decr-incr': -0.4, 'neck/neck-scale-horiz-decr-incr': -0.25, 'eyes/eye-bag-decr-incr': -0.5,
-    'head/head-oval': 0.5, 'head/head-diamond': 0.3,   # 1.7.2: less diamond (Doc: cheekbones too far out)
-    'head/head-square': 0.08,
-    'head/head-scale-horiz-decr-incr': 0.27, 'head/head-scale-vert-decr-incr': 0.66, 'head/head-scale-depth-decr-incr': 0.5, 'eyes/eye-scale-decr-incr': 0.05,   # 1.7.2: head ~10% bigger (full-body reference)
+    'head/head-oval': 0.1, 'head/head-diamond': 0.71, 'head/head-square': 0.08,
+    'head/head-scale-horiz-decr-incr': -0.23, 'head/head-scale-vert-decr-incr': 0.23, 'eyes/eye-scale-decr-incr': 0.05,
     'eyes/eye-trans-in-out': 0.14, 'eyes/eye-corner2-down-up': -0.3, 'eyebrows/eyebrows-angle-down-up': -0.28,
-    'nose/nose-scale-vert-decr-incr': 0.1, 'nose/nose-scale-depth-decr-incr': -0.4, 'nose/nose-hump-decr-incr': 0.0,   # 1.7.3: shorter, less projecting nose (three-quarter view)
-    'nose/nose-trans-backward-forward': -0.3, 'nose/nose-curve-concave-convex': -0.3,
-    'nose/nose-point-width-decr-incr': 0.6, 'nose/nose-point-down-up': -0.35, 'nose/nose-septumangle-decr-incr': -0.4,
-    # 1.8.2 (Doc: the nose and upper lip are way off): a fuller, slightly lower tip, so the nose reaches the photo's length
-    # (0.718 vs 0.716 of the eye distance, was 0.691) and the upper lip is no longer 13% too long
-    'nose/nose-nostrils-width-decr-incr': 0.1,
-    'nose/nose-greek-decr-incr': 0.0, 'mouth/mouth-scale-horiz-decr-incr': 0.65, 'mouth/mouth-upperlip-volume-decr-incr': -0.9,
-    'mouth/mouth-lowerlip-volume-decr-incr': 0.0,   # 1.7.5: back to 1.7.2 (-0.4 made the mouth read sad)
-    # 1.7.4: no extra cupid's bow or lowered corners: 1.7.3 dropped them by accident, and with them back the soft smile read sad
-    'mouth/mouth-cupidsbow-decr-incr': 0.0, 'mouth/mouth-angles-down-up': 0.0,
-    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.2, 'cheek/cheek-volume-decr-incr': -0.35,   # 1.7.5: back to 1.7.2 (Doc: 1.7.3's fuller cheeks made it worse; she is slim-faced)
-    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': -0.15,   # 1.7.5: 1.7.2's narrow chin, a little further back
-    'chin/chin-prognathism-decr-incr': -0.3,   # 1.7.4 (Doc: the chin jutted too far forward in profile)
+    'nose/nose-scale-vert-decr-incr': 0.3, 'nose/nose-scale-depth-decr-incr': -0.14, 'nose/nose-hump-decr-incr': 0.3,
+    'nose/nose-point-width-decr-incr': -0.04, 'nose/nose-point-down-up': 0.07, 'nose/nose-nostrils-width-decr-incr': 0.1,
+    'nose/nose-greek-decr-incr': 0.19, 'mouth/mouth-scale-horiz-decr-incr': 0.43, 'mouth/mouth-upperlip-volume-decr-incr': -0.04,
+    'mouth/mouth-lowerlip-volume-decr-incr': 0.14, 'mouth/mouth-cupidsbow-decr-incr': 0.41, 'mouth/mouth-angles-down-up': -0.12,
+    'mouth/mouth-dimples-in-out': -0.32, 'cheek/cheek-bones-decr-incr': 0.06, 'cheek/cheek-volume-decr-incr': -0.1,
+    'cheek/cheek-inner-decr-incr': -0.27, 'chin/chin-width-decr-incr': -0.19, 'chin/chin-prominent-decr-incr': 0.04,
     'chin/chin-bones-decr-incr': -0.14, 'chin/chin-jaw-drop-decr-incr': -0.1, 'eyes/eye-trans-down-up': -0.17,
-    'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.25,   # 1.8.2: mouth a little higher (was -0.35)
-    # round 22: a real upper-lid crease and a taller, almond opening (the lid had no fold; a painted crease failed)
-    'eyes/eye-eyefold-concave-convex': -0.55, 'eyes/eye-height2-decr-incr': 0.3,
-    # round 24: ears lie closer to the head, so the hair falls close over them (sticking-out ears pushed the hair
-    # out into a wide helmet at ear level)
-    'ears/ear-wing-decr-incr': -1.0, 'ears/ear-flap-decr-incr': -0.5, 'ears/ear-scale-decr-incr': -0.3,
-    # 1.6.2 (Doc, from the side view): pull in the area under the nose where the upper lip meets; the nose projects more
-    'mouth/mouth-philtrum-volume-decr-incr': -0.5, 'mouth/mouth-trans-backward-forward': -0.7, 'mouth/mouth-scale-depth-decr-incr': -0.4,
+    'eyes/eye-height1-decr-incr': -0.1, 'mouth/mouth-trans-down-up': -0.35,
     # 1.6.0: narrow, soft shoulders (the base reads broad, square and padded); a slim neck
-    'torso/measure-shoulder-dist-decr-incr': -1.0, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6, 'torso/torso-vshape-decr-incr': -0.3,
-    'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4,
-    # round 28 (Doc: shoulders and chest too broad): a narrower ribcage and chest; the cup still follows the description
-    'torso/measure-bust-circ-decr-incr': -0.8, 'torso/torso-scale-horiz-decr-incr': -0.6,
-    'torso/measure-frontchest-dist-decr-incr': -0.6, 'torso/measure-underbust-circ-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,
-    # 1.7.0: a shorter neck (0.2 made the half-body shots read long-necked next to the reference)
-    'neck/neck-scale-vert-decr-incr': -0.4,
-    # 1.7.1: thinner lips, measured on face landmarks against the portrait (mouth width / eye distance 0.92 vs 0.93,
-    # upper lip 0.106 vs 0.099, lower lip 0.170 vs 0.181); the upper lip had been 43% too full
-    'mouth/mouth-upperlip-height-decr-incr': -1.0, 'mouth/mouth-lowerlip-height-decr-incr': -0.2,   # 1.8.2: lower lip 13% thin at -0.5
-    # 1.7.1: a slimmer nose bridge, as in the photo (the wide bridge shaded as a brown band beside the nose)
-    'nose/nose-width1-decr-incr': -1.0, 'nose/nose-width2-decr-incr': -0.6,
-    # 1.7.3 (Doc: legs and hips need work): slimmer hips, so the dress falls as a straight column as in the full-body reference
-    'torso/measure-hips-circ-decr-incr': -0.6, 'hip/hip-scale-horiz-decr-incr': -0.4,
+    'torso/measure-shoulder-dist-decr-incr': -0.85, 'arms/upperarm-shoulder-muscle-decr-incr': -0.6, 'torso/torso-vshape-decr-incr': -0.3,
+    'arms/upperarm-fat-decr-incr': -0.3, 'torso/torso-muscle-dorsi-decr-incr': -0.4, 'neck/measure-neck-circ-decr-incr': -0.5,
+    'neck/neck-scale-vert-decr-incr': 0.2,
 }
 
 

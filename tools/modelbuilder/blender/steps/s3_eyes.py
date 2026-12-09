@@ -26,7 +26,7 @@ def _eye_material(spec):
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-350, 0)
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.01, 0.01, 0.01, 1)   # pupil
-    cr.elements[1].position = 1.0; cr.elements[1].color = (0.8, 0.77, 0.75, 1)   # sclera: 0.62 read grey-beige under the neutral view; never pure white
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.62, 0.58, 0.55, 1)   # sclera (never pure white; it read bright white in close-ups)
     ir = tuple(e['iris_rgb'])
     # a real pupil in soft studio light is ~4 mm (about 1/3 of the iris), with a warm collarette around it,
     # a slightly darker, greyer outer iris and a soft limbal ring that blends into the sclera
@@ -35,7 +35,7 @@ def _eye_material(spec):
     for pos, c in ((pu, (0.008, 0.008, 0.008)), (pu + 0.015, tuple(x * 0.5 for x in warm)), (pu + 0.06, warm),
                    (pu + 0.12, tuple(min(1, x * 1.15 + 0.02) for x in ir)),
                    (iris_r - 0.08, tuple(x * 0.85 for x in ir)), (iris_r - 0.025, tuple(x * 0.3 for x in ir)),
-                   (iris_r + 0.06, (0.76, 0.73, 0.71))):
+                   (iris_r + 0.06, (0.60, 0.55, 0.51))):
         el = cr.elements.new(pos); el.color = (*c, 1)
     link(nt, r.outputs['Value'], ramp.inputs['Fac'])
     # iris fibres: streaks that run outward from the pupil (noise on angle x radius), plus darker crypts
@@ -65,21 +65,9 @@ def _eye_material(spec):
     # back of the eye is just sclera
     sel = node(nt, 'ShaderNodeMix', (300, 0)); sel.data_type = 'RGBA'
     link(nt, front.outputs[0], sel.inputs['Factor'])
-    sel.inputs[6].default_value = (0.8, 0.77, 0.75, 1)
+    sel.inputs[6].default_value = (0.66, 0.58, 0.55, 1)
     link(nt, mixf.outputs[2], sel.inputs[7])
-    # the lids and the socket shade the eyeball (corners and under the upper lid); without it the eye looked
-    # like a flat painted disc pasted into the opening
-    ao = node(nt, 'ShaderNodeAmbientOcclusion', (300, 250)); ao.samples = 8
-    ao.inputs['Distance'].default_value = e.get('socket_shadow_m', 0.004)
-    aop = node(nt, 'ShaderNodeMath', (450, 250)); aop.operation = 'POWER'; aop.inputs[1].default_value = 1.5
-    link(nt, ao.outputs['AO'], aop.inputs[0])
-    aoc = node(nt, 'ShaderNodeCombineColor', (600, 250))
-    for ch in ('Red', 'Green', 'Blue'):
-        link(nt, aop.outputs[0], aoc.inputs[ch])
-    aom = node(nt, 'ShaderNodeMix', (700, 100)); aom.data_type = 'RGBA'; aom.blend_type = 'MULTIPLY'
-    aom.inputs['Factor'].default_value = 1.0
-    link(nt, sel.outputs[2], aom.inputs[6]); link(nt, aoc.outputs[0], aom.inputs[7])
-    link(nt, aom.outputs[2], bsdf.inputs['Base Color'])
+    link(nt, sel.outputs[2], bsdf.inputs['Base Color'])
     bsdf.inputs['Subsurface Weight'].default_value = 0.15
     bsdf.inputs['Subsurface Scale'].default_value = 0.0004   # the default 5 cm glowed red at the eye corners
     bsdf.inputs['Roughness'].default_value = 0.3       # the clear cornea in front gives the wet shine
@@ -101,24 +89,19 @@ def _eye_material(spec):
 
 
 def _cornea_material():
-    """1.7.2: a wet, reflective but NON-refracting shell. The glass dome (IOR 1.376) bent the sclera at its rim
-    into a bright white ring round the iris (the doll-eye look in close-ups); with plain reflection the iris keeps
-    its dark limbal edge and texture, and the catchlight and wet shine stay."""
     m = bpy.data.materials.new('cornea'); m.use_nodes = True
-    nt = m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new('ShaderNodeOutputMaterial')
-    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
-    gl = nt.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.02
-    fr = nt.nodes.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.376   # real cornea reflectance
-    mx = nt.nodes.new('ShaderNodeMixShader')
-    nt.links.new(fr.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs['Surface'])
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (1, 1, 1, 1)
+    b.inputs['Transmission Weight'].default_value = 1.0
+    b.inputs['Roughness'].default_value = 0.0
+    b.inputs['IOR'].default_value = 1.376          # real cornea
+    b.inputs['Specular IOR Level'].default_value = 0.6
     return m
 
 
 def build_eyes(spec, L):
     """Each eye = eyeball with a slightly sunken, flat iris + a clear, wet cornea dome in front.
-    The cornea reflects (wet shine, catchlight) but does not bend light: see _cornea_material."""
+    Light bends through the cornea like in a real eye, which removes the painted-on 'doll' look."""
     mat = _eye_material(spec)
     cmat = _cornea_material()
     eyes = []
@@ -150,7 +133,4 @@ def build_eyes(spec, L):
         k.scale = (radius * 1.012, radius * 1.012, radius * 1.012)
         bpy.ops.object.shade_smooth()
         k.data.materials.append(cmat)
-        # shadow rays can't bend through the glass dome, so the cornea blacked out direct light on the iris and
-        # it looked dull and flat; the real eye's iris is lit through the cornea
-        k.visible_shadow = False
     return eyes
