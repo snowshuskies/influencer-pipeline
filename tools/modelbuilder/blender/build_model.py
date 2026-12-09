@@ -99,15 +99,7 @@ def main():
         else:
             build_top(spec, body, L); build_jeans(spec, body, L)
         build_heels(spec, body, L)
-    rigs = studio(spec.get('render', {}).get('backdrop_glow', 0.55), spec.get('render', {}).get('rim', 0.0), spec.get('render', {}).get('catchlight', 1.0))   # rim off: shining through the hair on her shoulders it burnt a white patch; the reference photos have no back light
-    # the catchlight shows ONLY in the eyes (light linking): seen by the skin and hair it made her look oily
-    cl = bpy.data.objects.get('catchlight')
-    if cl is not None:
-        rc = bpy.data.collections.new('catchlight-receivers')
-        for o in bpy.data.objects:
-            if o.name.endswith('-cornea'):
-                rc.objects.link(o)
-        cl.light_linking.receiver_collection = rc
+    rigs = studio(spec.get('render', {}).get('backdrop_glow', 0.55), spec.get('render', {}).get('rim', 0.0))   # rim off: shining through the hair on her shoulders it burnt a white patch; the reference photos have no back light
     with open(os.path.join(out, 'marks.json'), 'w', encoding='utf-8') as fh:
         json.dump([{**m, 'xyz_m': [round(c, 5) for c in p]} for m, p in marks], fh, indent=2)
 
@@ -129,7 +121,7 @@ def main():
     view = r.get('view', 'Khronos PBR Neutral')
     sc.view_settings.view_transform = view
     sc.view_settings.look = r.get('look', 'None' if view != 'AgX' else 'AgX - Medium High Contrast')
-    sc.view_settings.exposure = r.get('exposure', 0.0) + (-0.3 if view.startswith('Khronos') and 'view' not in r else 0.0)   # -0.3 with the round 28 side key (was -0.45)
+    sc.view_settings.exposure = r.get('exposure', 0.0) + (-0.45 if view.startswith('Khronos') and 'view' not in r else 0.0)
     sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.quality = 92
 

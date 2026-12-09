@@ -62,7 +62,7 @@
   },
   "brows": {
     "melanin": 0.75,
-    "count": 1300
+    "count": 1100
   },
   "marks": [
     {
@@ -114,9 +114,9 @@
     "half_width_mm": 23,
     "half_height_mm": 8,
     "rgb": [
-      0.55,
-      0.25,
-      0.24
+      0.42,
+      0.16,
+      0.15
     ]
   },
   "sliders": {},

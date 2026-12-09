@@ -1,3 +1,9 @@
+1.9.0
+Back to the 1.6.1 look (Doc: "Bottom row of 1.6.1 is the closest so far. Roll back to there"). The face, skin, eyes, hair, light, outfit and render steps, and the starting face, are exactly as in 1.6.1. Each change from 1.6.2 to 1.8.3 stays in the history and can come back one at a time if it helps.
+- Kept: Describe knows dark, dirty and ash blonde (1.8.3), plus the test that catches sliders hidden inside comments.
+- Removed: dev/warp_fit.py (the measured face warp), which needs code that 1.6.1 doesn't have.
+- A model that was saved before keeps her own sliders. Reset her to the starting face to get the 1.6.1 face.
+
 1.8.3
 - Describe understands "dark blonde", "dirty blonde" and "ash blonde". Before, they all became plain light blonde. Dark blonde is deeper and ashier (melanin 0.36, ash 0.3), with brows to match.
 
