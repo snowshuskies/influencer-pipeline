@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: sudo apt-get install -y -qq libegl1 libgles2 >/dev/null  # face mapping for the mark lock
+      - run: sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq libegl1 libgles2 >/dev/null  # face mapping for the mark lock
       - run: pip install -r requirements.txt
       - run: python -m pipeline.run ${PERSONA:+--persona "$PERSONA"} generate
         env:
