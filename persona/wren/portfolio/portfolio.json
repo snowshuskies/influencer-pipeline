@@ -1,0 +1,594 @@
+{
+ "front": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 8,
+   "kept": 10,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, facing the camera straight on, neutral relaxed expression. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "three-quarter-left": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 116,
+   "kept": 8,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, head and body turned about 45 degrees to the left side of the picture, eyes looking where her nose points. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "three-quarter-right": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 21,
+   "kept": 3,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, head and body turned about 45 degrees to the right side of the picture, eyes looking where her nose points. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "profile-left": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 122,
+   "kept": 0,
+   "placed": 10,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, a true 90-degree side profile facing the left edge of the picture: only one eye visible, the ear nearest the camera visible with her hair tucked behind it, natural face proportions (not narrowed), camera at eye level, her head filling about a quarter of the frame width. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "profile-right": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, a true 90-degree side profile facing the right edge of the picture: only one eye visible, the ear nearest the camera visible with her hair tucked behind it, natural face proportions (not narrowed), camera at eye level, her head filling about a quarter of the frame width. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "back": {
+  "status": "review",
+  "score": 7,
+  "attempts": 2,
+  "problems": [
+   "cannot verify facial features or identity"
+  ],
+  "aspect": "4:5",
+  "marks": null,
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders seen from directly behind, showing the back of her hair and shoulders. Face not visible. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "over-shoulder": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Seen from behind and slightly to the side, she turns her head to look back over her shoulder at the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "chin-up": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 20,
+   "kept": 10,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, chin raised, looking slightly upward above the camera. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "chin-down": {
+  "status": "review",
+  "score": 7,
+  "attempts": 2,
+  "problems": [
+   "downcast gaze"
+  ],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 14,
+   "kept": 13,
+   "placed": 2,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, head tilted down, eyes looking down. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "high-angle": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 10,
+   "kept": 9,
+   "placed": 4,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders shot from a high camera angle looking down at her; she looks up into the lens. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "low-angle": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 28,
+   "kept": 10,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders shot from a low camera angle looking up at her; she looks down into the lens. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "body-front": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "9:16",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Full body head to toe, standing straight, arms relaxed, facing the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "body-three-quarter": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "9:16",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Full body head to toe, standing, turned about 45 degrees, face toward the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "body-side": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "9:16",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Full body head to toe, standing, exact side view facing the right edge of the picture. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "body-back": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "9:16",
+  "marks": null,
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Full body head to toe, standing, seen from directly behind. Face not visible. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "walking": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "9:16",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Full body, walking naturally toward the camera mid-stride, arms swinging, relaxed smile. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "sitting": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 3,
+   "kept": 4,
+   "placed": 11,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Sitting on a plain wooden stool, one foot on the rung, hands resting on her knee, facing the camera. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "smile": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 12,
+   "kept": 12,
+   "placed": 3,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, soft closed-mouth smile. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "laugh": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 22,
+   "kept": 8,
+   "placed": 7,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, genuine open-mouth laugh, eyes crinkled. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "talking": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 27,
+   "kept": 13,
+   "placed": 2,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, caught mid-sentence while talking to the camera, mouth partly open, eyebrows slightly raised. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "surprised": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 9,
+   "kept": 12,
+   "placed": 3,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, pleasantly surprised: eyebrows up, mouth slightly open. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "thinking": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 139,
+   "kept": 3,
+   "placed": 6,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, three-quarter view, thoughtful, looking off to the side, one finger touching her chin. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "eyes-closed": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 13,
+   "kept": 10,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, eyes gently closed, calm and relaxed. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "playful": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 14,
+   "kept": 8,
+   "placed": 7,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, playful half smile with one eyebrow slightly raised. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "serious": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 18,
+   "kept": 14,
+   "placed": 1,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, front view, calm confident look straight into the lens, no smile. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "hair-touch": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 12,
+   "kept": 7,
+   "placed": 8,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Waist up, front view, smiling, one hand brushing her hair behind her ear. Natural hand with five fingers. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "eyes": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "1:1",
+  "marks": {
+   "applied": true,
+   "removed": 0,
+   "kept": 5,
+   "placed": 0,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Extreme close-up of her eyes, nose and cheeks showing real skin texture, freckles and the mole. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 1:1. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "jawline": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "1:1",
+  "marks": {
+   "applied": true,
+   "removed": 210,
+   "kept": 0,
+   "placed": 10,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Close-up side view of her jawline, ear and neck, hair tucked behind the ear. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 1:1. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "hands": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "1:1",
+  "marks": {
+   "applied": true,
+   "removed": 17,
+   "kept": 12,
+   "placed": 3,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Close-up of her hands holding a plain white coffee cup at chest height, her smiling face visible above. Natural hands, five fingers each, short natural nails. Plain light grey studio background, soft even light. She wears the same simple outfit in every studio shot: a fitted plain olive-green crew-neck t-shirt, mid-blue straight-leg jeans and white sneakers, thin gold chain necklace, no other jewellery. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 1:1. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "golden-hour": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Outdoors on a pine-lined lakeshore trail at Lake Tahoe at golden hour, warm low sun from the side, wearing a white linen shirt and light jeans, smiling. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "overcast": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 13,
+   "kept": 3,
+   "placed": 11,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. At a granite overlook above Lake Tahoe on a soft overcast day, deep blue lake and pine forest far below, wearing a beige fleece jacket, hair moving slightly in the wind. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "window-light": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 58,
+   "kept": 5,
+   "placed": 6,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Inside a small mountain-town cafe sitting by the window, soft daylight from the window on one side of her face, wearing a cream knit sweater, holding a cup. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "night": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Evening on a small mountain-town main street with warm string lights and shop windows behind her, wearing a black slip dress and a denim jacket. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "morning-home": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 56,
+   "kept": 0,
+   "placed": 9,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Morning in a bright wooden cabin kitchen with pine trees outside the window, wearing an oversized grey t-shirt, hair a little messy, laughing while making coffee. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "beach": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "9:16",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. On a sunny Lake Tahoe beach with clear turquoise water and smooth boulders, full body, wearing a light blue cotton sundress and sandals, wind in her hair. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "tram": {
+  "status": "review",
+  "score": 7,
+  "attempts": 3,
+  "problems": [
+   "minor toe distortion"
+  ],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Sitting on the edge of a wooden boat dock over clear Lake Tahoe water, a red kayak tied beside her, wearing a striped top and denim shorts, looking at the camera. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "market": {
+  "status": "review",
+  "score": 7,
+  "attempts": 2,
+  "problems": [
+   "slightly garbled text on signs",
+   "minor awkwardness in hand anatomy"
+  ],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. At an outdoor farmers market in a mountain town, wearing a white tank top and a green skirt, choosing peaches, three-quarter view. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "dressed-up": {
+  "status": "review",
+  "score": 7,
+  "attempts": 3,
+  "problems": [
+   "minor toe distortion on right foot"
+  ],
+  "aspect": "9:16",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Full body, dressed up for a dinner: simple emerald satin midi dress and heeled sandals, on a lakeside restaurant deck at dusk. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 9:16. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "active": {
+  "status": "review",
+  "score": 7,
+  "attempts": 2,
+  "problems": [
+   "indistinct logo on shorts"
+  ],
+  "aspect": "4:5",
+  "marks": {
+   "applied": false,
+   "reason": "no face found"
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Hiking on a forest trail in the morning, wearing a black sports top, hiking shorts and trail shoes, ponytail, slightly out of breath and smiling. A few other people in the background going about their day (passers-by, locals, other customers), small in the frame, softly out of focus and not looking at the camera; none of them looks like her, and she is clearly the only subject. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. She is the only person in sharp focus. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "winter": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 16,
+   "kept": 8,
+   "placed": 7,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Snowy day in a mountain town, wearing a chunky oatmeal scarf and a camel coat, snow on the pines behind her, cheeks a little pink, breath barely visible. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "ponytail": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 73,
+   "kept": 9,
+   "placed": 5,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, plain light grey studio background, hair pulled back in a sleek high ponytail, three-quarter view. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ },
+ "bun": {
+  "status": "ok",
+  "score": 7,
+  "attempts": 1,
+  "problems": [],
+  "aspect": "4:5",
+  "marks": {
+   "applied": true,
+   "removed": 29,
+   "kept": 7,
+   "placed": 8,
+   "marks": 15
+  },
+  "prompt": "Create a photorealistic photo of the woman in reference image 1 (her approved face) and reference image 2 (her character board). It must be exactly the same person: same face shape, eyes, nose, lips, freckles, skin tone, hair colour and length (a 28-year-old woman with oval face, soft high cheekbones, straight slim nose, softly full lips, light freckles across the nose and cheeks, long straight light strawberry-blonde hair (golden blonde with a warm hint of red), side part, light blue eyes, fair skin with natural texture and light freckles, slim build, 170 cm, light freckles across the nose and cheeks, no moles, no piercings). Do not mirror her. She is clearly an adult. Head and shoulders, plain light grey studio background, hair in a loose messy bun with a few strands framing her face, front view. Framing: a tight head-and-shoulders portrait, cropped from just above the top of her head to just below her shoulders; her head fills about half of the picture height. No waist, arms or legs in frame. Style: natural candid lifestyle photography, true-to-life colours, subtle film grain, sharp focus, true-to-life colours. Aspect ratio 4:5. Only one person in the picture. Avoid: extra fingers, deformed hands, distorted face, text, watermark, logo, cartoon, 3d render, plastic skin, childlike features, piercings."
+ }
+}

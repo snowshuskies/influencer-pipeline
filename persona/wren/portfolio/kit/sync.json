@@ -1,0 +1,87 @@
+{
+ "name": "Wren",
+ "files": [
+  [
+   "persona/wren.yaml",
+   "Profile/wren.yaml"
+  ],
+  [
+   "persona/wren/portfolio/background.md",
+   "Profile/background.md"
+  ],
+  [
+   "persona/wren/plan.json",
+   "Profile/plan.json"
+  ],
+  [
+   "persona/wren/CREATION.md",
+   "Creation/CREATION.md"
+  ],
+  [
+   "persona/wren/creation-log.jsonl",
+   "Creation/creation-log.jsonl"
+  ],
+  [
+   "persona/wren/costs.jsonl",
+   "Creation/costs.jsonl"
+  ],
+  [
+   "persona/wren/board/board.jpg",
+   "Character board/board.jpg"
+  ],
+  [
+   "persona/wren/board/face.jpg",
+   "Character board/face.jpg"
+  ],
+  [
+   "persona/wren/board/mark-map.jpg",
+   "Character board/mark-map.jpg"
+  ],
+  [
+   "persona/wren/portfolio/contact-sheet.jpg",
+   "Portfolio/contact-sheet.jpg"
+  ],
+  [
+   "persona/wren/portfolio/portfolio.json",
+   "Portfolio/portfolio.json"
+  ],
+  [
+   "persona/wren/portfolio/kit/README.md",
+   "README.md"
+  ],
+  [
+   "persona/wren/portfolio/kit/COSTS.md",
+   "Creation/COSTS.md"
+  ],
+  [
+   "persona/wren/portfolio/kit/prompts.md",
+   "Creation/prompts.md"
+  ],
+  [
+   "persona/wren/portfolio/kit/settings.md",
+   "Creation/settings.md"
+  ]
+ ],
+ "folders": [
+  [
+   "persona/wren/board/candidates",
+   "Face options",
+   "*.jpg"
+  ],
+  [
+   "persona/wren/portfolio/pictures",
+   "Pictures",
+   "*.jpg"
+  ],
+  [
+   "persona/wren/content",
+   "Content",
+   "*"
+  ],
+  [
+   "persona/wren/portfolio/no-background",
+   "Pictures/No background",
+   "*.png"
+  ]
+ ]
+}
