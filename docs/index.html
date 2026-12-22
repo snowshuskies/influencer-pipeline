@@ -557,7 +557,8 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     const prob = Array.isArray(l.problems) ? l.problems : [];
     if (prob.length) return '<div class="banner bad"><b>The laptop needs a person.</b> ' + prob.map(esc).join(' ') + '</div>';
     if (mins > 30 * 60) return '<div class="banner warn"><b>The laptop last checked in ' + ago + '.</b> Reels for her posts are made there. Is it switched on, awake and online? If it is, double-click <b>Sign in for reels.bat</b> in C:\\Instahoor\\Tools\\ReelMaker.</div>';
-    return '<p class="muted" style="margin:0 0 12px">Laptop checked in ' + ago + (l.reels_waiting ? ' · making ' + l.reels_waiting + ' reel' + (l.reels_waiting > 1 ? 's' : '') : '') + '</p>';
+    const stock = Object.values(l.stock_ready || {}).reduce((a, b) => a + (+b || 0), 0);
+    return '<p class="muted" style="margin:0 0 12px">Laptop checked in ' + ago + (l.reels_waiting ? ' · making ' + l.reels_waiting + ' reel' + (l.reels_waiting > 1 ? 's' : '') : '') + (stock ? ' · <a href="#" data-go="review:stock">' + stock + ' ready-made reel' + (stock > 1 ? 's' : '') + '</a>' : '') + '</p>';
   }
   async function todayView() {
     $title.textContent = cur() === 'all' ? 'Today' : mname(cur()); $sub.innerHTML = '';
@@ -699,10 +700,60 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
   function reviewView() {
     const sub = state.rsub || 'review';
     $title.textContent = 'Review' + (cur() !== 'all' ? ' · ' + mname(cur()) : '');
-    subTabs([['review', 'To review'], ['approved', 'Approved'], ['failed', 'Failed'], ['making', 'Being made'], ['posted', 'Posted']], sub, 'rsub');
+    subTabs([['review', 'To review'], ['stock', 'Ready-made'], ['approved', 'Approved'], ['failed', 'Failed'], ['making', 'Being made'], ['posted', 'Posted']], sub, 'rsub');
+    if (sub === 'stock') return stockView();
     const empty = { review: 'Nothing to review. New posts show up after the daily image run.', approved: 'No approved posts waiting.', failed: 'No failed posts.', making: 'Nothing being made right now.', posted: 'Nothing posted yet.' }[sub];
     listInto(sub, QUERIES[sub], empty);
   }
+  // ---------- Ready-made reels ----------
+  // The laptop makes reels from her portfolio photos (also with no internet) and uploads them to
+  // media/<model>/stock/index.json. Put one on a planned reel post: that post then needs no new AI images ($0).
+  // Hidden ones are listed in media/<model>/stock/hidden.json; used ones are posts with video.stock.
+  let stockRows = {};
+  const stockFile = (id, f) => '/storage/v1/object/authenticated/media/' + encodeURIComponent(id) + '/stock/' + f + '?t=' + Date.now();
+  async function stockView() {
+    loading();
+    const list = cur() === 'all' ? MODELS : MODELS.filter(m => m.id === cur());
+    try {
+      const per = await Promise.all(list.map(async m => {
+        const q = 'persona=eq.' + encodeURIComponent(m.id);
+        const [idx, hid, used, planned] = await Promise.all([
+          api(stockFile(m.id, 'index.json')).catch(() => []), api(stockFile(m.id, 'hidden.json')).catch(() => []),
+          api('/rest/v1/posts?select=video&' + q + '&video->>stock=not.is.null'),
+          api('/rest/v1/posts?select=id,title,scheduled_at,video&' + q + '&format=eq.reel&status=eq.planned&scheduled_at=gte.' + new Date().toISOString() + '&order=scheduled_at&limit=20')]);
+        const gone = new Set((hid || []).concat(used.map(p => (p.video || {}).stock)));
+        const posts = planned.filter(p => ((p.video || {}).engine || 'local') === 'local');
+        return (idx || []).filter(r => !gone.has(r.key)).map(r => Object.assign({ persona: m.id, posts, hidden: hid || [] }, r));
+      }));
+      const all = [].concat(...per);
+      stockRows = {}; all.forEach(r => stockRows[r.persona + '/' + r.key] = r);
+      if (!all.length) { $app.innerHTML = '<p class="empty">No ready-made reels yet. The laptop makes a few from her portfolio photos each run (also without internet) and they show up here once it is online.</p>'; return; }
+      $app.innerHTML = '<p class="muted" style="margin:0 0 12px">Made on the laptop from her portfolio photos, for free. Put the best ones on her planned reel posts: those posts then need no new AI images. Her caption for that post stays, so check it fits when it comes up in <b>To review</b>.</p>' +
+        all.map(r => '<div class="card" data-stock="' + esc(r.persona + '/' + r.key) + '"><div class="media one"><video src="' + esc(r.url) + '" controls playsinline preload="metadata"></video></div>' +
+          '<div class="meta">' + (cur() === 'all' ? '<span class="chip">' + esc(mname(r.persona)) + '</span>' : '') + (r.mood ? '<span class="chip">' + esc(r.mood) + '</span>' : '') + '<span class="chip">' + esc((r.photos || []).join(' + ')) + '</span></div>' +
+          (r.posts.length ? '<label>Put it on this planned reel post</label><select data-post>' + r.posts.map(p => '<option value="' + esc(p.id) + '">' + esc(when(p.scheduled_at) + ' · ' + (p.title || 'reel')) + '</option>').join('') + '</select><button class="primary block" data-s="use">Use for this post</button>'
+            : '<p class="muted">No planned reel posts are waiting for images right now. Keep it for later, or download it to post by hand.</p>') +
+          '<div class="row"><a class="btn" href="' + esc(r.url) + '" download target="_blank" rel="noopener">Download</a><button class="danger" data-s="hide">Hide</button></div></div>').join('');
+    } catch (e) { fail(e); }
+  }
+  async function stockAct(a, card) {
+    const r = stockRows[card.dataset.stock]; if (!r) return;
+    if (a === 'use') {
+      const pid = card.querySelector('[data-post]').value, p = r.posts.find(x => x.id === pid); if (!p) return;
+      const v = Object.assign({}, p.video || {}, { engine: 'local', made_on: 'stock', stock: r.key, variants: [r.url], chosen: r.url, made_at: r.made_at });
+      try {
+        await api('/rest/v1/posts?id=eq.' + pid + '&status=eq.planned', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ media_urls: [r.url], video: v, status: 'ready', error: null }) });
+        toast('Done. The post is in To review now'); render();
+      } catch (e) { toast('Not saved: ' + errText(e).slice(0, 100)); }
+    }
+    if (a === 'hide' && confirm('Hide this ready-made reel? The laptop makes a new one in its place.')) {
+      try {
+        await api('/storage/v1/object/media/' + encodeURIComponent(r.persona) + '/stock/hidden.json', { method: 'POST', headers: { 'x-upsert': 'true', 'cache-control': 'no-cache' }, body: JSON.stringify(r.hidden.concat([r.key])) });
+        toast('Hidden'); render();
+      } catch (e) { toast('Not saved: ' + errText(e).slice(0, 100)); }
+    }
+  }
+  $app.addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b && b.closest('[data-stock]')) stockAct(b.dataset.s, b.closest('[data-stock]')); });
   function tiktokView() {
     $title.textContent = 'TikTok' + (cur() !== 'all' ? ' · ' + mname(cur()) : ''); $sub.innerHTML = '';
     listInto('tiktok', 'status=in.(approved,publishing,published)&tiktok_done=is.false&platforms=cs.{tiktok}&order=scheduled_at', 'Nothing to post on TikTok right now.');
@@ -721,7 +772,7 @@ svg.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
     if (a === 'plat' && !owner()) return toast('The owner picks where it posts');
     if (a === 'plat') { const p = cache[id], on = (p.platforms || []).slice(), i = on.indexOf(arg); if (i > -1) on.splice(i, 1); else on.push(arg); if (!on.length) return toast('Keep at least one'); p.platforms = on; patch(id, { platforms: on, caption: cap }, (i > -1 ? 'Not on ' : 'Also on ') + (arg === 'tiktok' ? 'TikTok' : 'Instagram')); }
     if (a === 'reject' && confirm('Reject this post? It will not be posted.')) patch(id, { status: 'rejected' }, 'Rejected');
-    if (a === 'redo') patch(id, { status: 'planned', media_urls: [], qa: null, attempts: 0 }, 'New images come in the next image run');
+    if (a === 'redo') { const v = cache[id] && cache[id].video, f = { status: 'planned', media_urls: [], qa: null, attempts: 0 }; if (v && v.stock) { f.video = Object.assign({}, v); ['stock', 'made_on', 'variants', 'chosen', 'made_at'].forEach(k => delete f.video[k]); } patch(id, f, 'New images come in the next image run'); }
     if (a === 'savecap') patch(id, { caption: cap }, 'Saved');
     if (a === 'pick' || a === 'remake') {
       const p = cache[id], stills = (p.media_urls || []).filter(u => !/\.mp4(\?|$)/.test(u)), v = Object.assign({}, p.video || {});

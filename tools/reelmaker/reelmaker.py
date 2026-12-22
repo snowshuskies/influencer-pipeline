@@ -11,6 +11,9 @@ Run through the .bat files, not by hand. Commands (after Blender's "--"):
   make  [--model mara] [--title "text"] [--out file.mp4] photo1.jpg photo2.jpg ...
   queue    make the reels the pipeline is waiting for, upload them and attach them to their posts
   inbox    make a reel for every folder in C:\\Instahoor\\Reels\\Inbox
+  stock    make ready-made reels from the portfolio photos on this laptop (works with no internet) and
+           upload them to the Model Hub when it is reachable
+  auto     queue, then inbox, then stock (what the laptop helper runs twice a day)
   probe    check which render engine works on this computer (setup runs it once)
 """
 import datetime as dt
@@ -56,6 +59,8 @@ DEFAULTS = {
     "ai_label": "AI-generated",
     "music_volume": 0.8,
     "variants": 3,                  # versions made of each reel; you pick the best one in the Model Hub
+    "stock_reels": 8,               # ready-made reels kept waiting per model (made from her portfolio, also offline). 0 = off
+    "stock_per_run": 3,             # at most this many new ready-made reels per run, so a run stays short
     "supabase_url": "https://kzvkqrstxahhdygsxssn.supabase.co",
     "supabase_key": "sb_publishable_ybg370Q3v-6VJCBVOqnT7w_GiuT_iBJ",  # public browser key; the login decides access
 }
@@ -669,9 +674,13 @@ class Supabase:
         self._req("PATCH", f"/rest/v1/posts?id=eq.{post['id']}", fields, headers={"Prefer": "return=minimal"})
 
 
+CHECKIN = {}
+
+
 def checkin(sb, **info):
     """Tell the hub this laptop is alive: a tiny JSON file the hub's Today page reads. Never fails a run."""
     tools = ROOT / "Tools"
+    CHECKIN.update(info)
     body = {"checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
     try:
         st = json.loads((tools / "sync-state.json").read_text(encoding="utf-8-sig"))
@@ -685,7 +694,7 @@ def checkin(sb, **info):
             encoding="utf-8", errors="replace").splitlines() if x.strip()] if (tools / "problems.txt").exists() else []
     except OSError:
         pass
-    body.update(info)
+    body.update(CHECKIN)
     try:
         sb._req("POST", "/storage/v1/object/media/_system/laptop.json", raw=json.dumps(body).encode(),
                 headers={"Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-cache"})
@@ -768,6 +777,196 @@ def run_inbox(cfg):
     return made
 
 
+# ---------------------------------------------------------------- ready-made reels from her portfolio (no internet needed)
+# The laptop keeps a few reels made from the portfolio photos already on it (C:\Instahoor\Portfolios\<Model>\Pictures),
+# so there is always a stock of reels, also while the internet is down. They wait in
+# C:\Instahoor\Portfolios\<Model>\Reels\Stock (list: stock.json) and go up to the Model Hub
+# (media/<model>/stock/) as soon as it is reachable. In the hub (Review > Ready-made) you watch them and
+# put the best one on one of her planned reel posts: that post then needs no new AI images, so it costs $0.
+
+# Every model's portfolio has the same lifestyle shots; their mood picks the music and which photos go together.
+PHOTO_MOODS = {"golden-hour": "golden", "beach": "golden", "overcast": "golden", "window-light": "cozy",
+               "morning-home": "cozy", "winter": "cozy", "night": "night", "dressed-up": "night",
+               "tram": "upbeat", "market": "upbeat", "active": "upbeat"}
+
+
+def photo_mood(path, scene):
+    return PHOTO_MOODS.get(Path(path).stem) or reel_mood(scene)
+
+
+def stock_models():
+    """Model folders that have portfolio photos and their portfolio.json (it says which photos are studio shots)."""
+    base = ROOT / "Portfolios"
+    if not base.exists():
+        return []
+    return [d for d in sorted(base.iterdir())
+            if d.is_dir() and (d / "Pictures").exists() and (d / "Portfolio" / "portfolio.json").exists()]
+
+
+def portfolio_scenes(mdir, cfg):
+    """{photo: what it shows} for her approved lifestyle photos. Studio shots on grey are left out."""
+    try:
+        meta = json.loads((mdir / "Portfolio" / "portfolio.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    ok = ("ok", "review") if cfg.get("stock_use_review_photos") else ("ok",)
+    out = {}
+    for f in sorted((mdir / "Pictures").glob("*.jpg")):
+        m = meta.get(f.stem)
+        prompt = (m or {}).get("prompt") or ""
+        if not m or m.get("status") not in ok or "studio" in prompt.lower():
+            continue
+        scene = re.search(r"clearly an adult\.(.*?)(Style:|$)", prompt, re.S)
+        out[f] = (f.stem.replace("-", " ") + ". " + (scene.group(1) if scene else "")).strip()
+    return out
+
+
+def stock_list(mdir):
+    f = mdir / "Reels" / "Stock" / "stock.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"reels": []}
+
+
+def stock_save(mdir, man):
+    f = mdir / "Reels" / "Stock" / "stock.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(man, indent=2), encoding="utf-8")
+    os.replace(tmp, f)
+
+
+def stock_waiting(mdir, man):
+    """Ready-made reels nobody has used or hidden yet (these count toward the stock)."""
+    return [r for r in man["reels"] if not r.get("used_by") and not r.get("hidden")
+            and (mdir / "Reels" / "Stock" / r["file"]).exists()]
+
+
+def stock_pick(scenes, man):
+    """Next photos: mostly 3 photos of the same mood, sometimes one photo on its own; never a set made before;
+    photos used least so far come first."""
+    from itertools import combinations
+    by_stem = {f.stem: f for f in scenes}
+    mood = {f.stem: photo_mood(f, t) for f, t in scenes.items()}
+    done = {frozenset(r["photos"]) for r in man["reels"]}
+    used = {}
+    for r in man["reels"]:
+        for s in r["photos"]:
+            used[s] = used.get(s, 0) + 1
+    trios = sum(len(r["photos"]) > 1 for r in man["reels"])
+    singles = len(man["reels"]) - trios
+    def options(k):
+        return [c for c in combinations(sorted(by_stem), k) if frozenset(c) not in done]
+    kinds = [3, 1] if len(by_stem) >= 3 and trios < 2 * singles + 2 else [1, 3]
+    for k in kinds:
+        opts = options(k) if (k == 1 or len(by_stem) >= 3) else []
+        if opts:
+            def score(c):  # least-used photos, and photos of one mood (fewer moods mixed is better)
+                return sum(used.get(s, 0) for s in c) + 1.5 * (len({mood[s] for s in c}) - 1) + random.random()
+            c = list(min(opts, key=score))
+            random.shuffle(c)
+            return [by_stem[s] for s in c]
+    return None
+
+
+def make_stock(cfg):
+    """Fill each model's stock of ready-made reels, a few per run. Needs no internet."""
+    target, budget = int(cfg.get("stock_reels", 8)), int(cfg.get("stock_per_run", 3))
+    if target <= 0 or budget <= 0:
+        return 0
+    models = []
+    for mdir in stock_models():
+        scenes = portfolio_scenes(mdir, cfg)
+        if scenes:
+            models.append([mdir, scenes, stock_list(mdir)])
+    made = 0
+    while made < budget and models:
+        for item in list(models):
+            mdir, scenes, man = item
+            pick = stock_pick(scenes, man) if len(stock_waiting(mdir, man)) < target else None
+            if not pick:
+                models.remove(item)
+                continue
+            model = mdir.name.lower()
+            stems = [p.stem for p in pick]
+            name = f"{dt.datetime.now():%Y-%m-%d %H%M} {' + '.join(stems)}"
+            out = mdir / "Reels" / "Stock" / f"{name}.mp4"
+            moods = [photo_mood(p, scenes[p]) for p in pick]
+            mood = max(set(moods), key=moods.count)
+            try:
+                make_reel(pick, out, model=model, title="", cfg=cfg, mood_text=mood)
+            except Exception as e:  # noqa: BLE001  (one bad photo must not stop the run)
+                log(f"Could not make a ready-made reel for {mdir.name} ({' + '.join(stems)}): {e}")
+                traceback.print_exc()
+                models.remove(item)
+                continue
+            man["reels"].append({"name": name, "file": out.name, "photos": stems,
+                                 "mood": mood,
+                                 "made_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                                 "url": None, "used_by": None, "hidden": False})
+            stock_save(mdir, man)
+            made += 1
+            log(f"Ready-made reel for {mdir.name}: {out.name} ({len(stock_waiting(mdir, man))} waiting)")
+            if made >= budget:
+                break
+    return made
+
+
+def stock_key(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def sync_stock(cfg, sb=None):
+    """Upload ready-made reels to the Model Hub and learn which ones were used or hidden there.
+    Quietly does nothing while the internet (or the hub) is not reachable: they go up next time."""
+    models = [d for d in stock_models() if stock_list(d)["reels"]]
+    if not models:
+        return
+    if sb is None or not sb.token:
+        sb = Supabase(cfg)
+        try:
+            sb.login()
+        except (urllib.error.URLError, OSError):
+            log("Ready-made reels stay on the laptop for now (no internet); they go up to the hub next time.")
+            return
+    counts = {}
+    for mdir in models:
+        model, man = mdir.name.lower(), stock_list(mdir)
+        try:
+            posts = sb._req("GET", f"/rest/v1/posts?select=id,video&persona=eq.{model}&video->>stock=not.is.null") or []
+            used = {(p.get("video") or {}).get("stock"): p["id"] for p in posts}
+            try:
+                hidden = set(sb._req("GET", f"/storage/v1/object/authenticated/media/{model}/stock/hidden.json?t={time.time():.0f}") or [])
+            except urllib.error.HTTPError as e:
+                if e.code not in (400, 404):
+                    raise
+                hidden = set()
+            for r in man["reels"]:
+                key = stock_key(r["name"])
+                r["used_by"] = used.get(key) or r.get("used_by")
+                r["hidden"] = key in hidden or bool(r.get("hidden"))
+            stock_save(mdir, man)
+            up = 0
+            for r in stock_waiting(mdir, man):
+                if r.get("url"):
+                    continue
+                r["url"] = sb.upload(f"{model}/stock/{stock_key(r['name'])}.mp4", mdir / "Reels" / "Stock" / r["file"])
+                stock_save(mdir, man)
+                up += 1
+            index = [{"key": stock_key(r["name"]), "url": r["url"], "photos": r["photos"], "mood": r.get("mood"),
+                      "made_at": r.get("made_at")} for r in stock_waiting(mdir, man) if r.get("url")]
+            sb._req("POST", f"/storage/v1/object/media/{model}/stock/index.json", raw=json.dumps(index).encode(),
+                    headers={"Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-cache"})
+            counts[model] = len(index)
+            if up:
+                log(f"Uploaded {up} ready-made reel(s) for {mdir.name} to the hub ({len(index)} waiting there).")
+        except (urllib.error.URLError, OSError) as e:
+            log(f"Could not upload ready-made reels for {mdir.name} right now ({e}); trying again next time.")
+    if counts:
+        checkin(sb, stock_ready=counts)
+
+
 def probe():
     """Render one tiny frame with Eevee; setup only saves 'eevee' if this process survives."""
     _clear()
@@ -785,7 +984,7 @@ def probe():
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(prog="reelmaker")
-    ap.add_argument("command", choices=["make", "queue", "inbox", "probe", "auto"])
+    ap.add_argument("command", choices=["make", "queue", "inbox", "stock", "probe", "auto"])
     ap.add_argument("photos", nargs="*")
     ap.add_argument("--model", default="mara")
     ap.add_argument("--title", default="")
@@ -804,11 +1003,21 @@ def main(argv):
                            f"{dt.date.today()} {slug(a.title or photos[0].stem)}.mp4")
         make_reel(photos, out, model=a.model, title=a.title, music=a.music, cfg=cfg, preview=a.preview)
         return
-    n = 0
+    n, signed_out = 0, False
     if a.command in ("queue", "auto"):
-        n += run_queue(cfg)
+        try:
+            n += run_queue(cfg)
+        except RuntimeError as e:  # not signed in: still make the reels that need no hub
+            if a.command != "auto":
+                raise
+            log(f"Stopped: {e}")
+            signed_out = True
     if a.command in ("inbox", "auto"):
         n += run_inbox(cfg)
+    if a.command in ("stock", "auto"):
+        n += make_stock(cfg)
+        if not signed_out:
+            sync_stock(cfg)
     if n or a.command != "auto":
         log(f"Done: {n} reel(s) made.")
 

@@ -32,6 +32,16 @@ EVERY DAY: nothing to do
   Want it now? Double-click "Make reels.bat".
   Just checking speed and quality? Double-click "Test reel.bat" (3 of Mara's photos, nothing uploaded).
 
+READY-MADE REELS (also with no internet)
+  Every run also makes a few reels from her portfolio photos that are already on this laptop
+  (C:\Instahoor\Portfolios\<Model>\Pictures, her outdoor and lifestyle shots, not the grey studio ones),
+  until 8 per model are waiting. This works offline: the laptop helper runs at 9 AM and 9 PM even with no
+  internet, and "Make reels.bat" does it any time. They are kept in C:\Instahoor\Portfolios\<Model>\Reels\Stock.
+  When the internet is back, they go up to the Model Hub by themselves: Review > Ready-made. There you
+  put the best one on one of her planned reel posts (that post then needs no new AI images, so it costs $0),
+  or download it, or hide it (the laptop then makes a new one).
+  Change how many: "stock_reels" in settings.json (0 = off); "stock_per_run" (default 3) per run.
+
 MAKE A REEL FROM ANY PHOTOS
   Select 1 to 8 photos in File Explorer and drag them onto "Make reels.bat". Type the opening text
   (or press Enter), and the model name (or Enter for mara). The reel appears in C:\Instahoor\Reels\Done.

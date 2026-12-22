@@ -87,7 +87,7 @@ if (Test-Path $helper) {
 } else {
   $action  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Here\make-reels.ps1`" -Quiet"
   $trigger = @((New-ScheduledTaskTrigger -Daily -At 9:15am), (New-ScheduledTaskTrigger -Daily -At 9:15pm))
-  $opts    = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+  $opts    = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
   Register-ScheduledTask -TaskName 'Instahoor reels' -Action $action -Trigger $trigger -Settings $opts -Force | Out-Null
   Write-Host '  ok: reels are made at 9:15 AM and 9:15 PM (and when the laptop wakes up if it was off)'
 }
