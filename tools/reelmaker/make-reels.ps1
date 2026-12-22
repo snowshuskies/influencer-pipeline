@@ -1,4 +1,5 @@
-# Makes reels. No photos given: makes the reels her posts are waiting for, then everything in C:\Instahoor\Reels\Inbox.
+# Makes reels. No photos given: makes the reels her posts are waiting for, then everything in C:\Instahoor\Reels\Inbox,
+# then tops up the ready-made reels from her portfolio photos (works with no internet).
 # Photos given (dragged onto "Make reels.bat"): makes one reel from them into C:\Instahoor\Reels\Done.
 param([switch]$Quiet, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Photos)
 . (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'common.ps1')
