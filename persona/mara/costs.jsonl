@@ -541,3 +541,6 @@
 {"at": "2026-12-26T16:51:59+00:00", "stage": "daily content", "kind": "face check", "usd": 0.00159, "model": "gemini-3.8-flash", "tokens_in": 2358, "tokens_out": 354}
 {"at": "2026-12-27T17:16:45+00:00", "stage": "daily content", "kind": "image", "usd": 0.101, "size": "2K"}
 {"at": "2026-12-27T17:16:55+00:00", "stage": "daily content", "kind": "face check", "usd": 0.00172, "model": "gemini-3.8-flash", "tokens_in": 2368, "tokens_out": 405}
+{"at": "2026-12-28T10:22:17+00:00", "stage": "other", "kind": "video", "usd": 0.60816, "seconds": 6, "model": "gemini-omni-1.1-flash", "resolution": "720p", "output_tokens": 34752}
+{"at": "2026-12-28T10:33:41+00:00", "stage": "other", "kind": "video", "usd": 0.60816, "seconds": 6, "model": "gemini-omni-1.1-flash", "resolution": "720p", "output_tokens": 34752}
+{"at": "2026-12-28T11:37:36+00:00", "stage": "other", "kind": "video", "usd": 1.21632, "seconds": 12, "model": "gemini-omni-1.1-flash", "resolution": "720p", "output_tokens": 69504}

@@ -1,7 +1,7 @@
 """The daily jobs: seed, plan, generate, publish, stats."""
 import json, datetime as dt
 from zoneinfo import ZoneInfo
-from . import gemini, llm, persona, store, instagram, tiktok, board, costs
+from . import gemini, llm, persona, store, instagram, tiktok, board, costs, schedule, http
 from .config import MAX_ATTEMPTS, ROOT, get
 
 REEL_LOOKAHEAD_HOURS = int(get("REEL_LOOKAHEAD_HOURS", "168"))  # photo reels: 7 days ahead
@@ -69,18 +69,26 @@ def plan(days=7):
     latest = store.select("posts", _mine() + "select=day,scheduled_at&order=scheduled_at.desc&limit=1")
     if latest and dt.datetime.fromisoformat(latest[0]["scheduled_at"]) > now() + dt.timedelta(days=10):
         return "more than 10 days already planned; skipping"
-    start = (dt.datetime.fromisoformat(latest[0]["scheduled_at"]).date() + dt.timedelta(days=1)) if latest \
-        else now().date() + dt.timedelta(days=1)
+    tz = ZoneInfo(p["schedule"]["timezone"])  # her own calendar day, not the UTC one
+    start = (schedule.parse(latest[0]["scheduled_at"]).astimezone(tz).date() + dt.timedelta(days=1)) if latest \
+        else now().astimezone(tz).date() + dt.timedelta(days=1)
     first_day = (latest[0]["day"] or 0) + 1 if latest else 1
     recent = store.select("posts", _mine() + "select=title,format,caption,post_stats(reach,likes,saves,shares,views)"
                                    "&status=eq.published&order=scheduled_at.desc&limit=28")
+    # Say which weekday and date each day number is, so a "sunday ..." caption lands on a Sunday
+    # and outfits suit the season (the planner used to guess, and every weekday came out one day off).
+    calendar = ", ".join(f"day {first_day + i} = {start + dt.timedelta(days=i):%A %B %-d}" for i in range(days))
     user = (f"Persona:\n{json.dumps(p, ensure_ascii=False)}\n\nLast posts with stats:\n{json.dumps(recent)}\n\n"
-            f"Plan days {first_day} to {first_day + days - 1}. Return a JSON array of objects: "
+            f"Plan days {first_day} to {first_day + days - 1} ({calendar}). If a caption names a weekday, "
+            "it must be that day's weekday. Dress for the season and weather in her city on those dates. "
+            "Return a JSON array of objects: "
             '{"day": int, "format": "photo"|"carousel"|"reel", "title": str, "caption": str, '
             '"hashtags": [3-6 strings], "shots": [{"scene": str, "aspect": "4:5"|"9:16"}] (1 for photo, 3-5 for carousel, '
             '3 stills for a local reel, 1 start frame for a veo reel), "video": {"engine": "local"} or '
             '{"engine": "veo", "prompt": str, "seconds": 8} only for reels}. '
             "Scenes describe outfit, location, pose, expression, light and framing, never her face.")
+    if not gemini.video_on():
+        user += ' Paid video is switched off this week: every reel is {"engine": "local"}, none is "veo".'
     items = llm.ask_json(PLAN_SYSTEM, user)
     base = start - dt.timedelta(days=first_day - 1)  # so day N lands on the right date
     return store.insert("posts", rows_from_calendar(items, base, p))
@@ -129,6 +137,12 @@ def generate(hours_ahead=48, limit=10):
     for r in store.select("posts", _mine() + f"status=eq.planned&format=eq.reel&scheduled_at=lte.{reel_until}&order=scheduled_at"):
         if r["id"] not in seen and reel_engine(r) == "local" and len(todo) < limit:
             todo.append(r)
+    if not gemini.video_on():  # paid video is off: don't pay for a start frame that can't become a reel
+        for post in [x for x in todo if x["format"] == "reel" and reel_engine(x) == "veo"]:
+            todo.remove(post)
+            if not post.get("error"):
+                store.update("posts", {"id": post["id"]}, {"error": "paid video reels are off (no working video "
+                             "model yet): reject it, or use a ready-made reel for it"})
     done = []
     for post in todo:
         store.update("posts", {"id": post["id"]}, {"status": "generating", "attempts": post["attempts"] + 1})
@@ -162,7 +176,8 @@ def publish():
     # The shared "paused" setting pauses every model; each model can also be paused alone.
     if store.setting("paused", False) or (store.model_row(persona.current()) or {}).get("paused"):
         return "paused"
-    t = now().isoformat()
+    t_now = now()
+    t = t_now.isoformat()
     due = store.select("posts", _mine() + f"status=eq.approved&scheduled_at=lte.{t}&order=scheduled_at")
     if _cfg("autopilot", False):
         # Autopilot never auto-approves sponsored posts or anything the checker flagged.
@@ -174,48 +189,117 @@ def publish():
     # manual: you post it from the TikTok tab; drafts/direct: sent by the API once her TikTok is connected
     tt = tiktok.mode() if tiktok.connected() else "manual"
     results = []
-    for post in due:
-        want_ig = "instagram" in post["platforms"] and not post.get("ig_media_id")
-        want_tt = ("tiktok" in post["platforms"] and tt != "manual" and not post.get("tiktok_done")
-                   and not post.get("tt_publish_id"))
-        if not want_ig and not want_tt:
-            if "instagram" in post["platforms"] or tt != "manual":
-                store.update("posts", {"id": post["id"]}, {"status": "published"})
-            continue  # TikTok by hand only: it waits in the TikTok tab
-        if post["format"] == "reel" and not has_video(post):
-            store.update("posts", {"id": post["id"]}, {"error": "waiting for the laptop reel (run Make reels.bat)"})
+    # Never post in a burst (Instagram flags that): see pipeline/schedule.py.
+    p = persona.load()
+    tz = ZoneInfo(p["schedule"]["timezone"])
+    everything = store.select("posts", _mine() + "select=id,status,format,caption,scheduled_at")
+    sent = [schedule.parse(x["scheduled_at"]) for x in everything if x["status"] in ("publishing", "published")]
+    moved, posted_now = [], 0
+    for post in sorted(due, key=lambda x: str(x["scheduled_at"])):
+        late = t_now - schedule.parse(post["scheduled_at"])
+        recent = [s for s in sent if t_now - s < dt.timedelta(hours=24)]
+        too_soon = any(abs(t_now - s) < dt.timedelta(hours=schedule.MIN_GAP_HOURS) for s in sent)
+        if late > dt.timedelta(hours=schedule.GRACE_HOURS) or posted_now >= schedule.PER_RUN or too_soon or \
+                len(recent) >= schedule.MAX_PER_DAY:
+            taken = [x for x in schedule.taken_slots(everything, skip_id=post["id"])
+                     if x[0] > t_now - dt.timedelta(days=1)]
+            when = schedule.next_slot(p, post, taken, t_now)
+            note = ("missed its time" if late > dt.timedelta(hours=schedule.GRACE_HOURS)
+                    else "too close to another post")
+            store.update("posts", {"id": post["id"]}, {"scheduled_at": when.isoformat(), "error":
+                         f"Moved to {when.astimezone(tz):%a %b %-d, %-I:%M %p} ({note}; no posting in bursts)"})
+            for x in everything:
+                if x["id"] == post["id"]:
+                    x["scheduled_at"] = when.isoformat()
+            moved.append(post["id"])
             continue
-        store.update("posts", {"id": post["id"]}, {"status": "publishing"})
-        fields, errors = {}, []
-        if want_ig:
-            try:
-                media_id, link = instagram.publish(post)
-                fields.update({"ig_media_id": media_id, "ig_permalink": link})
-                results.append(link)
-            except Exception as e:
-                errors.append(f"Instagram: {e}")
-        if want_tt:
-            try:
-                pub_id, st, tt_post = tiktok.publish(post, tt)
-                fields.update({"tt_publish_id": pub_id, "tt_status": st, "tt_post_id": tt_post,
-                               "tiktok_done": st == "posted"})
-                results.append(f"tiktok:{st}")
-            except (Exception, SystemExit) as e:
-                fields["tt_status"] = "failed"
-                errors.append(f"TikTok: {e}")
-        fields.update({"status": "failed" if errors else "published",
-                       "error": " | ".join(errors)[:1000] if errors else None})
-        store.update("posts", {"id": post["id"]}, fields)
-    # TikTok sends still in progress, and drafts waiting in her inbox: did they go up?
-    if tt != "manual":
-        for post in store.select("posts", _mine() + "tt_status=in.(sending,in_drafts)&tiktok_done=is.false"):
-            try:
-                ch = tiktok.check(post)
-                if ch:
-                    store.update("posts", {"id": post["id"]}, ch)
-            except Exception as e:
-                print("TikTok check skipped:", e)
+        if _send(post, tt, results, t_now):
+            posted_now += 1
+            sent.append(t_now)
+    if moved:
+        print(f"moved {len(moved)} post(s) to later slots instead of posting them late or in a burst")
+    _check_tiktok(tt)
     return results
+
+
+def _send(post, tt, results, t_now):
+    """Post one approved post. Returns True if it went out (or was tried) on a platform."""
+    want_ig = "instagram" in post["platforms"] and not post.get("ig_media_id")
+    want_tt = ("tiktok" in post["platforms"] and tt != "manual" and not post.get("tiktok_done")
+               and not post.get("tt_publish_id"))
+    if not want_ig and not want_tt:
+        if "instagram" in post["platforms"] or tt != "manual":
+            store.update("posts", {"id": post["id"]}, {"status": "published"})
+        return False  # TikTok by hand only: it waits in the TikTok tab
+    if post["format"] == "reel" and not has_video(post):
+        store.update("posts", {"id": post["id"]}, {"error": "waiting for the laptop reel (run Make reels.bat)"})
+        return False
+    # scheduled_at becomes the real posting time, so the gap to the next post is measured exactly
+    store.update("posts", {"id": post["id"]}, {"status": "publishing", "scheduled_at": t_now.isoformat()})
+    fields, errors = {}, []
+    if want_ig:
+        try:
+            media_id, link = instagram.publish(post)
+            fields.update({"ig_media_id": media_id, "ig_permalink": link})
+            results.append(link)
+        except Exception as e:
+            errors.append(f"Instagram: {e}")
+    if want_tt:
+        try:
+            pub_id, st, tt_post = tiktok.publish(post, tt)
+            fields.update({"tt_publish_id": pub_id, "tt_status": st, "tt_post_id": tt_post,
+                           "tiktok_done": st == "posted"})
+            results.append(f"tiktok:{st}")
+        except (Exception, SystemExit) as e:
+            fields["tt_status"] = "failed"
+            errors.append(f"TikTok: {e}")
+    fields.update({"status": "failed" if errors else "published",
+                   "error": " | ".join(errors)[:1000] if errors else None})
+    store.update("posts", {"id": post["id"]}, fields)
+    return True
+
+
+def _check_tiktok(tt):
+    """TikTok sends still in progress, and drafts waiting in her inbox: did they go up?"""
+    if tt == "manual":
+        return
+    for post in store.select("posts", _mine() + "tt_status=in.(sending,in_drafts)&tiktok_done=is.false"):
+        try:
+            ch = tiktok.check(post)
+            if ch:
+                store.update("posts", {"id": post["id"]}, ch)
+        except Exception as e:
+            print("TikTok check skipped:", e)
+
+
+def video_test(post_id, prompt, seconds=6):
+    """One paid test clip from a post's first approved still. Saves out/video-test.mp4 and uploads it
+    to media/<model>/video-test/<post id>.mp4. Nothing is posted and the post isn't changed."""
+    if not gemini.video_on():
+        raise SystemExit("Set VIDEO_MODEL first (e.g. gemini-omni-1.1-flash).")
+    post = store.select("posts", _mine() + f"id=eq.{post_id}")[0]
+    still = next(u for u in post["media_urls"] if u.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png")))
+    frame = gemini.to_jpeg(http.ok(http.request("GET", still)).content)
+    vid = gemini.video(prompt, frame, seconds, "9:16")
+    out = ROOT / "out"; out.mkdir(exist_ok=True)
+    (out / "video-test.mp4").write_bytes(vid)
+    url = store.upload(f"{persona.current()}/video-test/{post_id}.mp4", vid, "video/mp4")
+    return {"url": url, "bytes": len(vid), "cost": costs.summary()}
+
+
+def respread(start):
+    """Move every post that hasn't gone out onto fresh, safe slots from `start` (a date) on.
+    Captions that name a weekday keep that weekday."""
+    p = persona.load()
+    tz = ZoneInfo(p["schedule"]["timezone"])
+    begin = dt.datetime.combine(dt.date.fromisoformat(start), dt.time(0), tzinfo=tz)
+    posts = store.select("posts", _mine() + "select=id,status,format,caption,scheduled_at&order=scheduled_at")
+    out = []
+    for post, when in schedule.respread(p, posts, max(begin, now())):
+        if schedule.parse(post["scheduled_at"]) != when:
+            store.update("posts", {"id": post["id"]}, {"scheduled_at": when.isoformat()})
+        out.append(f"{when.astimezone(tz):%a %b %d %H:%M} {post['format']}: {(post.get('caption') or '')[:50]}")
+    return out
 
 
 def stats():
