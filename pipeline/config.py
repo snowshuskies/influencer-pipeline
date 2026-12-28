@@ -33,6 +33,10 @@ IMAGE_MODEL = get("IMAGE_MODEL", "gemini-nano-banana-2.1")  # tested against 3.1
 IMAGE_BATCH = get("IMAGE_BATCH", "1") not in ("0", "false", "no", "")
 BATCH_WAIT_MIN = int(get("BATCH_WAIT_MIN", "90"))  # give up (and cancel, nothing charged) after this long
 CHECK_MODEL = get("CHECK_MODEL", "gemini-3.1-flash")
-VIDEO_MODEL = get("VIDEO_MODEL", "veo-3.1-fast-generate-001")
+# Paid video reels are OFF until a working video model is set. Google shut down the Veo 3.1 preview models
+# in the Gemini API on 2026-10-22 (veo-3.1-fast-generate-001 is a Vertex AI name and 404s here). The
+# replacement, gemini-omni-1.1-flash, uses a different API (v1beta/interactions) that isn't built yet.
+# While this is empty, the planner makes only free laptop photo reels and no veo reel is generated.
+VIDEO_MODEL = get("VIDEO_MODEL", "")
 GRAPH_VERSION = get("GRAPH_VERSION", "v24.0")
 MAX_ATTEMPTS = int(get("MAX_ATTEMPTS", "3"))

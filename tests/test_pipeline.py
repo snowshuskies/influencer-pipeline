@@ -160,6 +160,11 @@ class _Base(unittest.TestCase):
     def tearDown(self):
         mock.patch.stopall(); shutil.rmtree(self.tmp)
 
+    def no_pacing(self):
+        """For tests about what gets posted, not when: switch off the anti-burst pacing."""
+        from pipeline import schedule
+        mock.patch.multiple(schedule, GRACE_HOURS=1e9, MIN_GAP_HOURS=0, MAX_PER_DAY=999, PER_RUN=999).start()
+
 class PipelineTest(_Base):
     def test_board(self):
         paths = board.candidates(2)
@@ -179,6 +184,7 @@ class PipelineTest(_Base):
         return rows
 
     def test_full_flow(self):
+        self.no_pacing()
         self._seed_and_board()
         posts = self.fake.tables["posts"]
         self.assertTrue(all("#aigenerated" in p["hashtags"] for p in posts))
@@ -235,7 +241,18 @@ class PipelineTest(_Base):
         self.assertNotIn(veo["id"], done)  # paid video keeps the normal 48-hour window
         self.assertEqual(posts[5]["status"], "planned")  # other posts too
 
+    def test_veo_reel_waits_while_paid_video_is_off(self):
+        self._seed_and_board()
+        reel = next(p for p in self.fake.tables["posts"] if p["format"] == "reel" and p["day"] == 2)
+        reel["video"] = dict(reel["video"], engine="veo")
+        steps.generate(hours_ahead=0)
+        self.assertEqual(reel["status"], "planned")  # nothing paid for
+        self.assertIn("paid video", reel["error"])
+        self.assertFalse(any(":predictLongRunning" in u for _, u in self.fake.calls))
+
     def test_veo_reel_is_made_in_the_cloud(self):
+        from pipeline import gemini
+        mock.patch.object(gemini, "VIDEO_MODEL", "a-video-model").start()
         self._seed_and_board()
         reel = next(p for p in self.fake.tables["posts"] if p["format"] == "reel" and p["day"] == 2)
         reel["video"] = dict(reel["video"], engine="veo")
@@ -280,6 +297,7 @@ class MultiModelTest(_Base):
     """Two models share one database; each keeps her own queue, switches and Instagram login."""
     def setUp(self):
         super().setUp()
+        self.no_pacing()
         import yaml
         from pipeline.config import ROOT
         self.lena = ROOT / "persona" / "lena.yaml"
@@ -486,6 +504,7 @@ class TikTokTest(_Base):
     def _setup(self, mode, audited=False):
         from pipeline import tiktok
         tiktok._cache.clear()
+        self.no_pacing()
         f = self.fake.tables
         f["personas"] = [{"id": "mara", "name": "Mara", "active": True, "paused": False, "autopilot": False,
                           "tiktok_mode": mode}]
@@ -571,6 +590,74 @@ class TikTokTest(_Base):
         self.assertEqual(posts["c"]["status"], "published")  # Instagram done; TikTok tab still lists it
         self.assertFalse(posts["c"]["tiktok_done"])
 
+
+
+class PacingTest(_Base):
+    """No bursts: overdue posts move to fresh slots, one post per run, hours apart, weekdays kept."""
+    def _post(self, pid, when, caption="three ways to wear it", fmt="photo", status="approved"):
+        base = "https://fake.supabase.co/storage/v1/object/public/media/mara/"
+        row = {"id": pid, "persona": "mara", "format": fmt, "status": status, "platforms": ["instagram"],
+               "scheduled_at": when.isoformat(), "caption": caption, "title": pid, "hashtags": ["#aigenerated"],
+               "media_urls": [base + pid + "/1.jpg"] + ([base + pid + "/reel.mp4"] if fmt == "reel" else []),
+               "tiktok_done": False, "ig_media_id": None, "sponsored": False, "tt_opts": None}
+        self.fake.tables["posts"].append(row)
+        return row
+
+    def test_caption_days(self):
+        from pipeline import schedule
+        self.assertEqual(schedule.caption_days("sunday flea market mode"), {6})
+        self.assertEqual(schedule.caption_days("weekend in seville... a slow saturday"), {5})
+        self.assertEqual(schedule.caption_days("weekend in porto with one carry-on"), {5, 6})
+        self.assertIsNone(schedule.caption_days("packing for a weekend trip in one tote"))
+
+    def test_overdue_backlog_is_spread_out_not_posted_at_once(self):
+        from pipeline import schedule
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/Los_Angeles")
+        t = steps.now()
+        rows = [self._post(f"p{i}", t - dt.timedelta(days=20 - i)) for i in range(6)]
+        rows[2]["caption"] = "sunday: slow breakfast and a walk"
+        self.assertEqual(steps.publish(), [])  # nothing goes out late
+        self.assertEqual(self.fake.ig, [])
+        times = sorted(schedule.parse(r["scheduled_at"]) for r in rows)
+        self.assertTrue(all(x > t for x in times))
+        self.assertTrue(all(b - a >= dt.timedelta(hours=schedule.MIN_GAP_HOURS) for a, b in zip(times, times[1:])))
+        self.assertEqual(schedule.parse(rows[2]["scheduled_at"]).astimezone(tz).weekday(), 6)
+        self.assertTrue(all(r["status"] == "approved" and "Moved to" in r["error"] for r in rows))
+
+    def test_one_post_per_run_and_hours_apart(self):
+        from pipeline import schedule
+        t = steps.now()
+        a = self._post("a", t - dt.timedelta(minutes=50))
+        b = self._post("b", t - dt.timedelta(minutes=10))
+        self.assertEqual(len(steps.publish()), 1)
+        self.assertEqual(a["status"], "published")
+        self.assertEqual(b["status"], "approved")
+        self.assertGreaterEqual(schedule.parse(b["scheduled_at"]) - t, dt.timedelta(hours=schedule.MIN_GAP_HOURS))
+        # even if someone sets it back to now, the gap rule holds it
+        b["scheduled_at"] = t.isoformat()
+        self.assertEqual(steps.publish(), [])
+        self.assertEqual(b["status"], "approved")
+
+    def test_respread_lays_posts_on_safe_slots_from_the_start_date(self):
+        from pipeline import schedule
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/Los_Angeles")
+        t = steps.now()
+        rows = [self._post(f"q{i}", t - dt.timedelta(days=10 - i), status="qa_failed") for i in range(8)]
+        rows[1].update(format="reel", caption="saturday golden hour at a miradouro")
+        rows[3].update(caption="monday cafe uniform")
+        done = self._post("done", t - dt.timedelta(days=30), status="published")
+        start = (t + dt.timedelta(days=9)).astimezone(tz).date()
+        out = steps.respread(start.isoformat())
+        self.assertEqual(len(out), 8)
+        times = [schedule.parse(r["scheduled_at"]) for r in rows]
+        self.assertTrue(all(x.astimezone(tz).date() >= start for x in times))
+        self.assertEqual(len(set(times)), 8)
+        reel = schedule.parse(rows[1]["scheduled_at"]).astimezone(tz)
+        self.assertEqual((reel.weekday(), reel.hour), (5, 17))
+        self.assertEqual(schedule.parse(rows[3]["scheduled_at"]).astimezone(tz).weekday(), 0)
+        self.assertEqual(done["scheduled_at"], (t - dt.timedelta(days=30)).isoformat())  # history untouched
 
 class CutoutTest(_Base):
     def test_cutouts_skip_done_and_order_angles_first(self):

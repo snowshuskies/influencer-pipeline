@@ -96,6 +96,11 @@ def check(board, candidate):
     return res
 
 
+def video_on():
+    """True when a working paid video model is set (see VIDEO_MODEL in config.py)."""
+    return bool(VIDEO_MODEL)
+
+
 def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900):
     """Image-to-video with Veo: the first frame is an approved still of her, which keeps her face."""
     costs.guard(seconds * costs.PRICES["video_per_second"])
