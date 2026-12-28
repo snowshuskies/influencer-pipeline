@@ -92,10 +92,10 @@ def next_slot(persona, post, taken, after):
 
 
 def respread(persona, posts, start):
-    """Lay every post that hasn't gone out on fresh slots from `start` on, in their current order.
+    """Lay every post that is still waiting (not failed, rejected or posted) on fresh slots from `start` on, in order.
     Returns [(post, new_time)]; nothing is written here."""
     waiting = sorted((p for p in posts if p.get("status") in
-                      ("planned", "generated", "qa_failed", "ready", "approved", "failed")),
+                      ("planned", "generated", "qa_failed", "ready", "approved")),
                      key=lambda p: str(p["scheduled_at"]))
     ids = {p["id"] for p in waiting}
     taken = [s for p in posts if p["id"] not in ids for s in taken_slots([p])]
