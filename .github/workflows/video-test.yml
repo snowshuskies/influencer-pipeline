@@ -2,9 +2,6 @@ name: Video test (one paid clip, $1 cap)
 # Makes ONE test clip with Gemini Omni Flash from an approved still of the model. Nothing is posted.
 # The run stops before spending more than RUN_BUDGET_USD.
 on:
-  push:  # test 2 (Doc OK'd one more clip, 2026-12-28)
-    branches: [claude/project-thread-67cffp]
-    paths: [.github/workflows/video-test.yml]
   workflow_dispatch:
     inputs:
       persona: { description: "Model id", default: "mara" }
