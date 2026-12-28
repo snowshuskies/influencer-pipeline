@@ -16,7 +16,11 @@ PRICES = {
     "batch_discount": 0.5,
     "gemini_text": {"in": 0.30, "out": 2.50},              # Gemini Flash, per million tokens (face check)
     "claude": {"in": 3.00, "out": 15.00},                  # Claude Sonnet, per million tokens
-    "video_per_second": 0.15,                              # Veo fast, per second of video
+    "video_per_second": 0.15,                              # old Veo fast ids, per second of video
+    # Gemini Omni Flash bills video as output tokens: $17.50 per million, 5,792 tokens per second at 720p
+    # (about $0.10/s). Per-second figures are for the cost check before a call; the log uses the billed tokens.
+    "omni_output_per_m": 17.50,
+    "omni_per_second": {"360p": 0.034, "720p": 0.102, "1080p": 0.152, "4k": 0.304},
 }
 
 stage = "other"   # set by the command that is running (profile, face and board, portfolio, daily content)

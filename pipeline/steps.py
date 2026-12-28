@@ -1,7 +1,7 @@
 """The daily jobs: seed, plan, generate, publish, stats."""
 import json, datetime as dt
 from zoneinfo import ZoneInfo
-from . import gemini, llm, persona, store, instagram, tiktok, board, costs, schedule
+from . import gemini, llm, persona, store, instagram, tiktok, board, costs, schedule, http
 from .config import MAX_ATTEMPTS, ROOT, get
 
 REEL_LOOKAHEAD_HOURS = int(get("REEL_LOOKAHEAD_HOURS", "168"))  # photo reels: 7 days ahead
@@ -270,6 +270,21 @@ def _check_tiktok(tt):
                 store.update("posts", {"id": post["id"]}, ch)
         except Exception as e:
             print("TikTok check skipped:", e)
+
+
+def video_test(post_id, prompt, seconds=6):
+    """One paid test clip from a post's first approved still. Saves out/video-test.mp4 and uploads it
+    to media/<model>/video-test/<post id>.mp4. Nothing is posted and the post isn't changed."""
+    if not gemini.video_on():
+        raise SystemExit("Set VIDEO_MODEL first (e.g. gemini-omni-1.1-flash).")
+    post = store.select("posts", _mine() + f"id=eq.{post_id}")[0]
+    still = next(u for u in post["media_urls"] if u.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png")))
+    frame = gemini.to_jpeg(http.ok(http.request("GET", still)).content)
+    vid = gemini.video(prompt, frame, seconds, "9:16")
+    out = ROOT / "out"; out.mkdir(exist_ok=True)
+    (out / "video-test.mp4").write_bytes(vid)
+    url = store.upload(f"{persona.current()}/video-test/{post_id}.mp4", vid, "video/mp4")
+    return {"url": url, "bytes": len(vid), "cost": costs.summary()}
 
 
 def respread(start):

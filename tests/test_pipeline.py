@@ -92,6 +92,12 @@ class Fake:
         if ":generateContent" in url:  # quality check
             sc = self.check_scores.pop(0) if self.check_scores else 9
             return Resp(url, body={"candidates": [{"content": {"parts": [{"text": json.dumps({"same_person": sc, "quality": 9, "problems": []})}]}}]})
+        if url.endswith("/v1beta/interactions"):
+            self.omni = kw.get("json")
+            return Resp(url, body={"id": "v1_x", "status": "completed", "usage": {"total_output_tokens": 34752},
+                                   "steps": [{"type": "model_output", "content": [
+                                       {"type": "video", "mime_type": "video/mp4",
+                                        "data": base64.b64encode(b"MP4").decode()}]}]})
         if ":predictLongRunning" in url:
             return Resp(url, body={"name": "operations/v1", "done": False})
         if url.endswith("operations/v1"):
@@ -249,6 +255,17 @@ class PipelineTest(_Base):
         self.assertEqual(reel["status"], "planned")  # nothing paid for
         self.assertIn("paid video", reel["error"])
         self.assertFalse(any(":predictLongRunning" in u for _, u in self.fake.calls))
+
+    def test_omni_video_uses_interactions_and_logs_billed_tokens(self):
+        from pipeline import gemini, costs
+        mock.patch.object(gemini, "VIDEO_MODEL", "gemini-omni-1.1-flash").start()
+        vid = gemini.video("she walks", png(), 6, "9:16")
+        self.assertEqual(vid, b"MP4")
+        b = self.fake.omni
+        self.assertEqual(b["model"], "gemini-omni-1.1-flash")
+        self.assertEqual([i["type"] for i in b["input"]], ["image", "text"])
+        self.assertEqual(b["response_format"], {"type": "video", "aspect_ratio": "9:16", "resolution": "720p"})
+        self.assertAlmostEqual(costs.spent, 34752 * 17.5 / 1e6, places=4)  # 6 s at 720p, about $0.61
 
     def test_veo_reel_is_made_in_the_cloud(self):
         from pipeline import gemini

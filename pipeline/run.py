@@ -7,6 +7,7 @@
   python -m pipeline.run [--persona ID] archive   (her rebuild kit zip; no AI calls)
   python -m pipeline.run [--persona ID] seed content/calendar.json --start 2026-12-01
   python -m pipeline.run [--persona ID] plan | generate | publish | stats
+  python -m pipeline.run --persona ID videotest --post POST_ID --prompt "..." [--seconds 6]   (one paid test clip)
   python -m pipeline.run --persona ID respread --start 2027-01-04   (move unposted posts to fresh, safe dates; free)
   python -m pipeline.run alerts     (phone alerts to the team; free, runs after each hourly post run)
   python -m pipeline.run newmodel --id sofia --name "Sofia Ruiz" --brief "yoga and slow travel in Seville"
@@ -37,6 +38,8 @@ def main(argv=None):
     sub.add_parser("alerts")
     sub.add_parser("marks")
     co = sub.add_parser("cutouts"); co.add_argument("--only", default=""); co.add_argument("--redo", action="store_true")  # re-apply the mark lock to her existing portfolio photos (free)
+    vt = sub.add_parser("videotest"); vt.add_argument("--post", required=True); vt.add_argument("--prompt", required=True)
+    vt.add_argument("--seconds", type=int, default=6)
     rs = sub.add_parser("respread"); rs.add_argument("--start", required=True)
     s = sub.add_parser("seed"); s.add_argument("path"); s.add_argument("--start", required=True)
     n = sub.add_parser("newmodel"); n.add_argument("--id", required=True); n.add_argument("--name", required=True)
@@ -75,6 +78,8 @@ def main(argv=None):
         out = str(archive.build())
     elif a.cmd == "seed":
         out = f"{len(steps.seed(a.path, a.start))} posts added"
+    elif a.cmd == "videotest":
+        out = steps.video_test(a.post, a.prompt, a.seconds)
     elif a.cmd == "respread":
         out = steps.respread(a.start)
     elif a.cmd == "newmodel":

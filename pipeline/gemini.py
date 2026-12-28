@@ -1,4 +1,4 @@
-"""Google Gemini API: images (Nano Banana), checks (vision) and video (Veo)."""
+"""Google Gemini API: images (Nano Banana), checks (vision) and video (Gemini Omni Flash, or older Veo ids)."""
 import base64, io, json, time
 from PIL import Image
 from . import http, costs
@@ -101,8 +101,11 @@ def video_on():
     return bool(VIDEO_MODEL)
 
 
-def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900):
-    """Image-to-video with Veo: the first frame is an approved still of her, which keeps her face."""
+def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900, resolution="720p"):
+    """Image-to-video: the first frame is an approved still of her, which keeps her face.
+    gemini-omni-* models use the Interactions API; older veo-* ids use predictLongRunning."""
+    if VIDEO_MODEL.startswith("gemini-omni"):
+        return _omni_video(prompt, start_frame, seconds, aspect, resolution, poll, timeout)
     costs.guard(seconds * costs.PRICES["video_per_second"])
     body = {"instances": [{"prompt": prompt,
                            "image": {"bytesBase64Encoded": base64.b64encode(start_frame).decode(),
@@ -121,6 +124,65 @@ def video(prompt, start_frame, seconds=8, aspect="9:16", poll=10, timeout=900):
     samples = op["response"]["generateVideoResponse"]["generatedSamples"]
     uri = samples[0]["video"]["uri"]
     return http.ok(http.request("GET", uri, headers=_key(), allow_redirects=True)).content
+
+
+def _find_video(obj):
+    """The first {type: video} item anywhere in an Interactions response."""
+    if isinstance(obj, dict):
+        if (obj.get("type") == "video" or str(obj.get("mime_type", "")).startswith("video/")) and \
+                (obj.get("data") or obj.get("uri")):
+            return obj
+        obj = list(obj.values())
+    if isinstance(obj, list):
+        for x in obj:
+            hit = _find_video(x)
+            if hit:
+                return hit
+    return None
+
+
+def _output_tokens(obj):
+    """Output tokens the API billed, if the response says (field names vary), else None."""
+    usage = obj.get("usage") or obj.get("usage_metadata") or obj.get("usageMetadata") or {}
+    for k, v in usage.items():
+        if "output" in k.lower() and "token" in k.lower() and isinstance(v, (int, float)):
+            return v
+    return None
+
+
+def _omni_video(prompt, start_frame, seconds, aspect, resolution, poll, timeout):
+    """Gemini Omni Flash (gemini-omni-1.1-flash): one synchronous POST v1beta/interactions call.
+    Length isn't a parameter, so the prompt asks for it and the cost is checked from the billed tokens."""
+    per_s = costs.PRICES["omni_per_second"].get(resolution, costs.PRICES["omni_per_second"]["1080p"])
+    costs.guard((seconds + 2) * per_s)  # room for a clip that runs a little long
+    body = {"model": VIDEO_MODEL,
+            "input": [{"type": "image", "data": base64.b64encode(start_frame).decode(), "mime_type": "image/jpeg"},
+                      {"type": "text", "text": f"{prompt}\nMake it about {seconds} seconds long."}],
+            "response_format": {"type": "video", "aspect_ratio": aspect, "resolution": resolution},
+            "generation_config": {"video_config": {"task": "image_to_video"}},
+            "store": False}
+    r = http.ok(http.request("POST", f"{API}/interactions", headers=_key(), json=body, timeout=timeout, retries=1)).json()
+    if r.get("status") not in (None, "completed"):
+        raise RuntimeError(f"Video failed: {json.dumps(r)[:500]}")
+    tokens = _output_tokens(r)
+    usd = tokens * costs.PRICES["omni_output_per_m"] / 1e6 if tokens else seconds * per_s
+    costs.add("video", usd, seconds=seconds, model=VIDEO_MODEL, resolution=resolution, output_tokens=tokens)
+    vid = _find_video(r)
+    if not vid:
+        raise RuntimeError(f"No video in the answer: {json.dumps(r)[:500]}")
+    if vid.get("data"):
+        return base64.b64decode(vid["data"])
+    fid = vid["uri"].split("files/")[-1].split(":")[0].split("?")[0]
+    waited = 0
+    while True:
+        f = http.ok(http.request("GET", f"{API}/files/{fid}", headers=_key())).json()
+        if f.get("state") == "ACTIVE":
+            break
+        if f.get("state") == "FAILED" or waited > timeout:
+            raise RuntimeError(f"Video file not ready: {f.get('state')}")
+        time.sleep(poll); waited += poll
+    return http.ok(http.request("GET", f"{API}/files/{fid}:download?alt=media", headers=_key(),
+                                allow_redirects=True)).content
 
 
 def _image_request(prompt, refs, aspect, size):
