@@ -152,12 +152,17 @@ def _output_tokens(obj):
 
 # Added to every video prompt. From Doc's review of the first test (2026-12-28): fabric folds looked
 # stiff and the street felt too quiet, so ask for real cloth movement, a busier scene and street sound.
+# Second test: shadows looked unreal (no shadow under her feet, flat even light), so ask for real shadows.
 VIDEO_STYLE = ("Realistic handheld phone footage, not a commercial. Clothes behave like real fabric: a cotton tee "
                "creases, shifts and wrinkles with every step and breath, a coat swings, folds and bunches at the "
                "elbows with her stride and the breeze; nothing looks stiff, ironed, smooth or plastic. Busy, "
                "lived-in background: several people walking past at different distances, slightly out of focus, "
                "small natural movements everywhere. Natural ambient sound recorded on the street: footsteps on "
-               "cobblestones, chatter, a distant tram bell, light wind. No music, no text, no captions.")
+               "cobblestones, chatter, a distant tram bell, light wind. Real-world light and shadows: keep the photo's "
+               "light direction, color and softness the whole time; she casts a shadow on the ground that moves "
+               "with her and touches her feet, people and objects have matching contact shadows, shade from the "
+               "buildings falls on her and the street as she walks through it, folds and creases get soft shadows. "
+               "No floating, glowing or evenly lit subject. No music, no text, no captions.")
 
 
 def _omni_video(prompt, start_frame, seconds, aspect, resolution, poll, timeout):

@@ -22,7 +22,7 @@ jobs:
         env:
           PERSONA: ${{ inputs.persona || 'mara' }}
           POST: ${{ inputs.post || '4748c58c-9e43-4170-82f8-f926e1221a07' }}
-          PROMPT: ${{ inputs.prompt || 'She walks slowly toward the camera up the steep tiled Lisbon street with a natural, relaxed stride, her tan trench moving a little in the breeze, then glances at the camera and gives a small soft smile. Gentle handheld camera following her, golden morning light. Keep her face, freckles and the mole under her right eye exactly as in the photo.' }}
+          PROMPT: ${{ inputs.prompt || 'She walks slowly toward the camera up the steep tiled Lisbon street with a natural, relaxed stride, her tan trench moving a little in the breeze, then glances at the camera and gives a small soft smile. Gentle handheld camera following her, in the same soft morning light as the photo. Keep her face, freckles and the mole under her right eye exactly as in the photo.' }}
           VIDEO_MODEL: gemini-omni-1.1-flash
           RUN_BUDGET_USD: "0.70"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
