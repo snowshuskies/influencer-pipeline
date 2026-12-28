@@ -2,7 +2,7 @@ name: Video test (one paid clip, $1 cap)
 # Makes ONE test clip with Gemini Omni Flash from an approved still of the model. Nothing is posted.
 # The run stops before spending more than RUN_BUDGET_USD.
 on:
-  push:
+  push:  # test 2 (Doc OK'd one more clip, 2026-12-28)
     branches: [claude/project-thread-67cffp]
     paths: [.github/workflows/video-test.yml]
   workflow_dispatch:
@@ -21,13 +21,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python -m pipeline.run --persona "$PERSONA" videotest --post "$POST" --prompt "$PROMPT" --seconds 6
+      - run: python -m pipeline.run --persona "$PERSONA" videotest --post "$POST" --prompt "$PROMPT" --seconds 6 && cp out/video-test.mp4 out/video-test-2.mp4
         env:
           PERSONA: ${{ inputs.persona || 'mara' }}
           POST: ${{ inputs.post || '4748c58c-9e43-4170-82f8-f926e1221a07' }}
-          PROMPT: ${{ inputs.prompt || 'She walks slowly toward the camera up the steep tiled Lisbon street with a natural, relaxed stride, her tan trench moving a little in the breeze, then glances at the camera and gives a small soft smile. Gentle handheld camera following her, golden morning light. Keep her face, freckles and the mole under her right eye exactly as in the photo. Realistic phone video, no text, no captions.' }}
+          PROMPT: ${{ inputs.prompt || 'She walks slowly toward the camera up the steep tiled Lisbon street with a natural, relaxed stride, her tan trench moving a little in the breeze, then glances at the camera and gives a small soft smile. Gentle handheld camera following her, golden morning light. Keep her face, freckles and the mole under her right eye exactly as in the photo.' }}
           VIDEO_MODEL: gemini-omni-1.1-flash
-          RUN_BUDGET_USD: "1.00"
+          RUN_BUDGET_USD: "0.70"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

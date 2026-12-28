@@ -150,14 +150,24 @@ def _output_tokens(obj):
     return None
 
 
+# Added to every video prompt. From Doc's review of the first test (2026-12-28): fabric folds looked
+# stiff and the street felt too quiet, so ask for real cloth movement, a busier scene and street sound.
+VIDEO_STYLE = ("Realistic handheld phone footage, not a commercial. Clothes behave like real fabric: a cotton tee "
+               "creases, shifts and wrinkles with every step and breath, a coat swings, folds and bunches at the "
+               "elbows with her stride and the breeze; nothing looks stiff, ironed, smooth or plastic. Busy, "
+               "lived-in background: several people walking past at different distances, slightly out of focus, "
+               "small natural movements everywhere. Natural ambient sound recorded on the street: footsteps on "
+               "cobblestones, chatter, a distant tram bell, light wind. No music, no text, no captions.")
+
+
 def _omni_video(prompt, start_frame, seconds, aspect, resolution, poll, timeout):
     """Gemini Omni Flash (gemini-omni-1.1-flash): one synchronous POST v1beta/interactions call.
     Length isn't a parameter, so the prompt asks for it and the cost is checked from the billed tokens."""
     per_s = costs.PRICES["omni_per_second"].get(resolution, costs.PRICES["omni_per_second"]["1080p"])
-    costs.guard((seconds + 2) * per_s)  # room for a clip that runs a little long
+    costs.guard((seconds + 0.5) * per_s)  # room for a clip that runs a little long
     body = {"model": VIDEO_MODEL,
             "input": [{"type": "image", "data": base64.b64encode(start_frame).decode(), "mime_type": "image/jpeg"},
-                      {"type": "text", "text": f"{prompt}\nMake it about {seconds} seconds long."}],
+                      {"type": "text", "text": f"{prompt}\n{VIDEO_STYLE}\nMake it about {seconds} seconds long."}],
             "response_format": {"type": "video", "aspect_ratio": aspect, "resolution": resolution},
             "generation_config": {"video_config": {"task": "image_to_video"}},
             "store": False}
